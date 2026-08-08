@@ -6,7 +6,6 @@ import {
   Compass,
   FileText,
   LogOut,
-  Link2,
   Map as MapIcon,
   MessageSquare,
   RefreshCw,
@@ -793,6 +792,33 @@ const ProfileLegalCard = styled(ToolCard)``;
 const ProfileCommentsCard = styled(ToolCard)``;
 
 const ProfileDangerCard = styled(DangerCard)``;
+
+const StravaConnectButton = styled.button`
+  align-self: start;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0;
+
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 237px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid ${theme.colors.fjord};
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: wait;
+  }
+`;
 
 const StravaIdentity = styled.div`
   align-items: center;
@@ -2178,13 +2204,20 @@ export function ProfileDashboard() {
                   )}
 
                   {!stravaData.isLoading && !stravaData.error && !stravaData.connection?.connected && (
-                    <PrimaryButton
+                    <StravaConnectButton
                       type="button"
+                      aria-busy={stravaStatus.type === 'loading'}
+                      aria-label={stravaStatus.type === 'loading' ? 'Connecting with Strava' : 'Connect with Strava'}
                       disabled={stravaStatus.type === 'loading'}
                       onClick={handleConnectStrava}
                     >
-                      <Link2 size={18} aria-hidden="true" /> Connect with Strava
-                    </PrimaryButton>
+                      <img
+                        src="/images/strava/connect-with-strava-orange.svg"
+                        alt=""
+                        width="237"
+                        height="48"
+                      />
+                    </StravaConnectButton>
                   )}
 
                   {!stravaData.isLoading && !stravaData.error && stravaData.connection?.connected && (

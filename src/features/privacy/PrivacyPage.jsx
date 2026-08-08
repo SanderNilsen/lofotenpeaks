@@ -438,9 +438,10 @@ export function PrivacyPage() {
         <p>
           This policy explains how Lofoten Peaks handles personal data when you browse the hiking guide, create an
           account, check in at a summit, join the leaderboard, comment, or recommend a hike. It also explains the
-          external services used to provide maps, weather, hosting, authentication, and optional analytics.
+          external services used to provide maps, weather, hosting, authentication, optional Strava activity sync,
+          and optional analytics.
         </p>
-        <Updated>Last updated: 2 August 2026</Updated>
+        <Updated>Last updated: 8 August 2026</Updated>
       </Hero>
 
       <PolicyLayout>
@@ -489,14 +490,15 @@ export function PrivacyPage() {
             <h2>2. Scope</h2>
             <p>
               This policy applies to lofotenpeaks.no and the account, mountain-guide, summit check-in, leaderboard,
-              comment, and hike-recommendation features available through the website. It does not govern external
-              websites that you choose to visit through a link.
+              comment, hike-recommendation, and optional Strava synchronization features available through the website.
+              It does not govern external websites that you choose to visit through a link.
             </p>
             <Summary>
               <p>
                 <strong>In short:</strong> browsing the guide does not require an account. Account features are
                 optional. Precise location is requested only when you press “Use my location” for a summit check-in.
-                Google Analytics is optional and must remain disabled unless you consent.
+                Connecting Strava is optional and imported routes only create suggestions that you choose whether to
+                confirm. Google Analytics is optional and must remain disabled unless you consent.
               </p>
             </Summary>
           </Section>
@@ -543,6 +545,22 @@ export function PrivacyPage() {
               was removed, but has no precise coordinate or summit-distance columns.
             </p>
 
+            <h3>Optional Strava connection and activity data</h3>
+            <p>
+              If you choose to connect Strava, Lofoten Peaks stores the Strava athlete ID, name, authorised scopes,
+              access and refresh tokens, token expiry, connection time, and last synchronization
+              time. Tokens are stored server-side and are not returned to the browser. A manual synchronization reads
+              up to 50 recent activities from the previous 30 days and stores the activity ID, name, type, start time,
+              processing status, and any safe processing error.
+            </p>
+            <p>
+              For supported walking and running activity types, Lofoten Peaks temporarily reads the activity&apos;s GPS
+              coordinate stream to compare the route with published summit locations and their configured check-in
+              radii. The full route stream is not saved in the database. A match creates a private suggestion containing
+              the activity, mountain, time, and closest calculated distance. It becomes an approved check-in, and can
+              affect points, badges, and leaderboards, only after you explicitly confirm it.
+            </p>
+
             <h3>Comments and hike recommendations</h3>
             <p>
               Comments contain your user ID, mountain/trail reference, comment text, moderation status, and timestamps.
@@ -573,7 +591,7 @@ export function PrivacyPage() {
             <h3>Data not collected through current website features</h3>
             <p>
               The audited frontend contains no contact form, newsletter signup, advertising, affiliate tracking,
-              payment, booking, commerce, user photo upload, or user GPX upload.
+              payment, booking, commerce, user photo upload, or direct user GPX upload.
             </p>
           </Section>
 
@@ -608,6 +626,19 @@ export function PrivacyPage() {
                       Article 6(1)(b), to provide the location-verified check-in feature. Retaining validation evidence
                       may also rely on Article 6(1)(f): the legitimate interest in protecting leaderboard integrity and
                       preventing false check-ins. This interest must be balanced against location privacy.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Purpose">Synchronize optional Strava activities and suggest summit check-ins</td>
+                    <td data-label="Data">
+                      Strava athlete details, OAuth tokens and scopes, recent activity metadata, temporary route
+                      coordinates, route-to-summit matches, and suggestion decisions
+                    </td>
+                    <td data-label="GDPR legal basis">
+                      Article 6(1)(b), to provide the optional synchronization feature you request by connecting and
+                      manually synchronizing Strava. You can stop this processing through Disconnect Strava at any
+                      time. Confirmed check-ins remain part of your Lofoten Peaks hiking history until you remove the
+                      check-in or account.
                     </td>
                   </tr>
                   <tr>
@@ -726,6 +757,9 @@ export function PrivacyPage() {
               corrections are visible to the person who submitted them and authorised administrators, not to general
               visitors. Internal moderation notes and action records are administrator-only. Badge progress and earned
               badges are shown only to the signed-in account owner under the current interface and database policy.
+              Strava athlete details, imported activity records, tokens, and pending or dismissed match suggestions are
+              private to the account owner and authorised server processes. A suggestion contributes only the ordinary
+              public check-in summary after the owner confirms it.
             </p>
             <Notice>
               <ShieldCheck size={22} aria-hidden="true" />
@@ -772,6 +806,23 @@ export function PrivacyPage() {
               the private <code>trail-gpx</code> Supabase bucket and can be removed from the admin guide editor. Parsed
               route geometry is published with a published guide and is therefore public. There is no user GPX upload
               feature or self-service user GPX deletion function in the current account interface.
+            </p>
+
+            <h3>Strava activity routes</h3>
+            <p>
+              A connected Strava activity can contain the same sensitive movement information as a GPX file, including
+              precise movements, starting points, a home location, accommodation, and frequently visited places. Only
+              synchronize an account and activities you are entitled to use. Do not connect or synchronize another
+              person&apos;s activity data without a lawful basis or their permission.
+            </p>
+            <p>
+              The route coordinates are held in memory only while the server compares them with summit locations. The
+              full Strava route is not stored by Lofoten Peaks or published. Activity metadata and private match
+              suggestions remain until you disconnect Strava or delete the account. Disconnecting removes tokens,
+              imported activity records, and suggestions. A summit check-in you explicitly confirmed remains as part of
+              your hiking history, but its Strava identifiers and closest-distance evidence are removed. You can remove
+              that check-in separately by contacting{' '}
+              <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>.
             </p>
           </Section>
 
@@ -902,6 +953,22 @@ export function PrivacyPage() {
                   </tr>
                   <tr>
                     <td data-label="Provider">
+                      <ExternalProviderLink href="https://www.strava.com/legal/privacy">Strava</ExternalProviderLink>
+                    </td>
+                    <td data-label="Service and data">
+                      Optional activity synchronization. When connected, Strava receives OAuth and API requests and
+                      provides athlete details, authorization tokens, recent activity metadata, and temporary GPS route
+                      streams to the Lofoten Peaks server.
+                    </td>
+                    <td data-label="Reason and location">
+                      Used only when the account owner connects and manually synchronizes Strava. Strava may process
+                      data outside Norway or the EEA. The applicable Strava contracting entity, data locations, and
+                      transfer safeguards must be verified against the production developer agreement and current
+                      privacy terms.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Provider">
                       <ExternalProviderLink href="https://policies.google.com/privacy">
                         Google Analytics
                       </ExternalProviderLink>
@@ -965,7 +1032,8 @@ export function PrivacyPage() {
               destination and provider, an appropriate safeguard may be an adequacy decision, the EU–US Data Privacy
               Framework for an eligible certified recipient, the European Commission&apos;s Standard Contractual
               Clauses, and any necessary additional safeguards and transfer assessment. No safeguard is asserted here
-              until the owner verifies the production contracts and settings.
+              until the owner verifies the production contracts and settings. This verification now also includes the
+              Strava developer account, contracting entity, and API data-processing terms.
             </p>
           </Section>
 
@@ -997,6 +1065,16 @@ export function PrivacyPage() {
                       No automatic expiry. A check-in and its linked private verification evidence are kept until you
                       request deletion of that check-in or delete the account. The continued need for exact validation
                       evidence should be reviewed periodically.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Data">Strava connection, activities, and suggestions</td>
+                    <td data-label="Current retention rule">
+                      Connection tokens, athlete details, imported activity metadata, and suggestions are kept until
+                      you disconnect Strava or delete the account. Dismissed suggestions are retained during the
+                      connection so the same activity does not repeatedly reappear. Full GPS streams are processed
+                      temporarily and are not stored. Disconnecting preserves confirmed Lofoten Peaks check-ins but
+                      removes their Strava identifiers and Strava-derived distance evidence.
                     </td>
                   </tr>
                   <tr>
@@ -1079,10 +1157,12 @@ export function PrivacyPage() {
             <p>
               You can delete the account from the separate danger zone on the account page. For security, you must type
               DELETE and have signed in within the previous 15 minutes. If the session is older, sign out and sign in
-              again before retrying. Deleting the Supabase Auth user cascades to the profile, check-ins and private
-              verification evidence, comments, hike recommendations, and legal-acceptance rows. The user reference on a
-              route correction, content report, or moderation action is removed, while a limited record or content
-              snapshot may remain where reasonably necessary for safety, abuse prevention, legal claims, or compliance.
+              again before retrying. If Strava is connected, the account workflow first attempts to revoke the Strava
+              authorization and removes stored Strava tokens, activities, and suggestions. Deleting the Supabase Auth
+              user then cascades to the profile, check-ins and private verification evidence, comments, hike
+              recommendations, and legal-acceptance rows. The user reference on a route correction, content report, or
+              moderation action is removed, while a limited record or content snapshot may remain where reasonably
+              necessary for safety, abuse prevention, legal claims, or compliance.
             </p>
             <p>
               If self-service deletion fails or you need help exercising a right, contact{' '}
@@ -1103,7 +1183,9 @@ export function PrivacyPage() {
               functions, structural separation of precise check-in evidence, versioned server-side Terms records, a
               private storage bucket for admin GPX files, file-size/type controls for guide images, and HTTPS-capable
               hosting. Authentication tokens are stored by Supabase in browser local storage so signed-in sessions can
-              persist.
+              persist. Strava access and refresh tokens are restricted to server-side functions and are not exposed by
+              browser-readable database policies or API responses. OAuth requests use short-lived, single-use state
+              values to protect the callback flow.
             </p>
             <p>
               Access rules, provider accounts, deployment credentials, and software dependencies should be reviewed and
@@ -1179,8 +1261,8 @@ export function PrivacyPage() {
             <h2>16. External links and content</h2>
             <p>
               Route maps use OpenStreetMap tiles and weather panels call Open-Meteo from your browser. Following an
-              image-credit, provider-policy, or other external link takes you to a service that controls its own privacy
-              practices. Review that service&apos;s privacy information before providing data.
+              image-credit, provider-policy, Strava authorization, or other external link takes you to a service that
+              controls its own privacy practices. Review that service&apos;s privacy information before providing data.
             </p>
           </Section>
 
@@ -1194,7 +1276,8 @@ export function PrivacyPage() {
             </p>
             <p>
               The operator should review this policy whenever account behavior, location verification, moderation,
-              newsletter, advertising, user uploads, or additional analytics features change.
+              connected activity services, newsletter, advertising, user uploads, or additional analytics features
+              change.
             </p>
           </Section>
         </Article>

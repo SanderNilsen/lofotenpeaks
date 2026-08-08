@@ -1,10 +1,12 @@
 import {
+  Activity,
   ArrowRight,
   CalendarDays,
   CheckCircle2,
   Compass,
   FileText,
   LogOut,
+  Link2,
   Map as MapIcon,
   MessageSquare,
   RefreshCw,
@@ -12,6 +14,7 @@ import {
   Send,
   ShieldCheck,
   Trash2,
+  Unlink,
   UserCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,18 +28,26 @@ import { ProfileAvatar } from '../../components/profile/ProfileAvatar.jsx';
 import { ProfileSummitCard } from '../../components/profile/ProfileSummitCard.jsx';
 import { getSafePublicDisplayName, isEmailLike } from '../../lib/profile.js';
 import { isCurrentLegalAcceptance } from '../../lib/legal.js';
+import { STRAVA_SYNC_WINDOW_DAYS } from '../../lib/strava.js';
 import {
   acceptCurrentLegalDocuments,
+  confirmStravaCheckInSuggestion,
   createUserHike,
   deleteMyAccount,
   deleteOwnComment,
+  disconnectStrava,
+  dismissStravaCheckInSuggestion,
   getMyLegalAcceptanceStatus,
+  getMyStravaConnection,
+  getPendingStravaSuggestions,
   getProfile,
   getRemoteMountainGuides,
   getUserCheckIns,
   getUserComments,
   getUserHikes,
   signOut,
+  startStravaConnection,
+  syncStravaActivities,
   updateProfile,
   withdrawHikeRecommendation,
 } from '../../lib/supabase/api.js';
@@ -775,11 +786,89 @@ const ProfileEditCard = styled(ToolCard)``;
 
 const ProfileAccountCard = styled(ToolCard)``;
 
+const ProfileStravaCard = styled(ToolCard)``;
+
 const ProfileLegalCard = styled(ToolCard)``;
 
 const ProfileCommentsCard = styled(ToolCard)``;
 
 const ProfileDangerCard = styled(DangerCard)``;
+
+const StravaIdentity = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+
+  span {
+    align-items: center;
+    background: #f1eee8;
+    border: 1px solid ${theme.colors.line};
+    border-radius: 50%;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 46px;
+    justify-content: center;
+    width: 46px;
+  }
+
+  div {
+    min-width: 0;
+  }
+
+  strong,
+  small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: ${theme.colors.muted};
+    line-height: 1.45;
+    margin-top: 3px;
+  }
+`;
+
+const SuggestionList = styled.ul`
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    background: ${theme.colors.background};
+    border: 1px solid ${theme.colors.line};
+    border-radius: ${theme.radii.small};
+    display: grid;
+    gap: 10px;
+    padding: 13px;
+  }
+
+  h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  p {
+    color: ${theme.colors.muted};
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+`;
+
+const SuggestionActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    min-height: 42px;
+    padding-block: 8px;
+  }
+`;
 
 const DangerButton = styled(SecondaryButton)`
   border-color: #b96d43;
@@ -895,6 +984,15 @@ function createInitialAccountData() {
   };
 }
 
+function createInitialStravaData() {
+  return {
+    connection: null,
+    suggestions: [],
+    isLoading: true,
+    error: '',
+  };
+}
+
 function profileFormFromProfile(profile) {
   return {
     displayName: profile?.display_name ?? '',
@@ -974,6 +1072,9 @@ export function ProfileDashboard() {
   const [sessionStatus, setSessionStatus] = useState({ type: 'idle', message: '' });
   const [legalStatus, setLegalStatus] = useState({ type: 'idle', message: '' });
   const [managementStatus, setManagementStatus] = useState({ type: 'idle', message: '' });
+  const [stravaData, setStravaData] = useState(createInitialStravaData);
+  const [stravaStatus, setStravaStatus] = useState({ type: 'idle', message: '' });
+  const [activeSuggestionId, setActiveSuggestionId] = useState(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
 
   useEffect(() => {
@@ -986,6 +1087,9 @@ export function ProfileDashboard() {
     setSessionStatus({ type: 'idle', message: '' });
     setLegalStatus({ type: 'idle', message: '' });
     setManagementStatus({ type: 'idle', message: '' });
+    setStravaData(createInitialStravaData());
+    setStravaStatus({ type: 'idle', message: '' });
+    setActiveSuggestionId(null);
     setDeleteConfirmation('');
     setAccountSection('overview');
   }, [userId]);
@@ -1056,6 +1160,50 @@ export function ProfileDashboard() {
       isMounted = false;
     };
   }, [reloadKey, userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      return undefined;
+    }
+
+    let isMounted = true;
+    setStravaData((current) => ({ ...current, isLoading: true, error: '' }));
+
+    Promise.all([getMyStravaConnection(), getPendingStravaSuggestions()])
+      .then(([connection, suggestions]) => {
+        if (isMounted) {
+          setStravaData({ connection, suggestions, isLoading: false, error: '' });
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setStravaData((current) => ({
+            ...current,
+            isLoading: false,
+            error: 'We could not load your Strava connection. Please try again.',
+          }));
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [reloadKey, userId]);
+
+  useEffect(() => {
+    const oauthResult = searchParams.get('strava');
+
+    if (oauthResult === 'connected') {
+      setStravaStatus({ type: 'success', message: 'Strava is connected. You can now sync recent activities.' });
+    } else if (oauthResult === 'denied') {
+      setStravaStatus({ type: 'idle', message: 'Strava connection was cancelled.' });
+    } else if (oauthResult === 'error') {
+      setStravaStatus({
+        type: 'error',
+        message: 'Strava could not be connected. Start the connection again or review the developer configuration.',
+      });
+    }
+  }, [searchParams]);
 
   const profileValidation = useMemo(() => validateProfile(profileForm), [profileForm]);
   const profileHasChanges = useMemo(
@@ -1401,6 +1549,10 @@ export function ProfileDashboard() {
     setSessionStatus({ type: 'loading', message: '' });
 
     try {
+      if (stravaData.connection?.connected) {
+        await disconnectStrava();
+      }
+
       await deleteMyAccount(deleteConfirmation);
       await signOut().catch(() => undefined);
       window.location.assign('/');
@@ -1429,6 +1581,117 @@ export function ProfileDashboard() {
         type: 'error',
         message: friendlyMutationError(error, 'We could not sign you out. Please try again.'),
       });
+    }
+  }
+
+  async function handleConnectStrava() {
+    setStravaStatus({ type: 'loading', message: '' });
+
+    try {
+      const result = await startStravaConnection();
+
+      if (!result?.authorizationUrl) {
+        throw new Error('Missing Strava authorization URL.');
+      }
+
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      setStravaStatus({
+        type: 'error',
+        message: friendlyMutationError(error, 'We could not start the Strava connection. Please try again.'),
+      });
+    }
+  }
+
+  async function handleSyncStrava() {
+    setStravaStatus({ type: 'loading', message: 'Synchronizing your recent Strava activities...' });
+
+    try {
+      const result = await syncStravaActivities();
+      const summary = result?.summary;
+      setStravaStatus({
+        type: 'success',
+        message: summary?.newSuggestions
+          ? `${summary.newSuggestions} new summit ${summary.newSuggestions === 1 ? 'suggestion is' : 'suggestions are'} ready to review.`
+          : 'Synchronization finished. No new summit suggestions were found.',
+      });
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      setStravaStatus({
+        type: 'error',
+        message: friendlyMutationError(error, 'We could not synchronize Strava activities. Please try again.'),
+      });
+    }
+  }
+
+  async function handleDisconnectStrava() {
+    if (!window.confirm('Disconnect Strava and remove synchronized activity data and pending suggestions?')) {
+      return;
+    }
+
+    setStravaStatus({ type: 'loading', message: 'Disconnecting Strava...' });
+
+    try {
+      const result = await disconnectStrava();
+      setStravaData({ connection: { connected: false }, suggestions: [], isLoading: false, error: '' });
+      setStravaStatus({
+        type: result?.warning ? 'error' : 'success',
+        message: result?.warning || 'Strava has been disconnected and synchronized activity data was removed.',
+      });
+    } catch (error) {
+      setStravaStatus({
+        type: 'error',
+        message: friendlyMutationError(error, 'We could not disconnect Strava. Please try again.'),
+      });
+    }
+  }
+
+  async function handleConfirmStravaSuggestion(suggestion) {
+    setActiveSuggestionId(suggestion.id);
+    setStravaStatus({ type: 'loading', message: '' });
+
+    try {
+      const result = await confirmStravaCheckInSuggestion(suggestion.id);
+      setStravaData((current) => ({
+        ...current,
+        suggestions: current.suggestions.filter((item) => item.id !== suggestion.id),
+      }));
+      setStravaStatus({
+        type: result?.status === 'already_checked_in' ? 'idle' : 'success',
+        message:
+          result?.status === 'already_checked_in'
+            ? 'You already have a check-in for this summit on the activity date.'
+            : `Check-in confirmed for ${suggestion.mountain?.name ?? 'the summit'}.`,
+      });
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      setStravaStatus({
+        type: 'error',
+        message: friendlyMutationError(error, 'We could not confirm that summit suggestion. Please try again.'),
+      });
+    } finally {
+      setActiveSuggestionId(null);
+    }
+  }
+
+  async function handleDismissStravaSuggestion(suggestion) {
+    setActiveSuggestionId(suggestion.id);
+    setStravaStatus({ type: 'loading', message: '' });
+
+    try {
+      await dismissStravaCheckInSuggestion(suggestion.id);
+      setStravaData((current) => ({
+        ...current,
+        suggestions: current.suggestions.filter((item) => item.id !== suggestion.id),
+      }));
+      setStravaStatus({ type: 'success', message: 'The summit suggestion was dismissed.' });
+    } catch (error) {
+      setStravaStatus({
+        type: 'error',
+        message: friendlyMutationError(error, 'We could not dismiss that suggestion. Please try again.'),
+      });
+    } finally {
+      setActiveSuggestionId(null);
     }
   }
 
@@ -1898,15 +2161,124 @@ export function ProfileDashboard() {
                   </SecondaryButton>
                 </ProfileAccountCard>
 
+                <ProfileStravaCard aria-labelledby="strava-settings-heading">
+                  <ToolIntro>
+                    <h2 id="strava-settings-heading">Strava</h2>
+                    <p>
+                      Optionally compare activity routes from the previous {STRAVA_SYNC_WINDOW_DAYS} days with
+                      published summits. Every match requires your confirmation before it becomes a check-in.
+                    </p>
+                  </ToolIntro>
+
+                  {stravaData.isLoading && <p role="status">Loading Strava connection...</p>}
+                  {!stravaData.isLoading && stravaData.error && (
+                    <Message $error role="alert">
+                      {stravaData.error}
+                    </Message>
+                  )}
+
+                  {!stravaData.isLoading && !stravaData.error && !stravaData.connection?.connected && (
+                    <PrimaryButton
+                      type="button"
+                      disabled={stravaStatus.type === 'loading'}
+                      onClick={handleConnectStrava}
+                    >
+                      <Link2 size={18} aria-hidden="true" /> Connect with Strava
+                    </PrimaryButton>
+                  )}
+
+                  {!stravaData.isLoading && !stravaData.error && stravaData.connection?.connected && (
+                    <>
+                      <StravaIdentity>
+                        <span aria-hidden="true"><Activity size={21} /></span>
+                        <div>
+                          <strong>{stravaData.connection.athleteName || 'Connected Strava athlete'}</strong>
+                          <small>
+                            {stravaData.connection.lastSyncedAt
+                              ? `Last synchronized ${formatDate(stravaData.connection.lastSyncedAt)}`
+                              : 'No activities synchronized yet'}
+                          </small>
+                        </div>
+                      </StravaIdentity>
+                      <ButtonRow>
+                        <PrimaryButton
+                          type="button"
+                          disabled={stravaStatus.type === 'loading'}
+                          onClick={handleSyncStrava}
+                        >
+                          <RefreshCw size={18} aria-hidden="true" /> Sync recent activities
+                        </PrimaryButton>
+                        <SecondaryButton
+                          type="button"
+                          disabled={stravaStatus.type === 'loading'}
+                          onClick={handleDisconnectStrava}
+                        >
+                          <Unlink size={18} aria-hidden="true" /> Disconnect
+                        </SecondaryButton>
+                      </ButtonRow>
+                    </>
+                  )}
+
+                  {stravaStatus.message && (
+                    <Message
+                      $error={stravaStatus.type === 'error'}
+                      role={stravaStatus.type === 'error' ? 'alert' : 'status'}
+                      aria-live="polite"
+                    >
+                      {stravaStatus.message}
+                    </Message>
+                  )}
+
+                  {stravaData.connection?.connected && stravaData.suggestions.length > 0 && (
+                    <div>
+                      <ToolIntro>
+                        <h3>Suggested check-ins</h3>
+                        <p>Review each GPS route match before adding it to your summit history.</p>
+                      </ToolIntro>
+                      <SuggestionList>
+                        {stravaData.suggestions.map((suggestion) => (
+                          <li key={suggestion.id}>
+                            <div>
+                              <h3>{suggestion.mountain?.name ?? 'Lofoten summit'}</h3>
+                              <p>
+                                Your {suggestion.activity?.activityName ?? 'Strava activity'} on{' '}
+                                {formatDate(suggestion.activityStartedAt)} passed within{' '}
+                                {Math.round(suggestion.minimumDistanceMeters)} metres of the summit.
+                              </p>
+                            </div>
+                            <SuggestionActions>
+                              <PrimaryButton
+                                type="button"
+                                disabled={Boolean(activeSuggestionId)}
+                                onClick={() => handleConfirmStravaSuggestion(suggestion)}
+                              >
+                                <CheckCircle2 size={17} aria-hidden="true" />
+                                {activeSuggestionId === suggestion.id ? 'Confirming...' : 'Confirm check-in'}
+                              </PrimaryButton>
+                              <SecondaryButton
+                                type="button"
+                                disabled={Boolean(activeSuggestionId)}
+                                onClick={() => handleDismissStravaSuggestion(suggestion)}
+                              >
+                                Dismiss
+                              </SecondaryButton>
+                            </SuggestionActions>
+                          </li>
+                        ))}
+                      </SuggestionList>
+                    </div>
+                  )}
+                </ProfileStravaCard>
+
                 <ProfileLegalCard>
                   <ToolIntro>
                     <h2>Terms and privacy</h2>
-                    <p>Community actions require acceptance of the current Terms of Service.</p>
+                    <p>Community actions require current Terms acceptance and a recorded policy acknowledgement.</p>
                   </ToolIntro>
                   {accountData.errors.legal && <Message $error role="alert">{accountData.errors.legal}</Message>}
                   {!accountData.errors.legal && isCurrentLegalAcceptance(accountData.legalStatus) ? (
                     <Message>
-                      <ShieldCheck size={18} aria-hidden="true" /> Current Terms accepted on{' '}
+                      <ShieldCheck size={18} aria-hidden="true" /> Current documents recorded on{' '}
                       {formatDate(accountData.legalStatus.termsAcceptedAt)}.
                     </Message>
                   ) : (
@@ -1922,7 +2294,7 @@ export function ProfileDashboard() {
                         onClick={handleAcceptLegal}
                       >
                         <ShieldCheck size={18} aria-hidden="true" />
-                        {legalStatus.type === 'loading' ? 'Recording...' : 'Accept current Terms'}
+                        {legalStatus.type === 'loading' ? 'Recording...' : 'Record current documents'}
                       </PrimaryButton>
                     </>
                   )}

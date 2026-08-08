@@ -25,12 +25,14 @@ The current backend includes:
 - Check-ins and leaderboard tables/views
 - Private summit-location verification records separated from public check-in activity
 - Versioned Terms acceptance, contribution removal, comment reporting, route corrections, and admin moderation
+- Optional Strava OAuth and manual activity synchronization that creates user-confirmed summit suggestions
 
 See:
 
 - `docs/backend-auth-plan.md`
 - `docs/admin-cms.md`
 - `docs/database-operations.md`
+- `docs/strava-integration.md`
 - `supabase/schema.sql`
 - `supabase/migrations/20260801000000_privacy_safety_moderation.sql`
 - `supabase/migrations/20260801000003_secure_admin_guide_reader.sql`

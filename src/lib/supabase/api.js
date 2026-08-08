@@ -297,6 +297,126 @@ export async function acceptCurrentLegalDocuments() {
   return data;
 }
 
+async function invokeStravaFunction(name) {
+  const client = requireSupabaseClient();
+  const { data, error } = await client.functions.invoke(name, { method: 'POST' });
+
+  if (error) {
+    let message = error.message;
+
+    try {
+      const responseBody = await error.context?.json();
+      message = responseBody?.error || message;
+    } catch (_parseError) {
+      // Keep the safe function error when no JSON body is available.
+    }
+
+    throw new Error(message || 'The Strava request could not be completed.');
+  }
+
+  return data;
+}
+
+export async function getMyStravaConnection() {
+  const client = requireSupabaseClient();
+  const { data, error } = await client.rpc('get_my_strava_connection');
+
+  if (error) {
+    throw error;
+  }
+
+  const row = data?.[0];
+
+  return {
+    connected: Boolean(row?.connected),
+    athleteId: row?.athlete_id ?? null,
+    athleteName: row?.athlete_name ?? null,
+    scopes: row?.scopes ?? [],
+    lastSyncedAt: row?.last_synced_at ?? null,
+    connectedAt: row?.connected_at ?? null,
+  };
+}
+
+export async function getPendingStravaSuggestions() {
+  const client = requireSupabaseClient();
+  const { data, error } = await client
+    .from('strava_checkin_suggestions')
+    .select(
+      `
+        id,
+        mountain_id,
+        trail_id,
+        activity_started_at,
+        minimum_distance_meters,
+        status,
+        mountains(name, slug),
+        strava_activities(activity_name, activity_type)
+      `,
+    )
+    .eq('status', 'pending')
+    .order('activity_started_at', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []).map((suggestion) => {
+    const mountain = Array.isArray(suggestion.mountains) ? suggestion.mountains[0] : suggestion.mountains;
+    const activity = Array.isArray(suggestion.strava_activities)
+      ? suggestion.strava_activities[0]
+      : suggestion.strava_activities;
+
+    return {
+      id: suggestion.id,
+      mountainId: suggestion.mountain_id,
+      trailId: suggestion.trail_id,
+      activityStartedAt: suggestion.activity_started_at,
+      minimumDistanceMeters: Number(suggestion.minimum_distance_meters),
+      status: suggestion.status,
+      mountain: mountain ? { name: mountain.name, slug: mountain.slug } : null,
+      activity: activity
+        ? { activityName: activity.activity_name, activityType: activity.activity_type }
+        : null,
+    };
+  });
+}
+
+export async function startStravaConnection() {
+  return invokeStravaFunction('strava-connect');
+}
+
+export async function syncStravaActivities() {
+  return invokeStravaFunction('sync-strava-activities');
+}
+
+export async function disconnectStrava() {
+  return invokeStravaFunction('disconnect-strava');
+}
+
+export async function confirmStravaCheckInSuggestion(suggestionId) {
+  const client = requireSupabaseClient();
+  const { data, error } = await client.rpc('confirm_strava_checkin_suggestion', {
+    p_suggestion_id: suggestionId,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
+
+export async function dismissStravaCheckInSuggestion(suggestionId) {
+  const client = requireSupabaseClient();
+  const { error } = await client.rpc('dismiss_strava_checkin_suggestion', {
+    p_suggestion_id: suggestionId,
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
 export async function getRemoteMountainGuides() {
   const client = requireSupabaseClient();
   const { data, error } = await client

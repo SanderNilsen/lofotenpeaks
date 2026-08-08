@@ -12,9 +12,12 @@ This project uses Supabase as the backend for auth, guide content, check-ins, co
 - `supabase/migrations/20260801000002_admin_guide_view_security_invoker.sql`: makes the admin guide view enforce the querying user's permissions and RLS policies
 - `supabase/migrations/20260801000003_secure_admin_guide_reader.sql`: preserves the admin view contract while keeping private guide fields behind a server-side admin check
 - `supabase/migrations/20260802000000_leaderboard_badges.sql`: server-calculated leaderboard periods and metrics, badge definitions, idempotent badge reconciliation, indexes, and historical badge backfill
+- `supabase/migrations/20260802000001_limit_check_in_radius.sql`: constrains the administrator-configured summit check-in radius to 25-200 metres
+- `supabase/migrations/20260808000000_strava_suggested_checkins.sql`: optional Strava OAuth storage, manual activity sync records, PostGIS route matching, private suggestions, authoritative confirmation, and disconnect cleanup
 - `supabase/tests/privacy_safety_access.sql`: read-only assertions for critical grants, RLS, and RPC access
 - `supabase/tests/privacy_safety_behaviour.sql`: rollback-only owner/admin, moderation, rate-limit, and deletion behaviour tests
 - `supabase/tests/leaderboard_badges.sql`: rollback-only ranking, timeframe, badge, idempotency, and public-field assertions
+- `supabase/tests/strava_suggestions.sql`: rollback-only Strava grant, route matching, boundary, duplicate, confirmation, and disconnect assertions
 - `scripts/verify-public-privacy.sh`: direct anonymous REST test proving precise coordinate queries are blocked
 
 ## Apply Order
@@ -30,9 +33,12 @@ npx -y supabase db query --linked --file supabase/migrations/20260801000001_lega
 npx -y supabase db query --linked --file supabase/migrations/20260801000002_admin_guide_view_security_invoker.sql
 npx -y supabase db query --linked --file supabase/migrations/20260801000003_secure_admin_guide_reader.sql
 npx -y supabase db query --linked --file supabase/migrations/20260802000000_leaderboard_badges.sql
+npx -y supabase db query --linked --file supabase/migrations/20260802000001_limit_check_in_radius.sql
+npx -y supabase db query --linked --file supabase/migrations/20260808000000_strava_suggested_checkins.sql
 npx -y supabase db query --linked --file supabase/tests/privacy_safety_access.sql
 npx -y supabase db query --linked --file supabase/tests/privacy_safety_behaviour.sql
 npx -y supabase db query --linked --file supabase/tests/leaderboard_badges.sql
+npx -y supabase db query --linked --file supabase/tests/strava_suggestions.sql
 npm run verify:public-privacy
 ```
 
@@ -46,9 +52,12 @@ npx -y supabase db query --linked --file supabase/migrations/20260801000001_lega
 npx -y supabase db query --linked --file supabase/migrations/20260801000002_admin_guide_view_security_invoker.sql
 npx -y supabase db query --linked --file supabase/migrations/20260801000003_secure_admin_guide_reader.sql
 npx -y supabase db query --linked --file supabase/migrations/20260802000000_leaderboard_badges.sql
+npx -y supabase db query --linked --file supabase/migrations/20260802000001_limit_check_in_radius.sql
+npx -y supabase db query --linked --file supabase/migrations/20260808000000_strava_suggested_checkins.sql
 npx -y supabase db query --linked --file supabase/tests/privacy_safety_access.sql
 npx -y supabase db query --linked --file supabase/tests/privacy_safety_behaviour.sql
 npx -y supabase db query --linked --file supabase/tests/leaderboard_badges.sql
+npx -y supabase db query --linked --file supabase/tests/strava_suggestions.sql
 npm run verify:public-privacy
 ```
 

@@ -1,5 +1,5 @@
 import { Flag, LogIn, MessageCircle, Send, Trash2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { useAuth } from '../../features/auth/AuthProvider.jsx';
@@ -13,34 +13,61 @@ import {
 import { theme } from '../../styles/theme.js';
 
 const Panel = styled.section`
-  background: ${theme.colors.surface};
-  border: 1px solid ${theme.colors.line};
-  border-radius: ${theme.radii.medium};
   display: grid;
-  gap: 16px;
-  padding: 24px;
+  gap: 22px;
+  max-width: 880px;
+`;
 
-  h2 {
-    align-items: center;
-    display: flex;
-    font-size: 1.75rem;
-    gap: 10px;
-    margin: 0;
+const CommentsHeader = styled.header`
+  align-items: start;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+
+  @media (max-width: 540px) {
+    gap: 12px;
   }
+`;
+
+const HeadingCopy = styled.div`
+  display: grid;
+  gap: 7px;
+`;
+
+const CommentsHeading = styled.h2`
+  align-items: center;
+  display: flex;
+  font-size: 2rem;
+  gap: 10px;
+  line-height: 1.18;
+  margin: 0;
 
   @media (max-width: 640px) {
-    padding: 18px;
-
-    h2 {
-      font-size: 1.5rem;
-    }
+    font-size: 1.7rem;
   }
+`;
+
+const CommentCount = styled.span`
+  background: #e5ecea;
+  border: 1px solid #c7d8d2;
+  border-radius: 999px;
+  color: ${theme.colors.forest};
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  font-weight: 850;
+  line-height: 1;
+  padding: 8px 10px;
 `;
 
 const Intro = styled.p`
   color: ${theme.colors.muted};
   line-height: 1.6;
   margin: 0;
+`;
+
+const CommentsContent = styled.div`
+  display: grid;
+  gap: 16px;
 `;
 
 const CommentList = styled.ul`
@@ -52,12 +79,12 @@ const CommentList = styled.ul`
 `;
 
 const CommentItem = styled.li`
-  background: ${theme.colors.background};
+  background: ${theme.colors.surface};
   border: 1px solid ${theme.colors.line};
   border-radius: ${theme.radii.small};
   display: grid;
-  gap: 8px;
-  padding: 14px;
+  gap: 10px;
+  padding: 16px 18px;
 `;
 
 const CommentMeta = styled.div`
@@ -170,8 +197,12 @@ const ReportForm = styled.form`
 `;
 
 const Form = styled.form`
+  background: ${theme.colors.surface};
+  border: 1px solid ${theme.colors.line};
+  border-radius: ${theme.radii.medium};
   display: grid;
-  gap: 10px;
+  gap: 14px;
+  padding: 18px;
 `;
 
 const Field = styled.label`
@@ -261,6 +292,22 @@ const Message = styled.p`
   padding: 11px;
 `;
 
+const EmptyComments = styled.div`
+  border-left: 3px solid #b7cdc5;
+  display: grid;
+  gap: 4px;
+  padding: 4px 0 4px 14px;
+
+  strong {
+    color: ${theme.colors.ink};
+  }
+
+  span {
+    color: ${theme.colors.muted};
+    line-height: 1.55;
+  }
+`;
+
 function formatCommentDate(value) {
   return new Intl.DateTimeFormat('en', {
     day: 'numeric',
@@ -297,6 +344,9 @@ function CommentsPanelContent({ trail }) {
   const [reportingCommentId, setReportingCommentId] = useState(null);
   const [reportForm, setReportForm] = useState({ reason: 'misleading', details: '' });
   const [reportStatus, setReportStatus] = useState({ type: 'idle', message: '' });
+  const [showAll, setShowAll] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const addCommentButtonRef = useRef(null);
 
   useEffect(() => {
     if (!isConfigured || !trail?.id) {
@@ -316,7 +366,7 @@ function CommentsPanelContent({ trail }) {
       })
       .catch((error) => {
         if (isMounted) {
-          setStatus({ type: 'error', message: 'We could not load the trail comments. Please try again.' });
+          setStatus({ type: 'error', message: 'We could not load the comments. Please try again.' });
         }
       });
 
@@ -344,6 +394,7 @@ function CommentsPanelContent({ trail }) {
       const nextComments = await getCommentsForTrail(trail.id);
       setComments(nextComments);
       setBody('');
+      setComposerOpen(false);
       setStatus({ type: 'success', message: 'Comment posted.' });
     } catch (error) {
       setStatus({
@@ -354,7 +405,7 @@ function CommentsPanelContent({ trail }) {
   }
 
   async function handleDelete(comment) {
-    if (!window.confirm('Delete this comment? It will disappear from the public guide.')) {
+    if (!window.confirm('Delete this comment? It will disappear from the public hike page.')) {
       return;
     }
 
@@ -402,122 +453,168 @@ function CommentsPanelContent({ trail }) {
     }
   }
 
-  return (
-    <Panel>
-      <h2>
-        <MessageCircle size={22} aria-hidden="true" /> Comments
-      </h2>
-      <Intro>Share recent trail conditions, parking notes, or practical advice for this hike.</Intro>
+  function closeComposer() {
+    setComposerOpen(false);
+    window.requestAnimationFrame(() => addCommentButtonRef.current?.focus());
+  }
 
-      {!isConfigured && <Message>Account features are not connected yet.</Message>}
-      {isConfigured && status.message && status.type !== 'idle' && status.type !== 'loading' && (
-        <Message role="status" aria-live="polite" $error={status.type === 'error'}>
-          {status.message}
-        </Message>
-      )}
-      {isConfigured && status.type === 'loading' && comments.length === 0 && (
-        <Message role="status">Loading comments...</Message>
-      )}
-      {isConfigured && status.type !== 'loading' && comments.length === 0 && (
-        <Message>No comments yet. Add the first practical note for this route.</Message>
-      )}
-      {isConfigured && comments.length > 0 && (
-        <CommentList>
-          {comments.map((comment) => (
-            <CommentItem key={comment.id}>
-              <CommentMeta>
-                <strong>{getDisplayName(comment)}</strong>
-                <span>{formatCommentDate(comment.created_at)}</span>
-              </CommentMeta>
-              <CommentBody>{comment.body}</CommentBody>
-              <CommentActions>
-                {user?.id !== comment.user_id && (
-                  <TextButton type="button" onClick={() => openReport(comment.id)}>
-                    <Flag size={15} aria-hidden="true" /> Report
-                  </TextButton>
-                )}
-                {user?.id === comment.user_id && (
-                  <TextButton type="button" $danger onClick={() => handleDelete(comment)}>
-                    <Trash2 size={15} aria-hidden="true" /> Delete
-                  </TextButton>
-                )}
-              </CommentActions>
-              {reportingCommentId === comment.id && (
-                <ReportForm onSubmit={handleReport} aria-label="Report comment">
-                  <div>
-                    <h3>Report this comment</h3>
-                    <p>Reports are private and reviewed by an administrator. Reporting does not automatically remove the comment.</p>
-                  </div>
-                  <label>
-                    Reason
-                    <select
-                      value={reportForm.reason}
-                      disabled={reportStatus.type === 'loading'}
-                      onChange={(event) => setReportForm((current) => ({ ...current, reason: event.target.value }))}
-                    >
-                      <option value="spam">Spam</option>
-                      <option value="harassment">Harassment or abusive language</option>
-                      <option value="dangerous">Dangerous advice</option>
-                      <option value="misleading">Misleading hiking information</option>
-                      <option value="privacy">Personal information</option>
-                      <option value="illegal">Illegal content</option>
-                      <option value="copyright">Copyright concern</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </label>
-                  <label>
-                    Details (optional)
+  const visibleComments = showAll ? comments : comments.slice(0, 3);
+
+  return (
+    <Panel aria-labelledby="hike-comments-heading">
+      <CommentsHeader>
+        <HeadingCopy>
+          <CommentsHeading id="hike-comments-heading">
+            <MessageCircle size={24} aria-hidden="true" /> Hike comments
+          </CommentsHeading>
+          <Intro>Share your experience from this hike with other hikers.</Intro>
+        </HeadingCopy>
+        <CommentCount aria-label={`${comments.length} hike ${comments.length === 1 ? 'comment' : 'comments'}`}>
+          {comments.length}
+        </CommentCount>
+      </CommentsHeader>
+
+      <CommentsContent>
+
+          {!isConfigured && <Message>Account features are not connected yet.</Message>}
+          {isConfigured && status.message && status.type !== 'idle' && status.type !== 'loading' && (
+            <Message role="status" aria-live="polite" $error={status.type === 'error'}>
+              {status.message}
+            </Message>
+          )}
+          {isConfigured && status.type === 'loading' && comments.length === 0 && (
+            <Message role="status">Loading comments...</Message>
+          )}
+          {isConfigured && status.type !== 'loading' && comments.length === 0 && (
+            <EmptyComments>
+              <strong>No hike comments yet</strong>
+              <span>Be the first to share your experience from this hike.</span>
+            </EmptyComments>
+          )}
+          {isConfigured && comments.length > 0 && (
+            <>
+              <CommentList>
+                {visibleComments.map((comment) => (
+                  <CommentItem key={comment.id}>
+                    <CommentMeta>
+                      <strong>{getDisplayName(comment)}</strong>
+                      <span>{formatCommentDate(comment.created_at)}</span>
+                    </CommentMeta>
+                    <CommentBody>{comment.body}</CommentBody>
+                    <CommentActions>
+                      {user?.id !== comment.user_id && (
+                        <TextButton type="button" onClick={() => openReport(comment.id)}>
+                          <Flag size={15} aria-hidden="true" /> Report
+                        </TextButton>
+                      )}
+                      {user?.id === comment.user_id && (
+                        <TextButton type="button" $danger onClick={() => handleDelete(comment)}>
+                          <Trash2 size={15} aria-hidden="true" /> Delete
+                        </TextButton>
+                      )}
+                    </CommentActions>
+                    {reportingCommentId === comment.id && (
+                      <ReportForm onSubmit={handleReport} aria-label="Report comment">
+                        <div>
+                          <h3>Report this comment</h3>
+                          <p>Reports are private and reviewed by an administrator. Reporting does not automatically remove the comment.</p>
+                        </div>
+                        <label>
+                          Reason
+                          <select
+                            value={reportForm.reason}
+                            disabled={reportStatus.type === 'loading'}
+                            onChange={(event) => setReportForm((current) => ({ ...current, reason: event.target.value }))}
+                          >
+                            <option value="spam">Spam</option>
+                            <option value="harassment">Harassment or abusive language</option>
+                            <option value="dangerous">Dangerous advice</option>
+                            <option value="misleading">Misleading hiking information</option>
+                            <option value="privacy">Personal information</option>
+                            <option value="illegal">Illegal content</option>
+                            <option value="copyright">Copyright concern</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </label>
+                        <label>
+                          Details (optional)
+                          <textarea
+                            maxLength="500"
+                            value={reportForm.details}
+                            disabled={reportStatus.type === 'loading'}
+                            onChange={(event) => setReportForm((current) => ({ ...current, details: event.target.value }))}
+                          />
+                        </label>
+                        <CommentActions>
+                          <Button type="submit" disabled={reportStatus.type === 'loading'}>
+                            <Flag size={16} aria-hidden="true" />
+                            {reportStatus.type === 'loading' ? 'Sending...' : 'Send report'}
+                          </Button>
+                          <TextButton type="button" onClick={() => setReportingCommentId(null)}>
+                            <X size={15} aria-hidden="true" /> Cancel
+                          </TextButton>
+                        </CommentActions>
+                        {reportStatus.message && (
+                          <Message $error role="alert">{reportStatus.message}</Message>
+                        )}
+                      </ReportForm>
+                    )}
+                  </CommentItem>
+                ))}
+              </CommentList>
+              {comments.length > 3 && (
+                <TextButton
+                  type="button"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll((current) => !current)}
+                >
+                  {showAll ? 'Show fewer comments' : `Show all ${comments.length} comments`}
+                </TextButton>
+              )}
+            </>
+          )}
+
+          {isConfigured && authIsLoading && <Message>Checking account...</Message>}
+          {isConfigured && !authIsLoading && !user && (
+            <>
+              <Intro>Sign in to share your hike experience.</Intro>
+              <AccountLink to="/account">
+                <LogIn size={18} aria-hidden="true" /> Sign in
+              </AccountLink>
+            </>
+          )}
+          {isConfigured && !authIsLoading && user && (
+            <>
+              {!composerOpen && (
+                <Button ref={addCommentButtonRef} type="button" onClick={() => setComposerOpen(true)}>
+                  <MessageCircle size={18} aria-hidden="true" /> Add a comment
+                </Button>
+              )}
+              {composerOpen && (
+                <Form onSubmit={handleSubmit}>
+                  <Field>
+                    <span>Your comment</span>
                     <textarea
-                      maxLength="500"
-                      value={reportForm.details}
-                      disabled={reportStatus.type === 'loading'}
-                      onChange={(event) => setReportForm((current) => ({ ...current, details: event.target.value }))}
+                      autoFocus
+                      value={body}
+                      maxLength={1200}
+                      placeholder="Share your experience from this hike"
+                      onChange={(event) => setBody(event.target.value)}
                     />
-                  </label>
+                  </Field>
                   <CommentActions>
-                    <Button type="submit" disabled={reportStatus.type === 'loading'}>
-                      <Flag size={16} aria-hidden="true" />
-                      {reportStatus.type === 'loading' ? 'Sending...' : 'Send report'}
+                    <Button type="submit" disabled={status.type === 'loading'}>
+                      <Send size={18} aria-hidden="true" /> Post comment
                     </Button>
-                    <TextButton type="button" onClick={() => setReportingCommentId(null)}>
+                    <TextButton type="button" onClick={closeComposer}>
                       <X size={15} aria-hidden="true" /> Cancel
                     </TextButton>
                   </CommentActions>
-                  {reportStatus.message && (
-                    <Message $error role="alert">{reportStatus.message}</Message>
-                  )}
-                </ReportForm>
+                </Form>
               )}
-            </CommentItem>
-          ))}
-        </CommentList>
-      )}
-
-      {isConfigured && authIsLoading && <Message>Checking account...</Message>}
-      {isConfigured && !authIsLoading && !user && (
-        <>
-          <Intro>Sign in to add your own note.</Intro>
-          <AccountLink to="/account">
-            <LogIn size={18} aria-hidden="true" /> Sign in
-          </AccountLink>
-        </>
-      )}
-      {isConfigured && !authIsLoading && user && (
-        <Form onSubmit={handleSubmit}>
-          <Field>
-            <span>Your comment</span>
-            <textarea
-              value={body}
-              maxLength={1200}
-              placeholder="Trail condition, parking, weather, or advice"
-              onChange={(event) => setBody(event.target.value)}
-            />
-          </Field>
-          <Button type="submit" disabled={status.type === 'loading'}>
-            <Send size={18} aria-hidden="true" /> Post comment
-          </Button>
-        </Form>
-      )}
+            </>
+          )}
+      </CommentsContent>
     </Panel>
   );
 }

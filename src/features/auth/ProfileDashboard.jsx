@@ -8,6 +8,7 @@ import {
   LogOut,
   Map as MapIcon,
   MessageSquare,
+  MessagesSquare,
   RefreshCw,
   Save,
   Send,
@@ -22,13 +23,13 @@ import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
 import { AchievementsPanel } from '../../components/community/AchievementsPanel.jsx';
 import { LeaderboardPanel } from '../../components/community/LeaderboardPanel.jsx';
-import { ProfileCommunityActivity } from '../../components/community/forum/ProfileCommunityActivity.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { ProfileAvatar } from '../../components/profile/ProfileAvatar.jsx';
 import { ProfileSummitCard } from '../../components/profile/ProfileSummitCard.jsx';
 import { getSafePublicDisplayName, isEmailLike } from '../../lib/profile.js';
 import { isCurrentLegalAcceptance } from '../../lib/legal.js';
 import { STRAVA_SYNC_WINDOW_DAYS } from '../../lib/strava.js';
+import { getMyCommunityActivity } from '../../lib/supabase/communityApi.js';
 import {
   acceptCurrentLegalDocuments,
   confirmStravaCheckInSuggestion,
@@ -1004,6 +1005,7 @@ function createInitialAccountData() {
     checkIns: [],
     comments: [],
     hikes: [],
+    communityActivity: [],
     guides: { mountains: [], trails: [] },
     legalStatus: null,
     isLoading: false,
@@ -1061,7 +1063,7 @@ function friendlyMutationError(error, fallback) {
   }
 
   if (message.includes('accept the current terms')) {
-    return 'Review and accept the current Terms in Profile settings before contributing.';
+    return 'Review and accept the current Terms in Account settings before contributing.';
   }
 
   return fallback;
@@ -1140,7 +1142,16 @@ export function ProfileDashboard() {
       getUserComments(userId, { limit: 100 }),
       getRemoteMountainGuides(),
       getMyLegalAcceptanceStatus(),
-    ]).then(([profileResult, checkInsResult, hikesResult, commentsResult, guidesResult, legalResult]) => {
+      getMyCommunityActivity(12),
+    ]).then(([
+      profileResult,
+      checkInsResult,
+      hikesResult,
+      commentsResult,
+      guidesResult,
+      legalResult,
+      communityResult,
+    ]) => {
       if (!isMounted) {
         return;
       }
@@ -1165,6 +1176,9 @@ export function ProfileDashboard() {
       if (legalResult.status === 'rejected') {
         errors.legal = 'We could not confirm your Terms acceptance.';
       }
+      if (communityResult.status === 'rejected') {
+        errors.community = 'We could not load your recent Community posts.';
+      }
 
       if (profileResult.status === 'fulfilled') {
         setProfileForm(profileFormFromProfile(profileResult.value));
@@ -1176,6 +1190,7 @@ export function ProfileDashboard() {
         checkIns: checkInsResult.status === 'fulfilled' ? checkInsResult.value : [],
         hikes: hikesResult.status === 'fulfilled' ? hikesResult.value : [],
         comments: commentsResult.status === 'fulfilled' ? commentsResult.value : [],
+        communityActivity: communityResult.status === 'fulfilled' ? communityResult.value : [],
         guides: guidesResult.status === 'fulfilled' ? guidesResult.value : current.guides,
         legalStatus: legalResult.status === 'fulfilled' ? legalResult.value : null,
         isLoading: false,
@@ -1363,12 +1378,26 @@ export function ProfileDashboard() {
       detail: `${formatStatus(hike.status)} recommendation`,
       to: '/account?section=contribute',
     }));
+    const communityPosts = accountData.communityActivity.map((activity) => ({
+      id: `community-${activity.activityType}-${activity.contentId}`,
+      type: `community-${activity.activityType}`,
+      title:
+        activity.activityType === 'discussion'
+          ? `Started discussion: ${activity.title}`
+          : `Replied to: ${activity.title}`,
+      date: activity.createdAt,
+      detail:
+        activity.activityType === 'discussion'
+          ? `${formatStatus(activity.status)} Community discussion`
+          : `${formatStatus(activity.status)} Community reply`,
+      to: activity.discussionId ? `/community/discussions/${activity.discussionId}` : '/community',
+    }));
 
-    return [...checkIns, ...comments, ...recommendations]
+    return [...checkIns, ...comments, ...recommendations, ...communityPosts]
       .filter((activity) => activity.date)
       .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 6);
-  }, [accountData.checkIns, accountData.comments, accountData.hikes]);
+      .slice(0, 8);
+  }, [accountData.checkIns, accountData.comments, accountData.communityActivity, accountData.hikes]);
 
   const contributionPreview = useMemo(() => {
     const comments = accountData.comments.map((comment) => {
@@ -1525,7 +1554,7 @@ export function ProfileDashboard() {
   }
 
   async function handleDeleteComment(comment) {
-    if (!window.confirm('Delete this comment from the public guide?')) {
+    if (!window.confirm('Delete this comment from the public hike page?')) {
       return;
     }
 
@@ -1729,7 +1758,11 @@ export function ProfileDashboard() {
     setReloadKey((current) => current + 1);
   }
 
-  const activityErrors = accountData.errors.checkIns || accountData.errors.comments || accountData.errors.hikes;
+  const activityErrors =
+    accountData.errors.checkIns ||
+    accountData.errors.comments ||
+    accountData.errors.hikes ||
+    accountData.errors.community;
   const visibleSummits = showAllSummits ? summitCollection : summitCollection.slice(0, 6);
 
   return (
@@ -1807,7 +1840,7 @@ export function ProfileDashboard() {
             aria-controls="account-panel-profile"
             onClick={() => selectSection('profile')}
           >
-            Profile
+            Settings
           </AccountNavButton>
           <AccountNavButton
             id="account-tab-contribute"
@@ -1919,7 +1952,7 @@ export function ProfileDashboard() {
               <SectionHeader>
                 <div>
                   <h2 id="activity-heading">Recent activity</h2>
-                  <p>Your latest check-ins, comments, and hike recommendations.</p>
+                  <p>Your latest check-ins, hike comments, recommendations, and Community posts.</p>
                 </div>
               </SectionHeader>
               <TwoColumnLayout>
@@ -1945,6 +1978,8 @@ export function ProfileDashboard() {
                           <ActivityIcon $type={activity.type} aria-hidden="true">
                             {activity.type === 'check-in' ? (
                               <CheckCircle2 size={19} />
+                            ) : activity.type.startsWith('community-') ? (
+                              <MessagesSquare size={18} />
                             ) : activity.type === 'comment' ? (
                               <MessageSquare size={18} />
                             ) : (
@@ -2003,16 +2038,6 @@ export function ProfileDashboard() {
                   ))}
                 </ContributionGrid>
               )}
-            </Section>
-
-            <Section aria-labelledby="community-activity-heading">
-              <SectionHeader>
-                <div>
-                  <h2 id="community-activity-heading">Community activity</h2>
-                  <p>Your recent discussions and replies, separate from your summit progress.</p>
-                </div>
-              </SectionHeader>
-              <ProfileCommunityActivity />
             </Section>
 
             <Section aria-labelledby="explore-heading">

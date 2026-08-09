@@ -612,6 +612,38 @@ const FullSection = styled.section`
   }
 `;
 
+const CommunityBand = styled.section`
+  background: #e5ecea;
+  margin-top: 72px;
+  padding: 54px 0;
+  scroll-margin-top: 104px;
+
+  @media (max-width: 640px) {
+    margin-top: 52px;
+    padding: 42px 0;
+  }
+`;
+
+const CommunityBandInner = styled.div`
+  margin: 0 auto;
+  max-width: ${theme.pageWidth};
+  padding: 0 24px;
+
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+`;
+
+const BottomContent = styled.div`
+  margin: 0 auto;
+  max-width: ${theme.pageWidth};
+  padding: 0 24px;
+
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+`;
+
 const CorrectionWrap = styled.div`
   margin-top: 64px;
   scroll-margin-top: 104px;
@@ -1067,8 +1099,9 @@ export function TrailDetailPage() {
           {trail.guide && <a href="#planning">Planning</a>}
           <a href="#route-map">Route map</a>
           {galleryImages.length > 0 && <a href="#photos">Photos</a>}
-          <a href="#route-correction">Report incorrect information</a>
           <a href="#comments">Comments</a>
+          {mountain && <a href="#community-discussions">Community</a>}
+          <a href="#route-correction">Report incorrect information</a>
         </GuideNav>
       </GuideNavBand>
 
@@ -1201,24 +1234,14 @@ export function TrailDetailPage() {
           </FullSection>
         )}
 
-        <CorrectionWrap id="route-correction">
-          <RouteCorrectionPanel trail={trail} />
-        </CorrectionWrap>
-
-        {mountain && (
-          <FullSection id="community-discussions">
-            <HikeCommunitySection mountain={mountain} />
-          </FullSection>
-        )}
-
-        <FullSection id="comments" aria-label="Comments and trail updates">
+        <FullSection id="comments" aria-label="Hike comments">
           <Suspense
             fallback={
               <ToolFallback role="status">
                 <strong>
-                  <MessageCircle size={18} aria-hidden="true" /> Comments
+                  <MessageCircle size={18} aria-hidden="true" /> Hike comments
                 </strong>
-                Loading trail comments...
+                Loading comments...
               </ToolFallback>
             }
           >
@@ -1226,6 +1249,20 @@ export function TrailDetailPage() {
           </Suspense>
         </FullSection>
       </MainContent>
+
+      {mountain && (
+        <CommunityBand id="community-discussions">
+          <CommunityBandInner>
+            <HikeCommunitySection mountain={mountain} />
+          </CommunityBandInner>
+        </CommunityBand>
+      )}
+
+      <BottomContent>
+        <CorrectionWrap id="route-correction">
+          <RouteCorrectionPanel trail={trail} />
+        </CorrectionWrap>
+      </BottomContent>
 
       {relatedGuides.length > 0 && (
         <RelatedBand aria-labelledby="related-hikes-heading">

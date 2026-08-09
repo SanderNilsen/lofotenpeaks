@@ -5,22 +5,25 @@ import { theme } from '../../styles/theme.js';
 const CreditList = styled.ul`
   display: grid;
   gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
+
+  @media (max-width: 680px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const CreditItem = styled.li`
-  border-top: 1px solid ${theme.colors.line};
+  background: ${theme.colors.surface};
+  border: 1px solid ${theme.colors.line};
+  border-radius: ${theme.radii.small};
   display: grid;
-  gap: 4px;
+  gap: 5px;
   line-height: 1.45;
-  padding-top: 10px;
-
-  &:first-child {
-    border-top: 0;
-    padding-top: 0;
-  }
+  min-width: 0;
+  padding: 13px 14px;
 `;
 
 const CreditLabel = styled.span`
@@ -36,6 +39,7 @@ const CreditLink = styled.a`
   display: inline-flex;
   font-weight: 800;
   gap: 6px;
+  overflow-wrap: anywhere;
   text-decoration: none;
 
   &:hover {

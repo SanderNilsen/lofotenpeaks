@@ -26,8 +26,13 @@ const Header = styled.div`
   h2 {
     align-items: center;
     display: flex;
-    font-size: 1.55rem;
+    font-size: 2rem;
     gap: 9px;
+    line-height: 1.18;
+
+    @media (max-width: 640px) {
+      font-size: 1.7rem;
+    }
   }
 
   p {
@@ -37,19 +42,12 @@ const Header = styled.div`
   }
 `;
 
-const ContextLabel = styled.p`
-  background: #edf3f6;
-  border-left: 3px solid ${theme.colors.fjord};
-  color: ${theme.colors.ink} !important;
-  padding: 10px 13px;
-`;
-
 export function HikeCommunitySection({ mountain }) {
   const [state, setState] = useState({ discussions: [], loading: true, error: false });
 
   useEffect(() => {
     let active = true;
-    getCommunityDiscussions({ mountainId: mountain.id, limit: 3 })
+    getCommunityDiscussions({ mountainId: mountain.id, limit: 2 })
       .then(({ discussions }) => {
         if (active) setState({ discussions, loading: false, error: false });
       })
@@ -69,14 +67,13 @@ export function HikeCommunitySection({ mountain }) {
       <Header>
         <div>
           <h2 id="hike-community-heading"><MessageCircle size={22} aria-hidden="true" /> Community discussions</h2>
-          <p>Recent questions and experiences shared by hikers.</p>
+          <p>Questions and experiences shared by hikers.</p>
         </div>
         <CommunityActions>
           <PrimaryAction to={askLink}><Plus size={17} aria-hidden="true" /> Ask the community</PrimaryAction>
           <SecondaryAction to={browseLink}>View all discussions <ArrowRight size={17} aria-hidden="true" /></SecondaryAction>
         </CommunityActions>
       </Header>
-      <ContextLabel><strong>Community discussion:</strong> Shared by hikers. Conditions and experiences may change.</ContextLabel>
       {state.loading && <p role="status">Loading Community discussions...</p>}
       {state.error && <p role="alert">Community discussions are temporarily unavailable.</p>}
       {!state.loading && !state.error && state.discussions.length === 0 && (

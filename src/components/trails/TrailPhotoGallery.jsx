@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Copyright, X, ZoomIn } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { ImageCredits } from '../common/ImageCredits.jsx';
@@ -97,15 +97,73 @@ const GalleryButton = styled.button`
   }
 `;
 
-const CreditBlock = styled.div`
+const CreditChevron = styled(ChevronDown)`
+  flex: 0 0 auto;
+  transition: transform 160ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const CreditBlock = styled.details`
   border-top: 1px solid ${theme.colors.line};
   margin-top: 24px;
-  padding-top: 22px;
+  padding-top: 10px;
 
-  h3 {
-    font-size: 1rem;
-    margin: 0 0 14px;
+  &[open] ${CreditChevron} {
+    transform: rotate(180deg);
   }
+`;
+
+const CreditSummary = styled.summary`
+  align-items: center;
+  border-radius: ${theme.radii.small};
+  cursor: pointer;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 52px;
+  padding: 8px 4px;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  > span {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  strong {
+    color: ${theme.colors.ink};
+    display: block;
+    font-size: 0.95rem;
+  }
+
+  small {
+    color: ${theme.colors.muted};
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  &:hover {
+    color: ${theme.colors.forest};
+  }
+
+  &:focus-visible {
+    outline: 3px solid ${theme.colors.fjord};
+    outline-offset: 3px;
+  }
+`;
+
+const CreditContent = styled.div`
+  padding: 8px 0 6px;
 `;
 
 const LightboxBackdrop = styled.div`
@@ -289,8 +347,23 @@ export function TrailPhotoGallery({ images, credits }) {
       </Gallery>
 
       <CreditBlock>
-        <h3>Photo credits</h3>
-        <ImageCredits credits={credits} />
+        <CreditSummary>
+          <span>
+            <Copyright size={19} aria-hidden="true" />
+            <span>
+              <strong>Photo credits</strong>
+              <small>
+                {credits?.length
+                  ? `${credits.length} ${credits.length === 1 ? 'photo source' : 'photo sources'}`
+                  : 'No attribution details listed'}
+              </small>
+            </span>
+          </span>
+          <CreditChevron size={19} aria-hidden="true" />
+        </CreditSummary>
+        <CreditContent>
+          <ImageCredits credits={credits} />
+        </CreditContent>
       </CreditBlock>
 
       {activeImage && (

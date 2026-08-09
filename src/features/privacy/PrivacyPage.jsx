@@ -437,11 +437,11 @@ export function PrivacyPage() {
         <h1>Privacy Policy</h1>
         <p>
           This policy explains how Lofoten Peaks handles personal data when you browse the hiking guide, create an
-          account, check in at a summit, join the leaderboard, comment, or recommend a hike. It also explains the
+          account, check in at a summit, join the leaderboard, comment, use Community, or recommend a hike. It also explains the
           external services used to provide maps, weather, hosting, authentication, optional Strava activity sync,
           and optional analytics.
         </p>
-        <Updated>Last updated: 8 August 2026</Updated>
+        <Updated>Last updated: 9 August 2026</Updated>
       </Hero>
 
       <PolicyLayout>
@@ -571,6 +571,16 @@ export function PrivacyPage() {
               correction decisions, and administrator moderation actions are also recorded.
             </p>
 
+            <h3>Community discussions, replies, and helpful selections</h3>
+            <p>
+              Public Community contributions contain a title and body for discussions, reply text, category, optional
+              related hike, author profile reference, publication or moderation status, and timestamps. Helpful
+              selections store the account and the discussion or reply selected, and are used to show an aggregate
+              helpful count. Content reports store the reason, optional explanation, a restricted snapshot of the
+              reported content, status, and moderation decision. Reporter identities and private moderator notes are not
+              public.
+            </p>
+
             <h3>GPX files, route data, and guide media</h3>
             <p>
               The current public account interface does not let users upload GPX files or photos. Authorised
@@ -644,8 +654,9 @@ export function PrivacyPage() {
                   <tr>
                     <td data-label="Purpose">Publish community features</td>
                     <td data-label="Data">
-                      Display name, avatar where used, legacy username where retained, approved comments, leaderboard
-                      totals, and private account badge progress
+                      Display name, avatar where used, legacy username where retained, approved comments, public
+                      Community discussions and replies, aggregate helpful counts, leaderboard totals, and private
+                      account badge progress
                     </td>
                     <td data-label="GDPR legal basis">
                       Article 6(1)(b), because public contribution and leaderboard functions are part of the account
@@ -747,6 +758,11 @@ export function PrivacyPage() {
                 comment row also contains its user and guide references.
               </li>
               <li>
+                Published Community discussions and replies, including their title or text, category, related hike,
+                timestamps, aggregate reply/helpful counts, and the author&apos;s display name and avatar. Community pages
+                do not display email addresses or precise check-in coordinates.
+              </li>
+              <li>
                 Approved hike recommendations may be readable through the public data API, although the current public
                 interface does not list them.
               </li>
@@ -755,7 +771,9 @@ export function PrivacyPage() {
               Email addresses and passwords are not displayed on the website. Pending hike recommendations are visible
               to their author and authorised administrators rather than the public. Comment reports and route
               corrections are visible to the person who submitted them and authorised administrators, not to general
-              visitors. Internal moderation notes and action records are administrator-only. Badge progress and earned
+              visitors. Community and comment reports, reporter identities, content snapshots, internal moderation
+              notes, and action records are restricted to the reporter where applicable and authorised administrators;
+              they are not included in public Community responses. Badge progress and earned
               badges are shown only to the signed-in account owner under the current interface and database policy.
               Strava athlete details, imported activity records, tokens, and pending or dismissed match suggestions are
               private to the account owner and authorised server processes. A suggestion contributes only the ordinary
@@ -1094,6 +1112,15 @@ export function PrivacyPage() {
                     </td>
                   </tr>
                   <tr>
+                    <td data-label="Data">Community discussions, replies, and helpful selections</td>
+                    <td data-label="Current retention rule">
+                      No automatic expiry. Authors can edit or delete their own discussions and replies. Deletion removes
+                      the author reference and replaces the text with a neutral placeholder where needed to preserve a
+                      discussion containing other users&apos; replies. Helpful selections are deleted with the selecting
+                      account or related content. Restricted moderation snapshots may remain under the criteria below.
+                    </td>
+                  </tr>
+                  <tr>
                     <td data-label="Data">Reports, route corrections, and moderation records</td>
                     <td data-label="Current retention rule">
                       Kept while open and afterwards where reasonably needed to document the decision, prevent repeat
@@ -1149,7 +1176,9 @@ export function PrivacyPage() {
           <Section id="deletion">
             <h2>11. Account deletion and removing contributions</h2>
             <p>
-              The account page lets you remove your own comments and withdraw your hike recommendations. Contact{' '}
+              The account page lets you remove your own comments and withdraw your hike recommendations. Community pages
+              let you edit or delete your own discussions and replies. Deleted Community content is anonymised and may
+              retain neutral placeholder text where this is needed to preserve replies from other users. Contact{' '}
               <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a> to request deletion of an individual
               check-in. Pending or rejected recommendations are deleted; an already published recommendation is removed
               from public view and recorded as author-removed for moderation accountability.
@@ -1160,9 +1189,11 @@ export function PrivacyPage() {
               again before retrying. If Strava is connected, the account workflow first attempts to revoke the Strava
               authorization and removes stored Strava tokens, activities, and suggestions. Deleting the Supabase Auth
               user then cascades to the profile, check-ins and private verification evidence, comments, hike
-              recommendations, and legal-acceptance rows. The user reference on a route correction, content report, or
-              moderation action is removed, while a limited record or content snapshot may remain where reasonably
-              necessary for safety, abuse prevention, legal claims, or compliance.
+              recommendations, helpful selections, and legal-acceptance rows. Community discussions and replies are
+              anonymised before account deletion so other users&apos; reply structure is not silently destroyed. The user
+              reference on a route correction, content report, or moderation action is removed, while a limited record
+              or content snapshot may remain where reasonably necessary for safety, abuse prevention, legal claims, or
+              compliance.
             </p>
             <p>
               If self-service deletion fails or you need help exercising a right, contact{' '}

@@ -22,6 +22,7 @@ import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
 import { AchievementsPanel } from '../../components/community/AchievementsPanel.jsx';
 import { LeaderboardPanel } from '../../components/community/LeaderboardPanel.jsx';
+import { ProfileCommunityActivity } from '../../components/community/forum/ProfileCommunityActivity.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { ProfileAvatar } from '../../components/profile/ProfileAvatar.jsx';
 import { ProfileSummitCard } from '../../components/profile/ProfileSummitCard.jsx';
@@ -2002,6 +2003,16 @@ export function ProfileDashboard() {
                   ))}
                 </ContributionGrid>
               )}
+            </Section>
+
+            <Section aria-labelledby="community-activity-heading">
+              <SectionHeader>
+                <div>
+                  <h2 id="community-activity-heading">Community activity</h2>
+                  <p>Your recent discussions and replies, separate from your summit progress.</p>
+                </div>
+              </SectionHeader>
+              <ProfileCommunityActivity />
             </Section>
 
             <Section aria-labelledby="explore-heading">

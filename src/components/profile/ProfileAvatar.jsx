@@ -8,9 +8,9 @@ const AvatarImage = styled.img`
   border-radius: 50%;
   box-shadow: 0 0 0 1px ${theme.colors.line};
   flex: 0 0 auto;
-  height: 76px;
+  height: ${({ $size }) => ($size === 'small' ? '34px' : '76px')};
   object-fit: cover;
-  width: 76px;
+  width: ${({ $size }) => ($size === 'small' ? '34px' : '76px')};
 `;
 
 const AvatarFallback = styled.div`
@@ -22,12 +22,12 @@ const AvatarFallback = styled.div`
   color: ${theme.colors.surface};
   display: flex;
   flex: 0 0 auto;
-  font-size: 1.3rem;
+  font-size: ${({ $size }) => ($size === 'small' ? '0.78rem' : '1.3rem')};
   font-weight: 900;
-  height: 76px;
+  height: ${({ $size }) => ($size === 'small' ? '34px' : '76px')};
   justify-content: center;
   text-transform: uppercase;
-  width: 76px;
+  width: ${({ $size }) => ($size === 'small' ? '34px' : '76px')};
 `;
 
 function getInitials(name) {
@@ -40,7 +40,7 @@ function getInitials(name) {
     .join('');
 }
 
-export function ProfileAvatar({ name, src }) {
+export function ProfileAvatar({ name, size = 'default', src }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -50,10 +50,11 @@ export function ProfileAvatar({ name, src }) {
   if (src && !imageFailed) {
     return (
       <AvatarImage
+        $size={size}
         src={src}
         alt={`${name || 'Hiker'} profile avatar`}
-        width="76"
-        height="76"
+        width={size === 'small' ? '34' : '76'}
+        height={size === 'small' ? '34' : '76'}
         loading="eager"
         decoding="async"
         referrerPolicy="no-referrer"
@@ -63,9 +64,8 @@ export function ProfileAvatar({ name, src }) {
   }
 
   return (
-    <AvatarFallback role="img" aria-label={`Profile avatar for ${name || 'Hiker'}`}>
+    <AvatarFallback $size={size} role="img" aria-label={`Profile avatar for ${name || 'Hiker'}`}>
       {getInitials(name)}
     </AvatarFallback>
   );
 }
-

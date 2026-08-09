@@ -262,7 +262,7 @@ export function TermsPage() {
           These Terms explain how you may use Lofoten Peaks, contribute to the community, and make informed decisions
           when planning outdoor activities.
         </p>
-        <Updated>Last updated: 1 August 2026</Updated>
+        <Updated>Last updated: 9 August 2026</Updated>
         <Summary>
           <p>
             Lofoten Peaks is a practical planning resource. Route information can help you prepare, but conditions and
@@ -287,9 +287,9 @@ export function TermsPage() {
           <Section id="acceptance">
             <h2>1. Acceptance of the Terms</h2>
             <p>
-              By accessing or using lofotenpeaks.no, creating an account, checking in, commenting, or submitting a hike
-              recommendation, you agree to these Terms. If you do not agree, you should not use account or community
-              features.
+              By accessing or using lofotenpeaks.no, creating an account, checking in, commenting, starting or replying
+              to a Community discussion, or submitting a hike recommendation, you agree to these Terms. If you do not
+              agree, you should not use account or Community features.
             </p>
             <p>
               If you are not legally able to accept these Terms yourself, you may use account features only with the
@@ -298,8 +298,9 @@ export function TermsPage() {
             </p>
             <p>
               Account registration records the accepted Terms version and server timestamp. Existing account holders
-              must accept the current version in Account settings before posting a comment, recommending a hike, or
-              submitting a route correction. A new version applies prospectively as described in section 12.
+              must accept the current version in Account settings before posting a comment, contributing to Community,
+              recommending a hike, or submitting a route correction. A new version applies prospectively as described
+              in section 12.
             </p>
           </Section>
 
@@ -313,9 +314,10 @@ export function TermsPage() {
             </p>
             <p>
               Registered users can maintain a public-facing profile identity, make location-verified summit check-ins,
-              collect virtual points and activity badges, appear on a leaderboard, post comments, and submit text hike
-              recommendations for review. Points and badges have no monetary value and cannot be transferred or
-              exchanged.
+              collect virtual points and activity badges, appear on a leaderboard, post comments, start and reply to
+              public Community discussions, mark useful contributions as helpful, and submit text hike recommendations
+              for review. Points and badges have no monetary value and cannot be transferred or exchanged. Community
+              helpful selections do not award hiking points.
             </p>
             <p>
               Public users cannot currently upload GPX files, route photographs, or reviews. GPX and gallery uploads
@@ -347,11 +349,11 @@ export function TermsPage() {
           <Section id="user-content">
             <h2>4. User Content</h2>
             <p>
-              User content currently includes profile names and biographies, comments, hike recommendations, and any
-              summit check-in notes submitted before that option was removed. Route corrections and comment reports are
-              also user submissions, but are visible only to the submitting user and authorised administrators. You
-              remain responsible for content you submit and confirm that you have the rights and permissions needed to
-              provide it.
+              User content currently includes profile names and biographies, comments, public Community discussions and
+              replies, hike recommendations, and any summit check-in notes submitted before that option was removed.
+              Route corrections and content reports are also user submissions, but are not public. You remain
+              responsible for content you submit and confirm that you have the rights and permissions needed to provide
+              it.
             </p>
             <p>
               Content must not unlawfully disclose another person's personal or location information, infringe
@@ -398,17 +400,19 @@ export function TermsPage() {
               appropriate backup navigation method.
             </p>
             <p>
-              Comments, profile information, hike recommendations, and historical check-in notes reflect individual
-              users' views and experiences. They may contain mistakes and are not professional advice. A check-in or
-              points award does not show that current conditions are suitable for another person.
+              Comments, Community discussions and replies, profile information, hike recommendations, and historical
+              check-in notes reflect individual users' views and experiences. They may contain mistakes and are not
+              professional advice. A check-in, helpful selection, or points award does not show that current conditions
+              are suitable for another person.
             </p>
             <p>
-              Hike recommendations may be reviewed before publication, while comments are currently visible when
-              submitted. Signed-in users can report a comment from the hike page, and can submit changed access, route,
-              difficulty, or safety information through the route-correction form. Authorised administrators may hide or
-              remove comments, approve or reject recommendations, and review route corrections. Moderation concerns
-              publication only and is not a professional safety or accuracy check. Other legal or safety concerns can be
-              sent to <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>.
+              Hike recommendations may be reviewed before publication, while comments, Community discussions, and
+              replies are currently visible when submitted. Signed-in users can report comments, discussions, and
+              replies. Reports do not automatically remove content. Authorised administrators may review context, hide,
+              remove, or restore content, dismiss reports, and record private moderation notes. Administrators may also
+              approve or reject recommendations and review route corrections. Moderation concerns publication only and
+              is not a professional safety or accuracy check. Other legal or safety concerns can be sent to{' '}
+              <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>.
             </p>
           </Section>
 
@@ -494,9 +498,11 @@ export function TermsPage() {
             </p>
             <p>
               You may stop using the service at any time. Account settings provide controls to delete comments, withdraw
-              hike recommendations, and delete the account after recent authentication. Contact the address in section
-              14 to request deletion of an individual check-in or if a self-service action fails. Handling and retention
-              of personal data after termination are described in the <Link to="/privacy">Privacy Policy</Link>.
+              hike recommendations, and delete the account after recent authentication. Community pages let authors edit
+              or delete their own discussions and replies. A deleted discussion is removed from public listings while a
+              neutral placeholder may remain so existing replies retain their context. Contact the address in section 14
+              to request deletion of an individual check-in or if a self-service action fails. Handling and retention of
+              personal data after termination are described in the <Link to="/privacy">Privacy Policy</Link>.
             </p>
           </Section>
 

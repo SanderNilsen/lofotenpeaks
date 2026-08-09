@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Flag, MessageSquareWarning, RefreshCw, Route, X } from 'lucide-react';
+import { Check, ExternalLink, Flag, MessageCircle, MessageSquareWarning, RefreshCw, RotateCcw, Route, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
@@ -8,6 +8,7 @@ import {
   moderateAdminHikeRecommendation,
   reviewAdminRouteCorrection,
 } from '../../lib/supabase/api.js';
+import { getAdminCommunityReports, moderateAdminCommunityContent } from '../../lib/supabase/communityApi.js';
 import { theme } from '../../styles/theme.js';
 
 const Workspace = styled.section`
@@ -254,7 +255,7 @@ const Empty = styled.p`
   padding: 20px;
 `;
 
-const emptyQueues = { reports: [], hikes: [], corrections: [] };
+const emptyQueues = { reports: [], communityReports: [], hikes: [], corrections: [] };
 
 const reportFilters = [
   { value: 'active', label: 'Active' },
@@ -264,6 +265,22 @@ const reportFilters = [
   { value: 'no_action_required', label: 'No action' },
   { value: 'all', label: 'All' },
 ];
+
+const communityReportPriority = Object.freeze({
+  dangerous: 0,
+  misleading: 0,
+});
+
+function sortCommunityReports(left, right) {
+  const priorityDifference = (communityReportPriority[left.reason] ?? 1)
+    - (communityReportPriority[right.reason] ?? 1);
+
+  if (priorityDifference !== 0) {
+    return priorityDifference;
+  }
+
+  return new Date(right.reported_at).getTime() - new Date(left.reported_at).getTime();
+}
 
 function formatDate(value) {
   if (!value) return 'Date unavailable';
@@ -290,12 +307,23 @@ export function AdminModerationPanel() {
     if (reportFilter === 'active') return ['open', 'under_review'].includes(report.report_status);
     return report.report_status === reportFilter;
   });
+  const filteredCommunityReports = queues.communityReports
+    .filter((report) => {
+      if (reportFilter === 'all') return true;
+      if (reportFilter === 'active') return ['open', 'under_review'].includes(report.report_status);
+      return report.report_status === reportFilter;
+    })
+    .sort(sortCommunityReports);
 
   const loadQueues = useCallback(async () => {
     setStatus({ type: 'loading', message: '' });
 
     try {
-      setQueues(await getAdminModerationQueues());
+      const [existingQueues, communityReports] = await Promise.all([
+        getAdminModerationQueues(),
+        getAdminCommunityReports(),
+      ]);
+      setQueues({ ...existingQueues, communityReports });
       setStatus({ type: 'idle', message: '' });
     } catch {
       setStatus({ type: 'error', message: 'The moderation queues could not be loaded. Please try again.' });
@@ -366,12 +394,27 @@ export function AdminModerationPanel() {
     }));
   }
 
+  function runCommunityAction({ key, report, action }) {
+    if (action !== 'under_review' && !notes[key]?.trim()) {
+      setStatus({ type: 'error', message: 'Add a decision note before completing this moderation action.' });
+      return;
+    }
+
+    runAction(key, () => moderateAdminCommunityContent({
+      contentType: report.content_type,
+      targetId: report.target_id,
+      reportId: report.report_id,
+      action,
+      internalNote: notes[key],
+    }));
+  }
+
   return (
     <Workspace aria-labelledby="moderation-heading">
       <Header>
         <div>
           <h2 id="moderation-heading">Community review</h2>
-          <p>Review reported comments, hike recommendations, and route corrections. Decisions are recorded server-side.</p>
+          <p>Review reported comments, Community discussions and replies, hike recommendations, and route corrections. Decisions are recorded server-side.</p>
         </div>
         <RefreshButton type="button" onClick={loadQueues} disabled={status.type === 'loading'}>
           <RefreshCw size={16} aria-hidden="true" /> {status.type === 'loading' ? 'Loading...' : 'Refresh queues'}
@@ -383,6 +426,86 @@ export function AdminModerationPanel() {
           {status.message}
         </Status>
       )}
+
+      <Queue aria-labelledby="community-reports-heading">
+        <header>
+          <h3 id="community-reports-heading"><MessageCircle size={19} aria-hidden="true" /> Reported Community content</h3>
+          <Count aria-label={`${filteredCommunityReports.length} Community reports shown`}>{filteredCommunityReports.length}</Count>
+        </header>
+        <FilterBar role="group" aria-label="Filter Community reports by status">
+          {reportFilters.map((filter) => (
+            <FilterButton
+              key={filter.value}
+              type="button"
+              $active={reportFilter === filter.value}
+              aria-pressed={reportFilter === filter.value}
+              onClick={() => setReportFilter(filter.value)}
+            >
+              {filter.label}
+            </FilterButton>
+          ))}
+        </FilterBar>
+        <ItemList>
+          {filteredCommunityReports.map((report) => {
+            const key = `community-report-${report.report_id}`;
+            const isBusy = activeItem === key;
+            return (
+              <Item key={report.report_id}>
+                <div>
+                  <h4>{report.content_type === 'community_discussion' ? report.title : `Reply in ${report.discussion_title}`}</h4>
+                  <ItemMeta>
+                    <span>{report.content_type === 'community_discussion' ? 'Discussion' : 'Reply'}</span>
+                    <span>By {report.author_name}</span>
+                    <span>Reason: {report.reason.replaceAll('_', ' ')}</span>
+                    <span>Reported {formatDate(report.reported_at)}</span>
+                    <span>Report: {report.report_status.replaceAll('_', ' ')}</span>
+                    <span>Content: {report.content_status?.replaceAll('_', ' ') ?? 'unavailable'}</span>
+                    {report.category_name && <span>{report.category_name}</span>}
+                    {report.mountain_name && <span>Hike: {report.mountain_name}</span>}
+                  </ItemMeta>
+                </div>
+                <p>{report.body}</p>
+                {report.details && <p><strong>Report details:</strong> {report.details}</p>}
+                {report.discussion_id && (
+                  <TrailLink to={`/community/discussions/${report.discussion_id}`} target="_blank" rel="noreferrer">
+                    Open discussion context <ExternalLink size={15} aria-hidden="true" />
+                  </TrailLink>
+                )}
+                <NoteField>
+                  Private moderator note (required for a final action)
+                  <textarea value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
+                </NoteField>
+                <Actions>
+                  {report.report_status === 'open' && (
+                    <ActionButton type="button" disabled={isBusy} onClick={() => runCommunityAction({ key, report, action: 'under_review' })}>
+                      Start review
+                    </ActionButton>
+                  )}
+                  <ActionButton $primary type="button" disabled={isBusy} onClick={() => runCommunityAction({ key, report, action: 'dismiss' })}>
+                    <Check size={15} aria-hidden="true" /> No action needed
+                  </ActionButton>
+                  {report.content_status !== 'published' && (
+                    <ActionButton type="button" disabled={isBusy} onClick={() => runCommunityAction({ key, report, action: 'restore' })}>
+                      <RotateCcw size={15} aria-hidden="true" /> Restore
+                    </ActionButton>
+                  )}
+                  {report.content_status !== 'hidden' && (
+                    <ActionButton type="button" disabled={isBusy} onClick={() => runCommunityAction({ key, report, action: 'hide' })}>
+                      <X size={15} aria-hidden="true" /> Hide
+                    </ActionButton>
+                  )}
+                  {report.content_status !== 'removed' && (
+                    <ActionButton $danger type="button" disabled={isBusy} onClick={() => runCommunityAction({ key, report, action: 'remove' })}>
+                      <X size={15} aria-hidden="true" /> Remove
+                    </ActionButton>
+                  )}
+                </Actions>
+              </Item>
+            );
+          })}
+          {status.type !== 'loading' && filteredCommunityReports.length === 0 && <Empty>No Community reports match this filter.</Empty>}
+        </ItemList>
+      </Queue>
 
       <Queue aria-labelledby="comment-reports-heading">
         <header>

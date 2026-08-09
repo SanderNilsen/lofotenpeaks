@@ -93,6 +93,7 @@ export function Footer() {
         <FooterLinks aria-label="Footer navigation">
           <Link to="/mountains">Hikes</Link>
           <Link to="/#hike-map">Map</Link>
+          <Link to="/community">Community</Link>
           <Link to="/terms#hiking-safety">Safety</Link>
           <Link to="/#about">About</Link>
           <a href="mailto:contact@lofotenpeaks.no">Contact</a>

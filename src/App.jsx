@@ -10,6 +10,10 @@ const AdminRoute = lazy(() => import('./features/admin/AdminRoute.jsx'));
 const PrivacyPage = lazy(() => import('./features/privacy/PrivacyPage.jsx'));
 const TermsPage = lazy(() => import('./features/terms/TermsPage.jsx'));
 const LeaderboardPage = lazy(() => import('./features/leaderboard/LeaderboardPage.jsx'));
+const CommunityPage = lazy(() => import('./features/community/CommunityPage.jsx'));
+const CommunityNewPage = lazy(() => import('./features/community/CommunityNewPage.jsx'));
+const CommunityDiscussionPage = lazy(() => import('./features/community/CommunityDiscussionPage.jsx'));
+const CommunityGuidelinesPage = lazy(() => import('./features/community/CommunityGuidelinesPage.jsx'));
 
 function LegacyTrailRedirect() {
   const { slug } = useParams();
@@ -44,6 +48,38 @@ export default function App() {
         />
         <Route path="/mountains" element={<MountainListPage />} />
         <Route path="/mountains/:slug" element={<TrailDetailPage />} />
+        <Route
+          path="/community"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CommunityPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/community/new"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CommunityNewPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/community/discussions/:discussionId"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CommunityDiscussionPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/community/guidelines"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CommunityGuidelinesPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/leaderboard"
           element={

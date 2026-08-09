@@ -18,6 +18,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
+import { CommunityHomePreview } from '../../components/community/forum/CommunityHomePreview.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
@@ -740,6 +741,8 @@ export function HomePage() {
           </Benefit>
         </Benefits>
       </StandardSection>
+
+      <CommunityHomePreview />
 
       <AccountBand>
         <AccountInner>

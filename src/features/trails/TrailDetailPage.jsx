@@ -23,6 +23,7 @@ import styled from 'styled-components';
 import { DifficultyBadge } from '../../components/common/Badge.jsx';
 import { DifficultyGuideDialog } from '../../components/common/DifficultyGuideDialog.jsx';
 import { Seo } from '../../components/common/Seo.jsx';
+import { HikeCommunitySection } from '../../components/community/forum/HikeCommunitySection.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { SafetyNotice } from '../../components/trails/SafetyNotice.jsx';
 import { RouteCorrectionPanel } from '../../components/trails/RouteCorrectionPanel.jsx';
@@ -1203,6 +1204,12 @@ export function TrailDetailPage() {
         <CorrectionWrap id="route-correction">
           <RouteCorrectionPanel trail={trail} />
         </CorrectionWrap>
+
+        {mountain && (
+          <FullSection id="community-discussions">
+            <HikeCommunitySection mountain={mountain} />
+          </FullSection>
+        )}
 
         <FullSection id="comments" aria-label="Comments and trail updates">
           <Suspense

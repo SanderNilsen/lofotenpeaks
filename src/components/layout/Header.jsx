@@ -1,4 +1,4 @@
-import { Map, Menu, ShieldCheck, UserCircle, X } from 'lucide-react';
+import { Map, Menu, ShieldCheck, UserCircle, UsersRound, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { useEffect, useRef, useState } from 'react';
@@ -188,6 +188,9 @@ export function Header() {
           <Link to="/#hike-map" onClick={() => setMenuOpen(false)}>
             <Map size={16} aria-hidden="true" /> Map
           </Link>
+          <NavLink to="/community" onClick={() => setMenuOpen(false)}>
+            <UsersRound size={16} aria-hidden="true" /> Community
+          </NavLink>
           <NavLink to="/terms#hiking-safety" onClick={() => setMenuOpen(false)}>
             <ShieldCheck size={16} aria-hidden="true" /> Safety
           </NavLink>

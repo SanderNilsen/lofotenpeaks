@@ -21,6 +21,7 @@ import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { DifficultyBadge } from '../../components/common/Badge.jsx';
+import { DifficultyGuideDialog } from '../../components/common/DifficultyGuideDialog.jsx';
 import { Seo } from '../../components/common/Seo.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { SafetyNotice } from '../../components/trails/SafetyNotice.jsx';
@@ -171,6 +172,19 @@ const MetaLine = styled.div`
     align-items: center;
     display: inline-flex;
     gap: 6px;
+  }
+`;
+
+const DifficultyLine = styled.div`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: fit-content;
+
+  > span[aria-hidden='true'] {
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 800;
   }
 `;
 
@@ -994,7 +1008,11 @@ export function TrailDetailPage() {
           </Breadcrumbs>
           <div />
           <HeroContent>
-            <DifficultyBadge difficulty={trail.difficulty} />
+            <DifficultyLine>
+              <DifficultyBadge difficulty={trail.difficulty} />
+              <span aria-hidden="true">·</span>
+              <DifficultyGuideDialog currentDifficulty={trail.difficulty} onDark />
+            </DifficultyLine>
             <h1>{trail.name}</h1>
             <MetaLine>
               <span>

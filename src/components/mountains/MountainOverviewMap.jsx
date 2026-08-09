@@ -3,15 +3,13 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
+import {
+  DIFFICULTY_DEFINITIONS,
+  DIFFICULTY_LEVELS,
+  getDifficultyDefinition,
+} from '../../lib/difficulty.js';
 import { formatDistance } from '../../lib/formatters.js';
 import { theme } from '../../styles/theme.js';
-
-const difficultyColors = {
-  easy: '#2f6f5e',
-  moderate: '#245f82',
-  hard: '#9b5d2e',
-  expert: '#743737',
-};
 
 const MapRegion = styled.div`
   display: grid;
@@ -150,7 +148,8 @@ function FitOverviewBounds({ positions }) {
 function AccessibleHikeMarker({ item, position }) {
   const markerRef = useRef(null);
   const difficulty = item.trail?.difficulty ?? item.mountain.difficulty ?? 'moderate';
-  const color = difficultyColors[difficulty] ?? difficultyColors.moderate;
+  const difficultyDefinition = getDifficultyDefinition(difficulty);
+  const color = difficultyDefinition.markerColor;
 
   useEffect(() => {
     const marker = markerRef.current;
@@ -194,7 +193,7 @@ function AccessibleHikeMarker({ item, position }) {
           />
           <strong>{item.mountain.name}</strong>
           <p>
-            {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+            {difficultyDefinition.label}
             {item.trail ? ` · ${formatDistance(item.trail.lengthKm)} · ${item.trail.estimatedDuration}` : ''}
           </p>
           <p>Marker shows the GPX route start, or the summit when no GPX route is available.</p>
@@ -222,10 +221,10 @@ export default function MountainOverviewMap({ items }) {
   return (
     <MapRegion aria-label="Map of Lofoten hike locations">
       <Legend aria-label="Map marker difficulty legend">
-        {Object.entries(difficultyColors).map(([label, color]) => (
-          <span key={label}>
-            <i style={{ '--marker-color': color }} aria-hidden="true" />
-            {label.charAt(0).toUpperCase() + label.slice(1)}
+        {DIFFICULTY_LEVELS.map((level) => (
+          <span key={level}>
+            <i style={{ '--marker-color': DIFFICULTY_DEFINITIONS[level].markerColor }} aria-hidden="true" />
+            {DIFFICULTY_DEFINITIONS[level].label}
           </span>
         ))}
       </Legend>

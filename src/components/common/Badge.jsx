@@ -1,6 +1,6 @@
 import styled from 'styled-components';
+import { getDifficultyDefinition } from '../../lib/difficulty.js';
 import { theme } from '../../styles/theme.js';
-import { titleCase } from '../../lib/formatters.js';
 
 const BadgeBase = styled.span`
   display: inline-flex;
@@ -16,17 +16,12 @@ const BadgeBase = styled.span`
   text-transform: uppercase;
 `;
 
-const tones = {
-  easy: { background: '#e4efe5', color: '#24513b' },
-  moderate: { background: '#e7eef3', color: theme.colors.fjord },
-  hard: { background: '#f2e6dc', color: theme.colors.warning },
-  expert: { background: '#ebe4e4', color: '#743737' },
-};
-
 export function DifficultyBadge({ difficulty }) {
+  const definition = getDifficultyDefinition(difficulty);
+
   return (
-    <BadgeBase $tone={tones[difficulty] ?? tones.moderate}>
-      {titleCase(difficulty)}
+    <BadgeBase $tone={definition.badgeTone}>
+      {definition.label}
     </BadgeBase>
   );
 }

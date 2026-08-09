@@ -10,10 +10,11 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import styled from 'styled-components';
+import { DifficultyGuideDialog } from '../../components/common/DifficultyGuideDialog.jsx';
 import { Seo } from '../../components/common/Seo.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { MountainWeatherPanel } from '../../components/weather/MountainWeatherPanel.jsx';
-import { titleCase } from '../../lib/formatters.js';
+import { DIFFICULTY_DEFINITIONS, DIFFICULTY_LEVELS } from '../../lib/difficulty.js';
 import { theme } from '../../styles/theme.js';
 import { useMountainGuides } from './useMountainGuides.js';
 
@@ -284,6 +285,7 @@ const ResetButton = styled.button`
 `;
 
 const FilterGrid = styled.div`
+  align-items: start;
   display: grid;
   gap: 12px;
   grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(145px, 1fr));
@@ -298,6 +300,8 @@ const FilterGrid = styled.div`
 `;
 
 const Field = styled.label`
+  align-content: start;
+  align-self: start;
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -341,6 +345,42 @@ const SearchField = styled(Field)`
     left: 12px;
     position: absolute;
   }
+`;
+
+const DifficultyField = styled.div`
+  align-content: start;
+  align-self: start;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+
+  > label {
+    color: ${theme.colors.muted};
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  select {
+    background: ${theme.colors.surface};
+    border: 1px solid ${theme.colors.line};
+    border-radius: ${theme.radii.small};
+    color: ${theme.colors.ink};
+    min-height: 46px;
+    padding: 10px 11px;
+    width: 100%;
+  }
+
+  select:focus-visible {
+    border-color: ${theme.colors.fjord};
+    outline: 3px solid rgba(36, 95, 130, 0.2);
+    outline-offset: 1px;
+  }
+`;
+
+const DifficultyHelp = styled.div`
+  justify-self: start;
+  margin-top: -1px;
 `;
 
 const ResultLine = styled.p`
@@ -504,7 +544,13 @@ export function MountainListPage() {
   );
 
   const difficultyOptions = useMemo(
-    () => [...new Set(content.mountains.map((mountain) => mountain.difficulty).filter(Boolean))].sort(),
+    () => {
+      const availableDifficulties = new Set(
+        content.mountains.map((mountain) => mountain.difficulty).filter(Boolean),
+      );
+
+      return DIFFICULTY_LEVELS.filter((difficulty) => availableDifficulties.has(difficulty));
+    },
     [content.mountains],
   );
 
@@ -627,17 +673,27 @@ export function MountainListPage() {
                   onChange={(event) => setSearchTerm(event.target.value)}
                 />
               </SearchField>
-              <Field>
-                <span>Difficulty</span>
-                <select value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value)}>
+              <DifficultyField>
+                <label htmlFor="difficulty-filter">Difficulty</label>
+                <select
+                  id="difficulty-filter"
+                  value={difficultyFilter}
+                  onChange={(event) => setDifficultyFilter(event.target.value)}
+                >
                   <option value="all">All difficulties</option>
                   {difficultyOptions.map((difficulty) => (
                     <option key={difficulty} value={difficulty}>
-                      {titleCase(difficulty)}
+                      {DIFFICULTY_DEFINITIONS[difficulty].label}
                     </option>
                   ))}
                 </select>
-              </Field>
+                <DifficultyHelp>
+                  <DifficultyGuideDialog
+                    compact
+                    currentDifficulty={difficultyFilter === 'all' ? undefined : difficultyFilter}
+                  />
+                </DifficultyHelp>
+              </DifficultyField>
               <Field>
                 <span>Area</span>
                 <select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}>

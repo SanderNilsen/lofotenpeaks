@@ -33,5 +33,8 @@ export const GlobalStyles = createGlobalStyle`
 
   .leaflet-container {
     font-family: Arial, Helvetica, sans-serif;
+    isolation: isolate;
+    position: relative;
+    z-index: 0;
   }
 `;

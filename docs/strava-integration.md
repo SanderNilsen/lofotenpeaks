@@ -1,6 +1,6 @@
 # Strava Integration
 
-Lofoten Peaks uses Strava only as an optional source of summit check-in suggestions. A route match does not create a check-in or award points. The user must confirm the suggestion, after which the existing server-authoritative check-in path validates the mountain, prevents duplicate daily rewards, inserts the approved check-in, and triggers the existing badge and leaderboard logic.
+Lofoten Peaks uses Strava only as an optional source of summit check-in suggestions. Users need an active Strava subscription to connect and synchronize activities. A route match does not create a check-in or award points. The user must confirm the suggestion, after which the existing server-authoritative check-in path validates the mountain, prevents duplicate daily rewards, inserts the approved check-in, and triggers the existing badge and leaderboard logic.
 
 ## Data Flow
 
@@ -17,7 +17,7 @@ Synchronization is manual. There is no webhook endpoint in this version. A futur
 
 ## 1. Create the Strava Application
 
-Create an application in the Strava developer settings and record its client ID and client secret. Configure the authorization callback domain required by Strava and use this exact callback URL:
+Create an application in the Strava developer settings and record its client ID and client secret. An active Strava subscription is required for the API application and the Lofoten Peaks connection is presented to users as requiring an active subscription. Configure the authorization callback domain required by Strava and use this exact callback URL:
 
 ```text
 https://<SUPABASE_PROJECT_REF>.supabase.co/functions/v1/strava-callback

@@ -2194,6 +2194,7 @@ export function ProfileDashboard() {
                       Optionally compare activity routes from the previous {STRAVA_SYNC_WINDOW_DAYS} days with
                       published summits. Every match requires your confirmation before it becomes a check-in.
                     </p>
+                    <p><strong>An active Strava subscription is required to connect and synchronize activities.</strong></p>
                   </ToolIntro>
 
                   {stravaData.isLoading && <p role="status">Loading Strava connection...</p>}

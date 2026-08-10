@@ -19,6 +19,8 @@ import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
+import { getLocalizedPath } from '../../i18n/config.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
 import { theme } from '../../styles/theme.js';
@@ -26,9 +28,6 @@ import { theme } from '../../styles/theme.js';
 const MountainOverviewMap = lazy(
   () => import('../../components/mountains/MountainOverviewMap.jsx'),
 );
-
-const pageDescription =
-  'Find practical Lofoten hiking guides with route maps, photos, mountain weather, clear difficulty information, and safety notes.';
 
 const Hero = styled.section`
   background: ${theme.colors.ink};
@@ -512,12 +511,19 @@ const PracticalBlock = styled.section`
   }
 `;
 
-const quickFilters = [
-  { id: 'all', label: 'All hikes', detail: 'Browse every guide', Icon: Compass },
-  { id: 'short', label: 'Short hikes', detail: 'Up to 3.5 km', Icon: Route },
-  { id: 'half-day', label: 'Half-day hikes', detail: '3.5 to 8 km', Icon: Clock },
-  { id: 'challenging', label: 'Challenging summits', detail: 'Hard difficulty', Icon: Mountain },
-];
+function getQuickFilters(t) {
+  return [
+    { id: 'all', label: t('homepage.filters.all'), detail: t('homepage.filters.allDetail'), Icon: Compass },
+    { id: 'short', label: t('homepage.filters.short'), detail: t('homepage.filters.shortDetail'), Icon: Route },
+    { id: 'half-day', label: t('homepage.filters.halfDay'), detail: t('homepage.filters.halfDayDetail'), Icon: Clock },
+    {
+      id: 'challenging',
+      label: t('homepage.filters.challenging'),
+      detail: t('homepage.filters.challengingDetail'),
+      Icon: Mountain,
+    },
+  ];
+}
 
 function getPrimaryTrail(mountain, trails) {
   return trails.find((trail) => trail.mountainId === mountain.id);
@@ -545,10 +551,13 @@ function matchesQuickFilter(filter, { mountain, trail }) {
 
 export function HomePage() {
   const { hash } = useLocation();
+  const { locale, t } = useI18n();
   const { isConfigured, isLoading: authIsLoading, user } = useAuth();
   const content = useMountainGuides();
   const [quickFilter, setQuickFilter] = useState('all');
   const [viewMode, setViewMode] = useState(hash === '#hike-map' ? 'map' : 'list');
+  const quickFilters = getQuickFilters(t);
+  const pageDescription = t('homepage.seoDescription');
 
   const mountainItems = useMemo(
     () =>
@@ -588,16 +597,16 @@ export function HomePage() {
   return (
     <>
       <Seo
-        title="Lofoten Hiking Guides"
+        title={t('homepage.seoTitle')}
         description={pageDescription}
         image="/images/homebanner.jpg"
-        imageAlt="Mountain panorama in Lofoten"
+        imageAlt={t('seo.defaultImageAlt')}
         canonicalPath="/"
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: 'Lofoten Peaks',
-          url: 'https://lofotenpeaks.no/',
+          url: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
           description: pageDescription,
         }}
       />
@@ -607,7 +616,7 @@ export function HomePage() {
           src="/images/homebanner.jpg"
           srcSet="/images/homebanner-900.jpg 900w, /images/homebanner.jpg 1512w"
           sizes="100vw"
-          alt="Rocky mountain ridge overlooking lakes, peaks, and the Lofoten coast"
+          alt={t('homepage.heroAlt')}
           width="1512"
           height="509"
           fetchpriority="high"
@@ -615,14 +624,14 @@ export function HomePage() {
         />
         <HeroOverlay />
         <HeroContent>
-          <h1>Find your next hike in Lofoten</h1>
-          <p>Practical route guides with maps, photos, weather information, and clear safety notes.</p>
+          <h1>{t('homepage.title')}</h1>
+          <p>{t('homepage.intro')}</p>
           <HeroActions>
             <HeroAction href="#find-a-hike">
-              <Compass size={19} aria-hidden="true" /> Explore hikes
+              <Compass size={19} aria-hidden="true" /> {t('homepage.explore')}
             </HeroAction>
             <HeroAction href="#hike-map" $secondary onClick={showMap}>
-              <MapPinned size={19} aria-hidden="true" /> View map
+              <MapPinned size={19} aria-hidden="true" /> {t('homepage.viewMap')}
             </HeroAction>
           </HeroActions>
         </HeroContent>
@@ -632,17 +641,17 @@ export function HomePage() {
         <Discovery id="find-a-hike">
           <SectionHeader>
             <div>
-              <h2>Find a hike</h2>
-              <p>Choose a quick option, then compare practical route details in the list or on the map.</p>
+              <h2>{t('homepage.findTitle')}</h2>
+              <p>{t('homepage.findIntro')}</p>
             </div>
-            <ModeControl role="group" aria-label="Hike discovery view">
+            <ModeControl role="group" aria-label={t('homepage.discoveryView')}>
               <ModeButton
                 type="button"
                 $active={viewMode === 'list'}
                 aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
               >
-                <List size={17} aria-hidden="true" /> List
+                <List size={17} aria-hidden="true" /> {t('common.list')}
               </ModeButton>
               <ModeButton
                 type="button"
@@ -650,12 +659,12 @@ export function HomePage() {
                 aria-pressed={viewMode === 'map'}
                 onClick={showMap}
               >
-                <MapIcon size={17} aria-hidden="true" /> Map
+                <MapIcon size={17} aria-hidden="true" /> {t('common.map')}
               </ModeButton>
             </ModeControl>
           </SectionHeader>
 
-          <QuickChoices role="group" aria-label="Quick hike filters">
+          <QuickChoices role="group" aria-label={t('homepage.quickFilters')}>
             {quickFilters.map(({ id, label, detail, Icon }) => (
               <QuickChoice
                 key={id}
@@ -673,17 +682,20 @@ export function HomePage() {
 
           <ResultLine role="status" aria-live="polite">
             {content.isLoading
-              ? 'Loading the latest hiking guides...'
-              : content.error ?? `${filteredItems.length} ${filteredItems.length === 1 ? 'hike' : 'hikes'} match this choice`}
+              ? t('homepage.loading')
+              : content.error ??
+                (filteredItems.length === 1
+                  ? t('homepage.matchOne')
+                  : t('homepage.matchMany', { count: filteredItems.length }))}
           </ResultLine>
 
           <DiscoveryView id="hike-map">
             {content.isLoading ? (
-              <EmptyState>Loading the latest hiking guides...</EmptyState>
+              <EmptyState>{t('homepage.loading')}</EmptyState>
             ) : content.error ? (
               <EmptyState>{content.error}</EmptyState>
             ) : filteredItems.length === 0 ? (
-              <EmptyState>No hiking guides match this choice yet.</EmptyState>
+              <EmptyState>{t('homepage.noMatches')}</EmptyState>
             ) : viewMode === 'list' ? (
               <Grid>
                 {visibleItems.map(({ mountain, trail }) => (
@@ -696,7 +708,7 @@ export function HomePage() {
                 ))}
               </Grid>
             ) : (
-              <Suspense fallback={<MapFallback role="status">Loading hike map...</MapFallback>}>
+              <Suspense fallback={<MapFallback role="status">{t('homepage.mapLoading')}</MapFallback>}>
                 <MountainOverviewMap items={filteredItems} />
               </Suspense>
             )}
@@ -704,7 +716,7 @@ export function HomePage() {
 
           <DiscoveryFooter>
             <TextLink to="/mountains">
-              View all hikes and filters <ArrowRight size={17} aria-hidden="true" />
+              {t('homepage.allHikes')} <ArrowRight size={17} aria-hidden="true" />
             </TextLink>
           </DiscoveryFooter>
         </Discovery>
@@ -713,30 +725,30 @@ export function HomePage() {
       <StandardSection id="about">
         <SectionHeader>
           <div>
-            <h2>Built specifically for hiking in Lofoten</h2>
-            <p>Focused information for planning mountain days across the Lofoten islands.</p>
+            <h2>{t('homepage.builtTitle')}</h2>
+            <p>{t('homepage.builtIntro')}</p>
           </div>
         </SectionHeader>
         <Benefits>
           <Benefit>
             <Route size={23} aria-hidden="true" />
-            <h3>Practical route details</h3>
-            <p>Compare distance, duration, elevation gain, difficulty, access notes, and trailhead details.</p>
+            <h3>{t('homepage.practicalTitle')}</h3>
+            <p>{t('homepage.practicalText')}</p>
           </Benefit>
           <Benefit>
             <MapPinned size={23} aria-hidden="true" />
-            <h3>Maps and route guidance</h3>
-            <p>Review route maps and use GPX guidance where a route file is available.</p>
+            <h3>{t('homepage.mapsTitle')}</h3>
+            <p>{t('homepage.mapsText')}</p>
           </Benefit>
           <Benefit>
             <CloudSun size={23} aria-hidden="true" />
-            <h3>Mountain weather</h3>
-            <p>Check forecasts based on each hike&apos;s finish-point coordinates before setting out.</p>
+            <h3>{t('homepage.weatherTitle')}</h3>
+            <p>{t('homepage.weatherText')}</p>
           </Benefit>
           <Benefit>
             <ShieldCheck size={23} aria-hidden="true" />
-            <h3>Clear safety notes</h3>
-            <p>See route-specific cautions and planning advice alongside each hiking guide.</p>
+            <h3>{t('homepage.safetyTitle')}</h3>
+            <p>{t('homepage.safetyText')}</p>
           </Benefit>
         </Benefits>
       </StandardSection>
@@ -744,34 +756,31 @@ export function HomePage() {
       <AccountBand>
         <AccountInner>
           <div>
-            <h2>Keep track of your Lofoten adventures</h2>
-            <p>
-              Check in at summits, collect points, and keep a personal record of your Lofoten hikes.
-              Public guides remain available without an account.
-            </p>
+            <h2>{t('homepage.accountTitle')}</h2>
+            <p>{t('homepage.accountText')}</p>
           </div>
           <AccountActions>
             {!authIsLoading && user ? (
               <>
                 <AccountAction to="/account?section=profile">
-                  <UserCircle size={18} aria-hidden="true" /> View your profile
+                  <UserCircle size={18} aria-hidden="true" /> {t('homepage.viewProfile')}
                 </AccountAction>
                 <AccountAction to="/account?section=overview" $secondary>
-                  <Medal size={18} aria-hidden="true" /> Summit collection
+                  <Medal size={18} aria-hidden="true" /> {t('homepage.summitCollection')}
                 </AccountAction>
               </>
             ) : isConfigured && !authIsLoading ? (
               <>
                 <AccountAction to="/account?mode=register">
-                  <UserPlus size={18} aria-hidden="true" /> Create an account
+                  <UserPlus size={18} aria-hidden="true" /> {t('homepage.createAccount')}
                 </AccountAction>
                 <AccountAction to="/account?mode=sign-in" $secondary>
-                  <LogIn size={18} aria-hidden="true" /> Sign in
+                  <LogIn size={18} aria-hidden="true" /> {t('homepage.signIn')}
                 </AccountAction>
               </>
             ) : (
               <AccountAction to="/account">
-                <UserCircle size={18} aria-hidden="true" /> Account
+                <UserCircle size={18} aria-hidden="true" /> {t('navigation.account')}
               </AccountAction>
             )}
           </AccountActions>
@@ -781,21 +790,15 @@ export function HomePage() {
       <StandardSection>
         <PracticalGrid>
           <PracticalBlock>
-            <h2>Plan before you go</h2>
-            <p>
-              Conditions in Lofoten can change quickly. Check current weather and local conditions,
-              carry suitable equipment, and choose a route that matches your experience.
-            </p>
-            <Link to="/terms#hiking-safety">Read our hiking safety advice</Link>
+            <h2>{t('homepage.planTitle')}</h2>
+            <p>{t('homepage.planText')}</p>
+            <Link to="/terms#hiking-safety">{t('homepage.safetyLink')}</Link>
           </PracticalBlock>
           <PracticalBlock $trust>
-            <h2>Help keep information useful</h2>
-            <p>
-              Hiking guides are maintained by Lofoten Peaks. Community comments are shown separately
-              and may contain personal opinions or mistakes.
-            </p>
+            <h2>{t('homepage.usefulTitle')}</h2>
+            <p>{t('homepage.usefulText')}</p>
             <a href="mailto:contact@lofotenpeaks.no?subject=Incorrect%20hiking%20information">
-              Report incorrect or outdated information
+              {t('homepage.reportLink')}
             </a>
           </PracticalBlock>
         </PracticalGrid>

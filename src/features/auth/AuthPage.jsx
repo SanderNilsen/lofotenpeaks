@@ -8,6 +8,7 @@ import { signInWithEmail, signUpWithEmail } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from './AuthProvider.jsx';
 import { ProfileDashboard } from './ProfileDashboard.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const Page = styled.section`
   margin: 0 auto;
@@ -319,28 +320,29 @@ const SetupList = styled.ul`
   padding-left: 20px;
 `;
 
-function getFriendlyAuthError(error) {
+function getFriendlyAuthError(error, t) {
   const message = String(error?.message || '').toLowerCase();
 
   if (message.includes('invalid login credentials')) {
-    return 'The email or password is incorrect. Please try again.';
+    return t('auth.errors.invalidCredentials');
   }
 
   if (message.includes('email not confirmed')) {
-    return 'Confirm your email address before signing in.';
+    return t('auth.errors.emailNotConfirmed');
   }
 
   if (message.includes('already registered')) {
-    return 'An account already exists for this email address. Try signing in instead.';
+    return t('auth.errors.alreadyRegistered');
   }
 
   if (message.includes('password')) {
-    return 'The password does not meet the account requirements. Use at least 6 characters.';
+    return t('auth.errors.password');
   }
 
-  return 'We could not complete that account request. Please try again.';
+  return t('auth.errors.fallback');
 }
 export function AuthPage() {
+  const { t } = useI18n();
   const { isConfigured, isLoading, user } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedMode = searchParams.get('mode') === 'register' ? 'register' : 'sign-in';
@@ -383,12 +385,12 @@ export function AuthPage() {
         }
 
         if (cleanDisplayName.length < 2 || cleanDisplayName.length > 60) {
-          setStatus({ type: 'error', message: 'Display name must be between 2 and 60 characters.' });
+          setStatus({ type: 'error', message: t('auth.errors.displayNameLength') });
           return;
         }
 
         if (isEmailLike(cleanDisplayName)) {
-          setStatus({ type: 'error', message: 'Display name cannot be an email address.' });
+          setStatus({ type: 'error', message: t('auth.errors.displayNameEmail') });
           return;
         }
 
@@ -398,19 +400,19 @@ export function AuthPage() {
         setAcceptedTerms(false);
         setStatus({
           type: 'success',
-          message: 'Account created. Check your email if confirmation is required.',
+          message: t('auth.created'),
         });
       } else {
         await signInWithEmail({ email: email.trim(), password });
         setPassword('');
         setPasswordVisible(false);
-        setStatus({ type: 'success', message: 'Signed in.' });
+        setStatus({ type: 'success', message: t('auth.signedIn') });
       }
     } catch (error) {
       if (error?.message === 'terms required') {
-        setStatus({ type: 'error', message: 'Agree to the Terms of Service before creating an account.' });
+        setStatus({ type: 'error', message: t('auth.errors.termsRequired') });
       } else {
-        setStatus({ type: 'error', message: getFriendlyAuthError(error) });
+        setStatus({ type: 'error', message: getFriendlyAuthError(error, t) });
       }
     }
   }
@@ -422,30 +424,30 @@ export function AuthPage() {
   return (
     <Page>
       <Seo
-        title="Account"
-        description="Sign in to your private Lofoten Peaks hiking account."
+        title={t('auth.seoTitle')}
+        description={t('auth.seoDescription')}
         canonicalPath="/account"
         noIndex
       />
       <PageIntro>
-        <h1>Account</h1>
-        <p>Sign in to keep a record of summit check-ins and share useful hike recommendations.</p>
+        <h1>{t('auth.pageTitle')}</h1>
+        <p>{t('auth.pageIntro')}</p>
       </PageIntro>
 
       {!isConfigured && (
         <Panel>
-          <Message>Account features are not connected yet.</Message>
+          <Message>{t('auth.notConnected')}</Message>
           <SetupList>
-            <li>Create a Supabase project.</li>
-            <li>Run the project SQL setup files in the Supabase SQL editor.</li>
-            <li>Add the Supabase URL and publishable key to the deployment environment.</li>
+            <li>{t('auth.setupProject')}</li>
+            <li>{t('auth.setupSql')}</li>
+            <li>{t('auth.setupEnvironment')}</li>
           </SetupList>
         </Panel>
       )}
 
       {isConfigured && isLoading && (
         <Panel aria-live="polite">
-          <Message>Checking your account session...</Message>
+          <Message>{t('auth.checkingSession')}</Message>
         </Panel>
       )}
 
@@ -453,29 +455,29 @@ export function AuthPage() {
         <AuthLayout>
           <BenefitsPanel>
             <BenefitsHeading>
-              <h2>Your Lofoten logbook</h2>
-              <p>Keep your summit memories and community contributions together in one place.</p>
+              <h2>{t('auth.logbookTitle')}</h2>
+              <p>{t('auth.logbookIntro')}</p>
             </BenefitsHeading>
             <BenefitList>
               <Benefit>
                 <CheckCircle2 size={21} aria-hidden="true" />
                 <div>
-                  <strong>Save summit visits</strong>
-                  <span>Check in near a summit and keep a dated hiking history.</span>
+                  <strong>{t('auth.benefits.visitsTitle')}</strong>
+                  <span>{t('auth.benefits.visitsText')}</span>
                 </div>
               </Benefit>
               <Benefit>
                 <Medal size={21} aria-hidden="true" />
                 <div>
-                  <strong>Track your progress</strong>
-                  <span>See completed mountains, check-ins, and the points earned from them.</span>
+                  <strong>{t('auth.benefits.progressTitle')}</strong>
+                  <span>{t('auth.benefits.progressText')}</span>
                 </div>
               </Benefit>
               <Benefit>
                 <Map size={21} aria-hidden="true" />
                 <div>
-                  <strong>Share local knowledge</strong>
-                  <span>Recommend useful hikes and contribute practical trail information.</span>
+                  <strong>{t('auth.benefits.knowledgeTitle')}</strong>
+                  <span>{t('auth.benefits.knowledgeText')}</span>
                 </div>
               </Benefit>
             </BenefitList>
@@ -483,14 +485,14 @@ export function AuthPage() {
 
           <Panel>
             <FormHeading>
-              <h2>{mode === 'register' ? 'Create your account' : 'Welcome back'}</h2>
+              <h2>{mode === 'register' ? t('auth.createHeading') : t('auth.welcomeHeading')}</h2>
               <p>
                 {mode === 'register'
-                  ? 'Choose a public display name and create your private sign-in.'
-                  : 'Sign in to continue your hiking logbook.'}
+                  ? t('auth.createIntro')
+                  : t('auth.welcomeIntro')}
               </p>
             </FormHeading>
-            <ModeTabs role="group" aria-label="Account form mode">
+            <ModeTabs role="group" aria-label={t('auth.formMode')}>
               <ModeButton
                 type="button"
                 $active={mode === 'sign-in'}
@@ -498,7 +500,7 @@ export function AuthPage() {
                 disabled={status.type === 'loading'}
                 onClick={() => switchMode('sign-in')}
               >
-                Sign in
+                {t('auth.signIn')}
               </ModeButton>
               <ModeButton
                 type="button"
@@ -507,13 +509,13 @@ export function AuthPage() {
                 disabled={status.type === 'loading'}
                 onClick={() => switchMode('register')}
               >
-                Register
+                {t('auth.register')}
               </ModeButton>
             </ModeTabs>
             <Form onSubmit={handleSubmit} noValidate={false}>
               {mode === 'register' && (
                 <Field>
-                  <span>Public display name</span>
+                  <span>{t('auth.displayName')}</span>
                   <input
                     required
                     type="text"
@@ -524,11 +526,11 @@ export function AuthPage() {
                     disabled={status.type === 'loading'}
                     onChange={(event) => setDisplayName(event.target.value)}
                   />
-                  <small>This may appear on the leaderboard and comments. Do not use your email address.</small>
+                  <small>{t('auth.displayNameHint')}</small>
                 </Field>
               )}
               <Field>
-                <span>Email</span>
+                <span>{t('auth.email')}</span>
                 <input
                   required
                   type="email"
@@ -539,7 +541,7 @@ export function AuthPage() {
                 />
               </Field>
               <Field>
-                <span>Password</span>
+                <span>{t('auth.password')}</span>
                 <PasswordControl>
                   <input
                     required
@@ -553,7 +555,7 @@ export function AuthPage() {
                   <PasswordToggle
                     type="button"
                     disabled={status.type === 'loading'}
-                    aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                    aria-label={passwordVisible ? t('auth.hidePassword') : t('auth.showPassword')}
                     aria-pressed={passwordVisible}
                     onClick={() => setPasswordVisible((visible) => !visible)}
                   >
@@ -564,7 +566,7 @@ export function AuthPage() {
                     )}
                   </PasswordToggle>
                 </PasswordControl>
-                {mode === 'register' && <small>Use at least 6 characters.</small>}
+                {mode === 'register' && <small>{t('auth.passwordHint')}</small>}
               </Field>
               {mode === 'register' && (
                 <TermsAgreement>
@@ -576,8 +578,8 @@ export function AuthPage() {
                     onChange={(event) => setAcceptedTerms(event.target.checked)}
                   />
                   <span>
-                    I agree to the <Link to="/terms">Terms of Service</Link> and acknowledge that I have read the{' '}
-                    <Link to="/privacy">Privacy Policy</Link>.
+                    {t('auth.termsBefore')} <Link to="/terms">{t('auth.termsLink')}</Link>{' '}
+                    {t('auth.termsMiddle')} <Link to="/privacy">{t('auth.privacyLink')}</Link>.
                   </span>
                 </TermsAgreement>
               )}
@@ -585,11 +587,11 @@ export function AuthPage() {
                 <UserCircle size={18} aria-hidden="true" />
                 {status.type === 'loading'
                   ? mode === 'register'
-                    ? 'Creating account...'
-                    : 'Signing in...'
+                    ? t('auth.creating')
+                    : t('auth.signingIn')
                   : mode === 'register'
-                    ? 'Create account'
-                    : 'Sign in'}
+                    ? t('auth.create')
+                    : t('auth.signIn')}
               </PrimaryButton>
             </Form>
             {status.message && (

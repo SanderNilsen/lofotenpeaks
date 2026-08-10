@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import { useAuth } from '../../features/auth/AuthProvider.jsx';
 import { submitRouteCorrection } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const Panel = styled.section`
   border-top: 1px solid ${theme.colors.line};
@@ -148,6 +149,7 @@ const initialForm = {
 };
 
 export function RouteCorrectionPanel({ trail }) {
+  const { t } = useI18n();
   const { isConfigured, isLoading, user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
@@ -162,7 +164,7 @@ export function RouteCorrectionPanel({ trail }) {
     event.preventDefault();
 
     if (form.details.trim().length < 20) {
-      setStatus({ type: 'error', message: 'Describe the correction in at least 20 characters.' });
+      setStatus({ type: 'error', message: t('corrections.detailLengthError') });
       return;
     }
 
@@ -172,63 +174,57 @@ export function RouteCorrectionPanel({ trail }) {
       await submitRouteCorrection({ trailId: trail.id, ...form });
       setForm(initialForm);
       setIsOpen(false);
-      setStatus({ type: 'success', message: 'Correction sent for administrator review. Thank you.' });
+      setStatus({ type: 'success', message: t('corrections.sent') });
     } catch (error) {
       setStatus({
         type: 'error',
         message: error?.message?.includes('Accept the current Terms')
-          ? 'Review and accept the current Terms in Account settings before submitting a correction.'
-          : 'We could not send the correction. Please try again.',
+          ? t('corrections.acceptTerms')
+          : t('corrections.error'),
       });
     }
   }
 
   return (
     <Panel aria-labelledby="route-correction-heading">
-      <h2 id="route-correction-heading"><Flag size={19} aria-hidden="true" /> Is this guide inaccurate?</h2>
-      <p>Report changed access, route, difficulty, or safety information.</p>
-      {!isConfigured && <Message>Route reports are not connected.</Message>}
-      {isConfigured && isLoading && <p role="status">Checking account...</p>}
+      <h2 id="route-correction-heading"><Flag size={19} aria-hidden="true" /> {t('corrections.title')}</h2>
+      <p>{t('corrections.intro')}</p>
+      {!isConfigured && <Message>{t('corrections.notConnected')}</Message>}
+      {isConfigured && isLoading && <p role="status">{t('corrections.checkingAccount')}</p>}
       {isConfigured && !isLoading && !user && (
-        <p><AccountLink to="/account"><LogIn size={16} aria-hidden="true" /> Sign in</AccountLink> to submit a correction.</p>
+        <p><AccountLink to="/account"><LogIn size={16} aria-hidden="true" /> {t('corrections.signIn')}</AccountLink>{' '}{t('corrections.signInSuffix')}</p>
       )}
       {isConfigured && !isLoading && user && !isOpen && (
         <Button type="button" $secondary onClick={() => setIsOpen(true)}>
-          <Flag size={16} aria-hidden="true" /> Report incorrect information
+          <Flag size={16} aria-hidden="true" /> {t('corrections.open')}
         </Button>
       )}
       {isOpen && (
         <Form onSubmit={handleSubmit}>
           <Grid>
             <Field>
-              Category
+              {t('corrections.category')}
               <select value={form.category} onChange={(event) => updateField('category', event.target.value)}>
-                <option value="route_description">Route description</option>
-                <option value="map_gpx">Map or GPX data</option>
-                <option value="trailhead">Trailhead location</option>
-                <option value="parking_access">Parking or access</option>
-                <option value="difficulty">Difficulty</option>
-                <option value="duration_distance">Duration or distance</option>
-                <option value="safety">Safety information</option>
-                <option value="broken_link">Broken link</option>
-                <option value="other">Other</option>
+                {['route_description', 'map_gpx', 'trailhead', 'parking_access', 'difficulty', 'duration_distance', 'safety', 'broken_link', 'other'].map((category) => (
+                  <option key={category} value={category}>{t(`corrections.categories.${category}`)}</option>
+                ))}
               </select>
             </Field>
             <Field>
-              Date observed (optional)
+              {t('corrections.observedOn')}
               <input type="date" value={form.observedOn} onChange={(event) => updateField('observedOn', event.target.value)} />
             </Field>
             <Field>
-              Affected section (optional)
+              {t('corrections.affectedSection')}
               <input
                 maxLength="120"
                 value={form.affectedSection}
-                placeholder="For example: upper ridge"
+                placeholder={t('corrections.affectedPlaceholder')}
                 onChange={(event) => updateField('affectedSection', event.target.value)}
               />
             </Field>
             <Field>
-              Source link (optional)
+              {t('corrections.source')}
               <input
                 type="url"
                 maxLength="500"
@@ -238,7 +234,7 @@ export function RouteCorrectionPanel({ trail }) {
               />
             </Field>
             <FullField>
-              What needs correction?
+              {t('corrections.details')}
               <textarea
                 required
                 minLength="20"
@@ -246,15 +242,15 @@ export function RouteCorrectionPanel({ trail }) {
                 value={form.details}
                 onChange={(event) => updateField('details', event.target.value)}
               />
-              <small>Include what changed and how it affects a hiker.</small>
+              <small>{t('corrections.detailsHint')}</small>
             </FullField>
           </Grid>
           <Actions>
             <Button type="submit" disabled={status.type === 'loading'}>
-              <Send size={16} aria-hidden="true" /> {status.type === 'loading' ? 'Sending...' : 'Send correction'}
+              <Send size={16} aria-hidden="true" /> {status.type === 'loading' ? t('corrections.sending') : t('corrections.send')}
             </Button>
             <Button type="button" $secondary onClick={() => setIsOpen(false)}>
-              <X size={16} aria-hidden="true" /> Cancel
+              <X size={16} aria-hidden="true" /> {t('common.cancel')}
             </Button>
           </Actions>
         </Form>

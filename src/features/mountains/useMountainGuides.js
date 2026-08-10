@@ -1,25 +1,27 @@
 import { useEffect, useState } from 'react';
 import { getRemoteMountainGuides } from '../../lib/supabase/api.js';
 import { isSupabaseConfigured } from '../../lib/supabase/client.js';
-
-const initialContent = {
-  mountains: [],
-  trails: [],
-  isLoading: isSupabaseConfigured,
-  error: isSupabaseConfigured ? null : 'The hiking guide service is not configured.',
-};
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 export function useMountainGuides() {
-  const [content, setContent] = useState(initialContent);
+  const { locale, t } = useI18n();
+  const [content, setContent] = useState(() => ({
+    mountains: [],
+    trails: [],
+    isLoading: isSupabaseConfigured,
+    error: isSupabaseConfigured ? null : t('errors.guidesNotConfigured'),
+  }));
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
+      setContent({ mountains: [], trails: [], isLoading: false, error: t('errors.guidesNotConfigured') });
       return undefined;
     }
 
     let isMounted = true;
+    setContent((current) => ({ ...current, isLoading: true, error: null }));
 
-    getRemoteMountainGuides()
+    getRemoteMountainGuides(locale)
       .then((remoteContent) => {
         if (!isMounted) {
           return;
@@ -33,7 +35,7 @@ export function useMountainGuides() {
             mountains: [],
             trails: [],
             isLoading: false,
-            error: 'We could not load the latest hiking guides. Please try again.',
+            error: t('errors.guidesUnavailable'),
           });
         }
       });
@@ -41,7 +43,7 @@ export function useMountainGuides() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [locale, t]);
 
   return content;
 }

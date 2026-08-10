@@ -1,37 +1,39 @@
 export const COMMUNITY_CATEGORIES = Object.freeze([
-  {
-    id: 'hikes-conditions',
-    name: 'Hikes & Conditions',
-    description: 'Share recent hiking experiences, ask route questions, and discuss trail conditions in Lofoten.',
-  },
-  {
-    id: 'gear-equipment',
-    name: 'Gear & Equipment',
-    description: 'Discuss hiking equipment, clothing, navigation tools, and gear for exploring Lofoten.',
-  },
-  {
-    id: 'trip-planning',
-    name: 'Trip Planning',
-    description: 'Ask for advice and share ideas when planning a trip to Lofoten.',
-  },
+  { id: 'hikes-conditions' },
+  { id: 'gear-equipment' },
+  { id: 'trip-planning' },
 ]);
 
 export const COMMUNITY_SORT_OPTIONS = Object.freeze([
-  { value: 'recent', label: 'Recent' },
-  { value: 'most_discussed', label: 'Most discussed' },
-  { value: 'most_helpful', label: 'Most helpful' },
+  { value: 'recent' },
+  { value: 'most_discussed' },
+  { value: 'most_helpful' },
 ]);
 
 export const COMMUNITY_REPORT_REASONS = Object.freeze([
-  { value: 'spam', label: 'Spam' },
-  { value: 'harassment', label: 'Harassment or abusive behaviour' },
-  { value: 'dangerous', label: 'Dangerous or misleading hiking information' },
-  { value: 'privacy', label: 'Personal information' },
-  { value: 'illegal', label: 'Illegal content' },
-  { value: 'off_topic', label: 'Off-topic' },
-  { value: 'copyright', label: 'Copyright infringement' },
-  { value: 'other', label: 'Other' },
+  { value: 'spam' },
+  { value: 'harassment' },
+  { value: 'dangerous' },
+  { value: 'privacy' },
+  { value: 'illegal' },
+  { value: 'off_topic' },
+  { value: 'copyright' },
+  { value: 'other' },
 ]);
+
+const knownCategoryIds = new Set(COMMUNITY_CATEGORIES.map(({ id }) => id));
+
+export function localizeCommunityCategory(category, t) {
+  if (!knownCategoryIds.has(category.id)) {
+    return category;
+  }
+
+  return {
+    ...category,
+    name: t(`community.categories.${category.id}.name`),
+    description: t(`community.categories.${category.id}.description`),
+  };
+}
 
 export const COMMUNITY_LIMITS = Object.freeze({
   titleMin: 8,
@@ -59,12 +61,12 @@ export const COMMUNITY_LIMITS = Object.freeze({
  * @property {number} helpfulCount
  */
 
-export function formatCommunityDate(value, { includeTime = false } = {}) {
+export function formatCommunityDate(value, locale = 'en-US', { includeTime = false } = {}) {
   if (!value) {
     return '';
   }
 
-  return new Intl.DateTimeFormat('en', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -72,21 +74,16 @@ export function formatCommunityDate(value, { includeTime = false } = {}) {
   }).format(new Date(value));
 }
 
-export function getCommunityMutationError(error, fallback) {
+export function getCommunityMutationError(error, fallback, t) {
   const message = error?.message ?? '';
 
   if (message.includes('Accept the current Terms')) {
-    return 'Review and accept the current Terms in Profile settings before contributing.';
+    return t?.('community.errors.terms') ?? fallback;
   }
 
   if (message.includes('already posted') || message.includes('already reported') || message.includes('wait')) {
-    return message;
-  }
-
-  if (message.includes('length') || message.includes('between') || message.includes('at most')) {
-    return message;
+    return t?.('community.errors.rateLimit') ?? fallback;
   }
 
   return fallback;
 }
-

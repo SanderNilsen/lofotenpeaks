@@ -9,6 +9,7 @@ import {
 import { getSafePublicDisplayName } from '../../lib/profile.js';
 import { getLeaderboard, getMyLeaderboardPosition } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const PREVIEW_LIMIT = 6;
 const PAGE_SIZE = 20;
@@ -451,10 +452,11 @@ function getInitials(name) {
 }
 
 function LeaderAvatar({ entry, large = false }) {
+  const { t } = useI18n();
   const name = getSafePublicDisplayName(entry.display_name);
 
   return (
-    <Avatar $large={large} aria-label={`${name} avatar`}>
+    <Avatar $large={large} aria-label={t('leaderboard.avatar', { name })}>
       {entry.avatar_url ? <img src={entry.avatar_url} alt="" /> : getInitials(name)}
     </Avatar>
   );
@@ -464,37 +466,37 @@ function metricValue(entry, metric) {
   return Number(entry?.[metric] ?? 0);
 }
 
-function metricShortLabel(metric) {
-  if (metric === 'unique_summits') return 'summits';
-  if (metric === 'approved_check_ins') return 'check-ins';
-  return 'pts';
-}
-
 function LeaderRow({ entry, currentUserId, metric, pinned = false, compact = false }) {
+  const { formatNumber, t } = useI18n();
   const isCurrent = entry.user_id === currentUserId;
   const displayName = getSafePublicDisplayName(entry.display_name);
 
   return (
     <Row $isCurrent={isCurrent} $pinned={pinned} $compact={compact}>
-      <RankNumber aria-label={`Rank ${entry.rank}`}>{entry.rank}</RankNumber>
+      <RankNumber aria-label={t('leaderboard.rank', { rank: formatNumber(entry.rank) })}>
+        {formatNumber(entry.rank)}
+      </RankNumber>
       <LeaderAvatar entry={entry} />
       <Person $compact={compact}>
         <strong>
           <span className="name">{displayName}</span>
-          {isCurrent && <YouLabel>You</YouLabel>}
+          {isCurrent && <YouLabel>{t('leaderboard.you')}</YouLabel>}
         </strong>
         <small>
-          {entry.unique_summits} summits · {entry.approved_check_ins} approved check-ins
+          {t('leaderboard.rowSummary', {
+            summits: formatNumber(entry.unique_summits),
+            checkIns: formatNumber(entry.approved_check_ins),
+          })}
         </small>
       </Person>
       <Stat $compact={compact} $primary={metric === 'points'}>
-        {entry.points}<small>Points</small>
+        {formatNumber(entry.points)}<small>{t('leaderboard.metrics.points')}</small>
       </Stat>
       <Stat $compact={compact} $primary={metric === 'unique_summits'}>
-        {entry.unique_summits}<small>Summits</small>
+        {formatNumber(entry.unique_summits)}<small>{t('leaderboard.metrics.unique_summits')}</small>
       </Stat>
       <Stat $compact={compact} $primary={metric === 'approved_check_ins'}>
-        {entry.approved_check_ins}<small>Check-ins</small>
+        {formatNumber(entry.approved_check_ins)}<small>{t('leaderboard.metrics.approved_check_ins')}</small>
       </Stat>
     </Row>
   );
@@ -518,6 +520,7 @@ function LeaderRows({ entries, currentUserId, metric, mobile = false, compact = 
 }
 
 export function LeaderboardPanel({ currentUserId = null, full = false }) {
+  const { formatNumber, t } = useI18n();
   const limit = full ? PAGE_SIZE : PREVIEW_LIMIT;
   const [timeframe, setTimeframe] = useState('all_time');
   const [metric, setMetric] = useState('points');
@@ -585,15 +588,15 @@ export function LeaderboardPanel({ currentUserId = null, full = false }) {
     <Panel $full={full} aria-labelledby="leaderboard-heading" aria-busy={status === 'loading'}>
       <Header>
         <div>
-          <h2 id="leaderboard-heading"><Trophy size={19} aria-hidden="true" /> Leaderboard</h2>
-          {full && <p>Approved summit check-ins determine every position. Choose a period and the measure that matters to you.</p>}
+          <h2 id="leaderboard-heading"><Trophy size={19} aria-hidden="true" /> {t('leaderboard.title')}</h2>
+          {full && <p>{t('leaderboard.intro')}</p>}
         </div>
-        {!full && <Link to="/leaderboard">View full leaderboard</Link>}
+        {!full && <Link to="/leaderboard">{t('leaderboard.viewFull')}</Link>}
       </Header>
 
       <Controls>
         <ControlGroup as="fieldset">
-          <legend>Period</legend>
+          <legend>{t('leaderboard.period')}</legend>
           {LEADERBOARD_TIMEFRAMES.map((option) => (
             <ControlButton
               key={option.value}
@@ -602,12 +605,12 @@ export function LeaderboardPanel({ currentUserId = null, full = false }) {
               aria-pressed={timeframe === option.value}
               onClick={() => changeTimeframe(option.value)}
             >
-              {option.label}
+              {t(`leaderboard.timeframes.${option.value}`)}
             </ControlButton>
           ))}
         </ControlGroup>
         <ControlGroup as="fieldset">
-          <legend>Rank by</legend>
+          <legend>{t('leaderboard.rankBy')}</legend>
           {LEADERBOARD_METRICS.map((option) => (
             <ControlButton
               key={option.value}
@@ -616,52 +619,54 @@ export function LeaderboardPanel({ currentUserId = null, full = false }) {
               aria-pressed={metric === option.value}
               onClick={() => changeMetric(option.value)}
             >
-              {option.label}
+              {t(`leaderboard.metrics.${option.value}`)}
             </ControlButton>
           ))}
         </ControlGroup>
         {full && (
           <SearchForm onSubmit={submitSearch} role="search">
-            <label htmlFor="leaderboard-search">Search display names</label>
+            <label htmlFor="leaderboard-search">{t('leaderboard.searchNames')}</label>
             <input
               id="leaderboard-search"
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search display names"
+              placeholder={t('leaderboard.searchNames')}
               maxLength={60}
             />
-            <button type="submit" aria-label="Search leaderboard"><Search size={18} aria-hidden="true" /></button>
+            <button type="submit" aria-label={t('leaderboard.searchAction')}><Search size={18} aria-hidden="true" /></button>
           </SearchForm>
         )}
       </Controls>
 
-      {status === 'loading' && <StateMessage role="status"><p>Loading leaderboard...</p></StateMessage>}
+      {status === 'loading' && <StateMessage role="status"><p>{t('leaderboard.loading')}</p></StateMessage>}
       {status === 'error' && (
         <StateMessage role="alert">
-          <p>We couldn’t load the leaderboard. Please try again.</p>
-          <button type="button" onClick={() => setReloadKey((value) => value + 1)}>Try again</button>
+          <p>{t('leaderboard.error')}</p>
+          <button type="button" onClick={() => setReloadKey((value) => value + 1)}>{t('common.retry')}</button>
         </StateMessage>
       )}
       {status === 'ready' && entries.length === 0 && (
         <StateMessage>
-          <p>{search ? 'No hikers match that display name.' : 'No approved check-ins are available for this period yet.'}</p>
+          <p>{search ? t('leaderboard.noSearchMatch') : t('leaderboard.empty')}</p>
         </StateMessage>
       )}
       {status === 'ready' && entries.length > 0 && (
         <>
           {showPodium && (
-            <Podium aria-label="Top three hikers">
+            <Podium aria-label={t('leaderboard.topThree')}>
               {entries.slice(0, 3).map((entry) => {
                 const isCurrent = entry.user_id === currentUserId;
                 return (
                   <PodiumCard key={entry.user_id} $rank={Number(entry.rank)} $isCurrent={isCurrent}>
-                    <Rank>Rank {entry.rank}</Rank>
+                    <Rank>{t('leaderboard.rank', { rank: formatNumber(entry.rank) })}</Rank>
                     <PodiumIdentity>
                       <LeaderAvatar entry={entry} large />
                       <strong>{getSafePublicDisplayName(entry.display_name)}</strong>
-                      {isCurrent && <YouLabel>You</YouLabel>}
-                      <span>{metricValue(entry, metric)} {metricShortLabel(metric)}</span>
+                      {isCurrent && <YouLabel>{t('leaderboard.you')}</YouLabel>}
+                      <span>
+                        {formatNumber(metricValue(entry, metric))} {t(`leaderboard.metricShort.${metric}`)}
+                      </span>
                     </PodiumIdentity>
                   </PodiumCard>
                 );
@@ -686,7 +691,7 @@ export function LeaderboardPanel({ currentUserId = null, full = false }) {
 
       {status === 'ready' && showPinnedPosition && (
         <Position>
-          <h3>Your position</h3>
+          <h3>{t('leaderboard.yourPosition')}</h3>
           <PinnedList>
             <LeaderRow
               entry={myPosition}
@@ -702,15 +707,15 @@ export function LeaderboardPanel({ currentUserId = null, full = false }) {
       {full && status === 'ready' && entries.length > 0 && (
         <Footer>
           <p>
-            Points come from approved summit check-ins. Repeat visits add check-ins and points, while each peak counts once under unique summits.
+            {t('leaderboard.explanation')}
           </p>
           {totalPages > 1 && (
-            <Pagination aria-label="Leaderboard pages">
-              <button type="button" disabled={page === 0} onClick={() => setPage((value) => value - 1)} aria-label="Previous page">
+            <Pagination aria-label={t('leaderboard.pages')}>
+              <button type="button" disabled={page === 0} onClick={() => setPage((value) => value - 1)} aria-label={t('leaderboard.previousPage')}>
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
-              <span aria-live="polite">{page + 1} / {totalPages}</span>
-              <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label="Next page">
+              <span aria-live="polite">{formatNumber(page + 1)} / {formatNumber(totalPages)}</span>
+              <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label={t('leaderboard.nextPage')}>
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
             </Pagination>

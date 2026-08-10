@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const AvatarImage = styled.img`
@@ -41,7 +42,9 @@ function getInitials(name) {
 }
 
 export function ProfileAvatar({ name, size = 'default', src }) {
+  const { t } = useI18n();
   const [imageFailed, setImageFailed] = useState(false);
+  const accessibleName = name || t('profile.avatar.hiker');
 
   useEffect(() => {
     setImageFailed(false);
@@ -52,7 +55,7 @@ export function ProfileAvatar({ name, size = 'default', src }) {
       <AvatarImage
         $size={size}
         src={src}
-        alt={`${name || 'Hiker'} profile avatar`}
+        alt={t('profile.avatar.imageAlt', { name: accessibleName })}
         width={size === 'small' ? '34' : '76'}
         height={size === 'small' ? '34' : '76'}
         loading="eager"
@@ -64,8 +67,8 @@ export function ProfileAvatar({ name, size = 'default', src }) {
   }
 
   return (
-    <AvatarFallback $size={size} role="img" aria-label={`Profile avatar for ${name || 'Hiker'}`}>
-      {getInitials(name)}
+    <AvatarFallback $size={size} role="img" aria-label={t('profile.avatar.fallbackLabel', { name: accessibleName })}>
+      {getInitials(accessibleName)}
     </AvatarFallback>
   );
 }

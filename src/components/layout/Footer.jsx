@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { openCookieSettings } from '../../lib/cookieConsent.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const FooterFrame = styled.footer`
@@ -78,6 +79,8 @@ const FooterLinks = styled.nav`
 `;
 
 export function Footer() {
+  const { t } = useI18n();
+
   return (
     <FooterFrame>
       <FooterImage
@@ -90,20 +93,20 @@ export function Footer() {
         decoding="async"
       />
       <FooterInner>
-        <FooterLinks aria-label="Footer navigation">
-          <Link to="/mountains">Hikes</Link>
-          <Link to="/#hike-map">Map</Link>
-          <Link to="/community">Community</Link>
-          <Link to="/terms#hiking-safety">Safety</Link>
-          <Link to="/#about">About</Link>
-          <a href="mailto:contact@lofotenpeaks.no">Contact</a>
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Service</Link>
+        <FooterLinks aria-label={t('navigation.footer')}>
+          <Link to="/mountains">{t('navigation.hikes')}</Link>
+          <Link to="/map">{t('navigation.map')}</Link>
+          <Link to="/community">{t('navigation.community')}</Link>
+          <Link to="/terms#hiking-safety">{t('navigation.safety')}</Link>
+          <Link to="/#about">{t('navigation.about')}</Link>
+          <a href="mailto:contact@lofotenpeaks.no">{t('navigation.contact')}</a>
+          <Link to="/privacy">{t('navigation.privacy')}</Link>
+          <Link to="/terms">{t('navigation.terms')}</Link>
           <button type="button" onClick={openCookieSettings}>
-            Cookie settings
+            {t('navigation.cookies')}
           </button>
         </FooterLinks>
-        <FooterCopy>Independent hiking information for Lofoten, Norway.</FooterCopy>
+        <FooterCopy>{t('navigation.independentGuide')}</FooterCopy>
       </FooterInner>
     </FooterFrame>
   );

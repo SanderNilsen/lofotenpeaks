@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import { createMountainCheckIn, getTodayCheckInForMountain } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from '../../features/auth/AuthProvider.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const Panel = styled.section`
   background: ${theme.colors.surface};
@@ -97,52 +98,69 @@ const Message = styled.p`
   padding: 11px;
 `;
 
-function getFriendlyError(error) {
+function getFriendlyError(error, t) {
   if (error?.code === '23505') {
-    return 'You already checked in to this mountain today.';
+    return t('checkIn.alreadyToday');
   }
 
   if (error?.message?.includes('Location is required')) {
-    return 'Use your location before checking in. Summit check-ins are only saved near the mountain top.';
+    return t('checkIn.locationRequired');
   }
 
   if (error?.message?.includes('within') && error?.message?.includes('summit')) {
-    return 'You need to be near the summit to check in.';
+    return t('checkIn.nearSummitRequired');
   }
 
   if (error?.message?.includes('Accept the current Terms')) {
-    return 'Review and accept the current Terms in Account settings before checking in.';
+    return t('checkIn.acceptTerms');
   }
 
-  return 'Could not save your check-in. Please try again.';
+  return t('checkIn.saveError');
 }
 
-function formatAccuracy(value) {
+function formatAccuracy(value, formatNumber) {
   const accuracy = Number(value);
 
   if (!Number.isFinite(accuracy)) {
     return '';
   }
 
-  return accuracy >= 1000 ? `±${(accuracy / 1000).toFixed(1)} km` : `±${Math.round(accuracy)} m`;
+  return accuracy >= 1000
+    ? `±${formatNumber(accuracy / 1000, { maximumFractionDigits: 1 })} km`
+    : `±${formatNumber(Math.round(accuracy))} m`;
 }
 
-function formatPoints(value) {
+function formatPoints(value, t, formatNumber) {
   const points = Number(value);
   const safePoints = Number.isFinite(points) ? points : 10;
 
-  return `${safePoints} ${safePoints === 1 ? 'point' : 'points'}`;
+  return safePoints === 1
+    ? t('checkIn.pointOne')
+    : t('checkIn.pointMany', { count: formatNumber(safePoints) });
 }
 
-function getLocationErrorMessage(error) {
+function getLocationErrorMessage(error, t) {
   if (error?.message?.toLowerCase().includes('secure origins')) {
-    return 'Location only works on HTTPS or localhost. Use lofotenpeaks.no, or open local dev at http://localhost:5173 instead of a network/IP address.';
+    return t('checkIn.secureOrigin');
   }
 
-  return error?.message || 'Could not read your location.';
+  if (error?.code === 1) {
+    return t('checkIn.locationPermissionDenied');
+  }
+
+  if (error?.code === 2) {
+    return t('checkIn.locationPositionUnavailable');
+  }
+
+  if (error?.code === 3) {
+    return t('checkIn.locationTimedOut');
+  }
+
+  return t('checkIn.locationReadError');
 }
 
 function CheckInPanelContent({ trail }) {
+  const { formatNumber, t } = useI18n();
   const { isConfigured, isLoading: authIsLoading, user } = useAuth();
   const [todayCheckIn, setTodayCheckIn] = useState(null);
   const [location, setLocation] = useState(null);
@@ -168,20 +186,20 @@ function CheckInPanelContent({ trail }) {
       })
       .catch((error) => {
         if (isMounted) {
-          setStatus({ type: 'error', message: 'We could not load today\'s check-in. Please try again.' });
+          setStatus({ type: 'error', message: t('checkIn.loadError') });
         }
       });
 
     return () => {
       isMounted = false;
     };
-  }, [isConfigured, trail?.mountainId, user?.id]);
+  }, [isConfigured, t, trail?.mountainId, user?.id]);
 
   async function handleCheckIn() {
     if (!location) {
       setStatus({
         type: 'error',
-        message: 'Use your location before checking in. Summit check-ins are only saved near the mountain top.',
+        message: t('checkIn.locationRequired'),
       });
       return;
     }
@@ -195,19 +213,22 @@ function CheckInPanelContent({ trail }) {
         location,
       });
       setTodayCheckIn(checkIn);
-      setStatus({ type: 'success', message: `Check-in saved. ${formatPoints(checkIn.points)} added.` });
+      setStatus({
+        type: 'success',
+        message: t('checkIn.saved', { points: formatPoints(checkIn.points, t, formatNumber) }),
+      });
     } catch (error) {
-      setStatus({ type: 'error', message: getFriendlyError(error) });
+      setStatus({ type: 'error', message: getFriendlyError(error, t) });
     }
   }
 
   function handleUseLocation() {
     if (!navigator.geolocation) {
-      setLocationStatus({ type: 'error', message: 'Location is not available in this browser.' });
+      setLocationStatus({ type: 'error', message: t('checkIn.locationUnavailable') });
       return;
     }
 
-    setLocationStatus({ type: 'loading', message: 'Finding your location...' });
+    setLocationStatus({ type: 'loading', message: t('checkIn.findingLocation') });
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -219,12 +240,12 @@ function CheckInPanelContent({ trail }) {
         setLocation(nextLocation);
         setLocationStatus({
           type: 'success',
-          message: `Location ready ${formatAccuracy(nextLocation.accuracy)}.`,
+          message: t('checkIn.locationReady', { accuracy: formatAccuracy(nextLocation.accuracy, formatNumber) }),
         });
       },
       (error) => {
         setLocation(null);
-        setLocationStatus({ type: 'error', message: getLocationErrorMessage(error) });
+        setLocationStatus({ type: 'error', message: getLocationErrorMessage(error, t) });
       },
       {
         enableHighAccuracy: true,
@@ -237,28 +258,28 @@ function CheckInPanelContent({ trail }) {
   return (
     <Panel>
       <h2>
-        <MapPin size={18} aria-hidden="true" /> Summit Check-In
+        <MapPin size={18} aria-hidden="true" /> {t('checkIn.title')}
       </h2>
-      {!isConfigured && <p>Account features are not connected yet.</p>}
-      {isConfigured && authIsLoading && <p>Checking account...</p>}
+      {!isConfigured && <p>{t('checkIn.notConnected')}</p>}
+      {isConfigured && authIsLoading && <p>{t('checkIn.checkingAccount')}</p>}
       {isConfigured && !authIsLoading && !user && (
         <>
-          <p>Sign in to save this mountain to your profile and collect summit points.</p>
+          <p>{t('checkIn.signInText')}</p>
           <AccountLink to="/account">
-            <LogIn size={18} aria-hidden="true" /> Sign in
+            <LogIn size={18} aria-hidden="true" /> {t('checkIn.signIn')}
           </AccountLink>
         </>
       )}
       {isConfigured && !authIsLoading && user && todayCheckIn && (
         <Message>
-          <CheckCircle2 size={17} aria-hidden="true" /> Checked in today for {formatPoints(todayCheckIn.points)}.
+          <CheckCircle2 size={17} aria-hidden="true" />{' '}
+          {t('checkIn.checkedInToday', { points: formatPoints(todayCheckIn.points, t, formatNumber) })}
         </Message>
       )}
       {isConfigured && !authIsLoading && user && !todayCheckIn && (
         <>
           <p>
-            Use your location at the summit to save today&apos;s visit and add {formatPoints(checkInPoints)} to your
-            profile.
+            {t('checkIn.instructions', { points: formatPoints(checkInPoints, t, formatNumber) })}
           </p>
           <ActionRow>
             <SecondaryAction
@@ -266,10 +287,10 @@ function CheckInPanelContent({ trail }) {
               disabled={locationStatus.type === 'loading' || status.type === 'loading'}
               onClick={handleUseLocation}
             >
-              <Navigation size={18} aria-hidden="true" /> Use my location
+              <Navigation size={18} aria-hidden="true" /> {t('checkIn.useLocation')}
             </SecondaryAction>
             <Action type="button" disabled={!location || status.type === 'loading'} onClick={handleCheckIn}>
-              <CheckCircle2 size={18} aria-hidden="true" /> Check in
+              <CheckCircle2 size={18} aria-hidden="true" /> {t('checkIn.checkIn')}
             </Action>
           </ActionRow>
         </>

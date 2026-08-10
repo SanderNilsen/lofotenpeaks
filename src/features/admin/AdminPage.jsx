@@ -33,6 +33,8 @@ import {
   updateAdminTrailImage,
   updateAdminRouteReview,
   updateAdminMountainGuide,
+  upsertAdminGuideTranslation,
+  upsertAdminTrailImageTranslations,
   uploadAdminMountainImage,
   uploadAdminTrailGpx,
 } from '../../lib/supabase/api.js';
@@ -1008,6 +1010,41 @@ const StatusPill = styled.span`
   text-transform: uppercase;
 `;
 
+const TranslationPill = styled.span`
+  align-items: center;
+  background: ${({ $complete }) => ($complete ? '#e4eee6' : '#f4eee5')};
+  border-radius: 999px;
+  color: ${({ $complete }) => ($complete ? theme.colors.forest : '#76552f')} !important;
+  display: inline-flex !important;
+  font-size: 0.7rem !important;
+  font-weight: 900 !important;
+  gap: 4px;
+  line-height: 1 !important;
+  padding: 6px 8px;
+`;
+
+const TranslationStatus = styled.div`
+  align-items: center;
+  background: #e8f2ef;
+  border: 1px solid #bad3ca;
+  border-radius: ${theme.radii.small};
+  color: #183f35;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+
+  strong {
+    font-size: 0.86rem;
+  }
+
+  span {
+    font-size: 0.82rem;
+    font-weight: 750;
+  }
+`;
+
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_GPX_SIZE_BYTES = 2 * 1024 * 1024;
 const MIN_CHECK_IN_RADIUS_METERS = 25;
@@ -1026,6 +1063,20 @@ const initialForm = {
   difficulty: 'moderate',
   summary: '',
   description: '',
+  nbSummary: '',
+  nbDescription: '',
+  nbEstimatedDuration: '',
+  nbRouteNote: '',
+  nbParking: '',
+  nbTrailhead: '',
+  nbBestSeason: '',
+  nbSuitableFor: '',
+  nbGearNotes: '',
+  nbAccess: '',
+  nbBeforeYouGo: '',
+  nbSafetyNotes: '',
+  nbSeoTitle: '',
+  nbSeoDescription: '',
   weatherLocationId: 'west-lofoten',
   summitLat: '',
   summitLng: '',
@@ -1050,6 +1101,7 @@ const initialForm = {
 
 const initialGalleryMeta = {
   alt: '',
+  nbAlt: '',
   source: '',
   license: '',
   creditUrl: '',
@@ -1088,6 +1140,8 @@ function formValue(value) {
 
 function formFromGuide(guide) {
   const { mountain, trail } = guide;
+  const norwegianMountain = guide.translations?.nb?.mountain;
+  const norwegianTrail = guide.translations?.nb?.trail;
 
   return {
     mountainId: mountain.id,
@@ -1102,6 +1156,20 @@ function formFromGuide(guide) {
     difficulty: mountain.difficulty ?? 'moderate',
     summary: mountain.summary ?? '',
     description: mountain.description ?? '',
+    nbSummary: norwegianMountain?.summary ?? norwegianTrail?.summary ?? '',
+    nbDescription: norwegianMountain?.description ?? norwegianTrail?.description ?? '',
+    nbEstimatedDuration: norwegianTrail?.estimated_duration ?? '',
+    nbRouteNote: norwegianTrail?.route_note ?? '',
+    nbParking: norwegianTrail?.guide?.parking ?? '',
+    nbTrailhead: norwegianTrail?.guide?.trailhead ?? '',
+    nbBestSeason: norwegianTrail?.guide?.bestSeason ?? '',
+    nbSuitableFor: norwegianTrail?.guide?.suitableFor ?? '',
+    nbGearNotes: norwegianTrail?.guide?.gearNotes ?? '',
+    nbAccess: norwegianTrail?.guide?.access ?? '',
+    nbBeforeYouGo: textFromLines(norwegianTrail?.guide?.beforeYouGo),
+    nbSafetyNotes: textFromLines(norwegianTrail?.safety_notes),
+    nbSeoTitle: norwegianTrail?.seo_title ?? norwegianMountain?.seo_title ?? '',
+    nbSeoDescription: norwegianTrail?.seo_description ?? norwegianMountain?.seo_description ?? '',
     weatherLocationId: mountain.weatherLocationId ?? 'west-lofoten',
     summitLat: formValue(mountain.coordinates?.lat),
     summitLng: formValue(mountain.coordinates?.lng),
@@ -1126,16 +1194,57 @@ function formFromGuide(guide) {
 }
 
 function galleryFromGuide(guide) {
+  const norwegianAltByImageId = new Map(
+    (guide.translations?.nb?.images ?? []).map((image) => [String(image.trailImageId), image.alt ?? '']),
+  );
+
   return (guide.trail?.images ?? []).map((image, index) => ({
     id: image.id,
     src: image.src,
     filePath: image.filePath,
     alt: image.alt ?? '',
+    nbAlt: norwegianAltByImageId.get(String(image.id)) ?? '',
     source: image.source ?? '',
     license: image.license ?? '',
     creditUrl: image.creditUrl ?? '',
     sortOrder: image.sortOrder ?? (index + 1) * 10,
   }));
+}
+
+function hasNorwegianTranslation(guide) {
+  return Boolean(guide?.translations?.nb?.mountain || guide?.translations?.nb?.trail);
+}
+
+function isNorwegianTranslationComplete(guide) {
+  const mountain = guide?.translations?.nb?.mountain;
+  const trail = guide?.translations?.nb?.trail;
+
+  return Boolean(
+    mountain?.summary?.trim() &&
+      mountain?.description?.trim() &&
+      trail?.estimated_duration?.trim() &&
+      Array.isArray(trail?.safety_notes) &&
+      trail.safety_notes.length > 0,
+  );
+}
+
+function hasNorwegianFormContent(form) {
+  return [
+    form.nbSummary,
+    form.nbDescription,
+    form.nbEstimatedDuration,
+    form.nbRouteNote,
+    form.nbParking,
+    form.nbTrailhead,
+    form.nbBestSeason,
+    form.nbSuitableFor,
+    form.nbGearNotes,
+    form.nbAccess,
+    form.nbBeforeYouGo,
+    form.nbSafetyNotes,
+    form.nbSeoTitle,
+    form.nbSeoDescription,
+  ].some((value) => value.trim().length > 0);
 }
 
 function assertFileSize(file, maxBytes, label) {
@@ -1657,6 +1766,44 @@ export function AdminPage() {
     };
   }
 
+  function createNorwegianTranslationPayload({ mountainId, trailId, images = [] }) {
+    const guide = {
+      parking: form.nbParking.trim(),
+      trailhead: form.nbTrailhead.trim(),
+      bestSeason: form.nbBestSeason.trim(),
+      suitableFor: form.nbSuitableFor.trim(),
+      gearNotes: form.nbGearNotes.trim(),
+      access: form.nbAccess.trim(),
+      beforeYouGo: linesFromText(form.nbBeforeYouGo),
+    };
+
+    return {
+      mountainId,
+      trailId,
+      locale: 'nb',
+      mountain: {
+        summary: form.nbSummary.trim(),
+        description: form.nbDescription.trim(),
+        seoTitle: form.nbSeoTitle.trim(),
+        seoDescription: form.nbSeoDescription.trim(),
+      },
+      trail: {
+        summary: form.nbSummary.trim(),
+        description: form.nbDescription.trim(),
+        estimatedDuration: form.nbEstimatedDuration.trim(),
+        routeNote: form.nbRouteNote.trim(),
+        safetyNotes: linesFromText(form.nbSafetyNotes),
+        guide,
+        seoTitle: form.nbSeoTitle.trim(),
+        seoDescription: form.nbSeoDescription.trim(),
+      },
+      images: images.map((image) => ({
+        trailImageId: image.id ?? image.trailImageId,
+        alt: image.nbAlt ?? '',
+      })),
+    };
+  }
+
   async function uploadGalleryImageFiles({ slug }) {
     const uploadedImages = [];
 
@@ -1666,6 +1813,7 @@ export function AdminPage() {
       uploadedImages.push({
         filePath,
         alt: galleryMeta.alt.trim() || `${form.name.trim()} trail view`,
+        nbAlt: galleryMeta.nbAlt.trim(),
         source: galleryMeta.source.trim(),
         license: galleryMeta.license.trim(),
         creditUrl: galleryMeta.creditUrl.trim(),
@@ -1677,8 +1825,10 @@ export function AdminPage() {
   }
 
   async function saveGalleryImages({ trailId, uploadedImages }) {
+    const savedImages = [];
+
     for (const image of uploadedImages) {
-      await addAdminTrailImage({
+      const id = await addAdminTrailImage({
         trailId,
         filePath: image.filePath,
         alt: image.alt,
@@ -1687,7 +1837,11 @@ export function AdminPage() {
         creditUrl: image.creditUrl,
         sortOrder: image.sortOrder,
       });
+
+      savedImages.push({ ...image, id });
     }
+
+    return savedImages;
   }
 
   async function saveExistingGalleryImages() {
@@ -1706,6 +1860,13 @@ export function AdminPage() {
 
     try {
       await saveExistingGalleryImages();
+      await upsertAdminTrailImageTranslations({
+        locale: 'nb',
+        images: existingGalleryImages.map((image) => ({
+          trailImageId: image.id,
+          alt: image.nbAlt,
+        })),
+      });
       const nextGuides = await loadGuides();
       const savedGuide = nextGuides.find((guide) => guide.mountain.id === form.mountainId);
 
@@ -1852,9 +2013,19 @@ export function AdminPage() {
         nextReviewDue: form.nextReviewDue,
       });
 
-      await saveGalleryImages({ trailId, uploadedImages: uploadedGalleryImages });
+      const savedUploadedImages = await saveGalleryImages({ trailId, uploadedImages: uploadedGalleryImages });
       if (mode === 'edit') {
         await saveExistingGalleryImages();
+      }
+
+      if (hasNorwegianFormContent(form) || hasNorwegianTranslation(selectedGuide)) {
+        await upsertAdminGuideTranslation(
+          createNorwegianTranslationPayload({
+            mountainId: payload.id,
+            trailId,
+            images: [...existingGalleryImages, ...savedUploadedImages],
+          }),
+        );
       }
 
       const nextGuides = await loadGuides();
@@ -2104,6 +2275,14 @@ export function AdminPage() {
                       )}
                       {guide.mountain.published ? 'Published' : 'Draft'}
                     </StatusPill>
+                    <TranslationPill $complete>English ✓</TranslationPill>
+                    <TranslationPill $complete={isNorwegianTranslationComplete(guide)}>
+                      {isNorwegianTranslationComplete(guide)
+                        ? 'Norsk ✓'
+                        : hasNorwegianTranslation(guide)
+                          ? 'Norsk in progress'
+                          : 'Norsk missing'}
+                    </TranslationPill>
                     <span>{guide.mountain.checkInPoints ?? 10} pts</span>
                   </GuideMeta>
                 </GuideButton>
@@ -2150,6 +2329,7 @@ export function AdminPage() {
               <a href="#admin-mountain">Mountain</a>
               <a href="#admin-trail">Trail</a>
               <a href="#admin-planning">Planning notes</a>
+              <a href="#admin-norwegian">Norwegian</a>
               <a href="#admin-gallery">Gallery</a>
             </SectionNav>
             {status.message && (
@@ -2164,6 +2344,21 @@ export function AdminPage() {
               </EditorStatus>
             )}
             <Form id="admin-guide-form" onSubmit={handleSubmit}>
+              <TranslationStatus role="status">
+                <strong>Editorial languages</strong>
+                <span>English: source content</span>
+                <span>
+                  Norsk:{' '}
+                  {hasNorwegianFormContent(form)
+                    ? form.nbSummary.trim() &&
+                      form.nbDescription.trim() &&
+                      form.nbEstimatedDuration.trim() &&
+                      linesFromText(form.nbSafetyNotes).length > 0
+                      ? 'complete'
+                      : 'in progress'
+                    : 'missing (English fallback active)'}
+                </span>
+              </TranslationStatus>
               <Fieldset id="admin-mountain" disabled={status.type === 'loading'}>
                 <legend>Mountain</legend>
                 <SectionIntro>
@@ -2496,6 +2691,119 @@ export function AdminPage() {
                 </Grid>
               </Fieldset>
 
+              <Fieldset id="admin-norwegian" disabled={status.type === 'loading'}>
+                <legend>Norwegian Editorial Content</legend>
+                <SectionIntro>
+                  Norwegian root pages use these fields. Empty fields safely fall back to the English source content.
+                  Names, route facts, coordinates, GPX data, and difficulty remain shared between languages.
+                </SectionIntro>
+                <Grid>
+                  <FullField>
+                    <span>Summary (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbSummary}
+                      onChange={(event) => updateField('nbSummary', event.target.value)}
+                    />
+                  </FullField>
+                  <FullField>
+                    <span>Description (Norsk)</span>
+                    <textarea
+                      value={form.nbDescription}
+                      onChange={(event) => updateField('nbDescription', event.target.value)}
+                    />
+                  </FullField>
+                  <Field>
+                    <span>Estimated duration (Norsk)</span>
+                    <input
+                      placeholder="For example: 2–3 timer tur-retur"
+                      value={form.nbEstimatedDuration}
+                      onChange={(event) => updateField('nbEstimatedDuration', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Route note (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbRouteNote}
+                      onChange={(event) => updateField('nbRouteNote', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Parking (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbParking}
+                      onChange={(event) => updateField('nbParking', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Trailhead (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbTrailhead}
+                      onChange={(event) => updateField('nbTrailhead', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Best season (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbBestSeason}
+                      onChange={(event) => updateField('nbBestSeason', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Suitable for (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbSuitableFor}
+                      onChange={(event) => updateField('nbSuitableFor', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Gear notes (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbGearNotes}
+                      onChange={(event) => updateField('nbGearNotes', event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <span>Access (Norsk)</span>
+                    <SmallTextarea
+                      value={form.nbAccess}
+                      onChange={(event) => updateField('nbAccess', event.target.value)}
+                    />
+                  </Field>
+                  <FullField>
+                    <span>Before you go checklist (Norsk)</span>
+                    <SmallTextarea
+                      placeholder="Ett punkt per linje"
+                      value={form.nbBeforeYouGo}
+                      onChange={(event) => updateField('nbBeforeYouGo', event.target.value)}
+                    />
+                  </FullField>
+                  <FullField>
+                    <span>Safety notes (Norsk)</span>
+                    <SmallTextarea
+                      placeholder="Ett sikkerhetsråd per linje"
+                      value={form.nbSafetyNotes}
+                      onChange={(event) => updateField('nbSafetyNotes', event.target.value)}
+                    />
+                  </FullField>
+                  <Field>
+                    <span>SEO title (Norsk)</span>
+                    <input
+                      maxLength="70"
+                      value={form.nbSeoTitle}
+                      onChange={(event) => updateField('nbSeoTitle', event.target.value)}
+                    />
+                  </Field>
+                  <FullField>
+                    <span>SEO description (Norsk)</span>
+                    <SmallTextarea
+                      maxLength="180"
+                      value={form.nbSeoDescription}
+                      onChange={(event) => updateField('nbSeoDescription', event.target.value)}
+                    />
+                  </FullField>
+                </Grid>
+              </Fieldset>
+
               <Fieldset id="admin-gallery" disabled={status.type === 'loading'}>
                 <legend>Gallery</legend>
                 <SectionIntro>
@@ -2539,6 +2847,15 @@ export function AdminPage() {
                                     value={image.alt}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'alt', event.target.value)
+                                    }
+                                  />
+                                </Field>
+                                <Field>
+                                  <span>Alt text (Norsk)</span>
+                                  <input
+                                    value={image.nbAlt}
+                                    onChange={(event) =>
+                                      updateExistingGalleryImage(image.id, 'nbAlt', event.target.value)
                                     }
                                   />
                                 </Field>
@@ -2683,6 +3000,14 @@ export function AdminPage() {
                           onChange={(event) => updateGalleryMeta('alt', event.target.value)}
                         />
                         <small>Applied to all newly selected images. You can refine each one after upload.</small>
+                      </Field>
+                      <Field>
+                        <span>Image alt text (Norsk)</span>
+                        <input
+                          value={galleryMeta.nbAlt}
+                          onChange={(event) => updateGalleryMeta('nbAlt', event.target.value)}
+                        />
+                        <small>Applied to all newly selected images on Norwegian pages.</small>
                       </Field>
                       <Field>
                         <span>Source</span>

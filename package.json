@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "npm run verify:localization && node scripts/generate-sitemap.mjs && vite build",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "preview": "vite preview",
+    "verify:localization": "node scripts/verify-localization.mjs",
     "verify:public-privacy": "bash scripts/verify-public-privacy.sh"
   },
   "dependencies": {

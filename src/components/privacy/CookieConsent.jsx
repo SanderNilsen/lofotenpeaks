@@ -8,6 +8,7 @@ import {
   getStoredCookieConsent,
   storeCookieConsent,
 } from '../../lib/cookieConsent.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Banner = styled.aside`
@@ -204,6 +205,7 @@ const DialogActions = styled.div`
 `;
 
 export function CookieConsent() {
+  const { t } = useI18n();
   const [consent, setConsent] = useState(null);
   const [bannerOpen, setBannerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -294,21 +296,18 @@ export function CookieConsent() {
         <Banner aria-labelledby="cookie-consent-title">
           <div>
             <h2 id="cookie-consent-title">
-              <Cookie size={20} aria-hidden="true" /> Your privacy choices
+              <Cookie size={20} aria-hidden="true" /> {t('cookies.title')}
             </h2>
             <p>
-              Lofoten Peaks uses necessary browser storage for sign-in and to remember this choice. With your
-              permission, Google Analytics uses cookies to measure visits, sessions, approximate location, and device
-              information. Analytics stays off unless you accept.{' '}
-              <Link to="/privacy#cookies">Read the Privacy Policy</Link>.
+              {t('cookies.summary')} <Link to="/privacy#cookies">{t('cookies.readPolicy')}</Link>.
             </p>
           </div>
           <ButtonRow>
             <ChoiceButton type="button" onClick={() => saveChoice(true)}>
-              Accept all
+              {t('cookies.acceptAll')}
             </ChoiceButton>
             <ChoiceButton type="button" onClick={() => saveChoice(false)}>
-              Reject non-essential
+              {t('cookies.rejectOptional')}
             </ChoiceButton>
             <SettingsButton
               type="button"
@@ -317,7 +316,7 @@ export function CookieConsent() {
                 setSettingsOpen(true);
               }}
             >
-              <Settings size={18} aria-hidden="true" /> Cookie settings
+              <Settings size={18} aria-hidden="true" /> {t('cookies.settings')}
             </SettingsButton>
           </ButtonRow>
         </Banner>
@@ -334,12 +333,10 @@ export function CookieConsent() {
           >
             <DialogHeader>
               <div>
-                <h2 id="cookie-settings-title">Cookie settings</h2>
-                <p id="cookie-settings-description">
-                  Optional technologies are disabled unless you choose to allow them.
-                </p>
+                <h2 id="cookie-settings-title">{t('cookies.settings')}</h2>
+                <p id="cookie-settings-description">{t('cookies.settingsDescription')}</p>
               </div>
-              <CloseButton ref={closeButtonRef} type="button" aria-label="Close cookie settings" onClick={closeSettings}>
+              <CloseButton ref={closeButtonRef} type="button" aria-label={t('cookies.closeSettings')} onClick={closeSettings}>
                 <X size={20} aria-hidden="true" />
               </CloseButton>
             </DialogHeader>
@@ -347,21 +344,19 @@ export function CookieConsent() {
             <SettingList>
               <Setting>
                 <div>
-                  <strong>Necessary storage</strong>
-                  <span>Maintains sign-in sessions and remembers your privacy choice. This cannot be switched off.</span>
+                  <strong>{t('cookies.necessaryTitle')}</strong>
+                  <span>{t('cookies.necessaryText')}</span>
                 </div>
-                <NecessaryStatus>Always on</NecessaryStatus>
+                <NecessaryStatus>{t('cookies.alwaysOn')}</NecessaryStatus>
               </Setting>
               <Setting as="label">
                 <div>
-                  <strong>Analytics</strong>
-                  <span>
-                    Allows Google Analytics to measure how visitors use the site. Google receives usage, approximate
-                    location, browser, and device information.
-                  </span>
+                  <strong>{t('cookies.analyticsTitle')}</strong>
+                  <span>{t('cookies.analyticsText')}</span>
                 </div>
                 <input
                   type="checkbox"
+                  aria-label={t('cookies.analyticsLabel')}
                   checked={analyticsEnabled}
                   onChange={(event) => setAnalyticsEnabled(event.target.checked)}
                 />
@@ -369,15 +364,16 @@ export function CookieConsent() {
             </SettingList>
 
             <p>
-              See the <Link to="/privacy#cookies">cookie details and durations</Link> in the Privacy Policy.
+              {t('cookies.detailsBefore')} <Link to="/privacy#cookies">{t('cookies.detailsLink')}</Link>{' '}
+              {t('cookies.detailsAfter')}
             </p>
 
             <DialogActions>
               <ChoiceButton type="button" onClick={() => saveChoice(false)}>
-                Reject non-essential
+                {t('cookies.rejectOptional')}
               </ChoiceButton>
               <ChoiceButton type="button" onClick={() => saveChoice(analyticsEnabled)}>
-                Save preferences
+                {t('cookies.save')}
               </ChoiceButton>
             </DialogActions>
           </Dialog>

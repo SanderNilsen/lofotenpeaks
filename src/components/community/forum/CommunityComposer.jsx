@@ -1,7 +1,8 @@
 import { Mountain, Search, Send } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import styled from 'styled-components';
-import { COMMUNITY_CATEGORIES, COMMUNITY_LIMITS } from '../../../lib/communityForum.js';
+import { COMMUNITY_CATEGORIES, COMMUNITY_LIMITS, localizeCommunityCategory } from '../../../lib/communityForum.js';
+import { useI18n } from '../../../i18n/I18nProvider.jsx';
 import { theme } from '../../../styles/theme.js';
 import { Button, Field, StatusMessage } from './CommunityUi.js';
 
@@ -64,11 +65,16 @@ export function CommunityComposer({
   initialValues,
   onSubmit,
   status = { type: 'idle', message: '' },
-  submitLabel = 'Publish discussion',
+  submitLabel,
 }) {
+  const { t } = useI18n();
   const [form, setForm] = useState(() => initialForm(initialValues, defaultCategoryId));
   const [hikeSearch, setHikeSearch] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const localizedCategories = useMemo(
+    () => categories.map((category) => localizeCommunityCategory(category, t)),
+    [categories, t],
+  );
 
   const filteredHikes = useMemo(() => {
     const query = hikeSearch.trim().toLowerCase();
@@ -109,36 +115,36 @@ export function CommunityComposer({
     <Form onSubmit={handleSubmit} noValidate>
       <PublicNote>
         <Mountain size={19} aria-hidden="true" />
-        <span>Your discussion will be visible publicly.</span>
+        <span>{t('community.composer.public')}</span>
       </PublicNote>
 
       <TwoColumns>
         <Field>
-          <span>Category</span>
+          <span>{t('community.category')}</span>
           <select value={form.categoryId} onChange={(event) => update('categoryId', event.target.value)}>
-            {categories.map((category) => (
+            {localizedCategories.map((category) => (
               <option key={category.id} value={category.id}>{category.name}</option>
             ))}
           </select>
           {form.categoryId === 'hikes-conditions' && (
-            <small>Add a related hike when your question or experience is route-specific.</small>
+            <small>{t('community.composer.categoryHint')}</small>
           )}
         </Field>
 
         <Field>
-          <span>Related hike (optional)</span>
+          <span>{t('community.relatedHikeOptional')}</span>
           <SearchWrap>
             <Search size={17} aria-hidden="true" />
             <input
               type="search"
               value={hikeSearch}
-              placeholder="Search existing hikes"
-              aria-label="Search hikes for this discussion"
+              placeholder={t('community.composer.searchHikes')}
+              aria-label={t('community.composer.searchHikesLabel')}
               onChange={(event) => setHikeSearch(event.target.value)}
             />
           </SearchWrap>
           <select value={form.mountainId} onChange={(event) => update('mountainId', event.target.value)}>
-            <option value="">No related hike</option>
+            <option value="">{t('community.composer.noRelatedHike')}</option>
             {filteredHikes.map((hike) => (
               <option key={hike.id} value={hike.id}>{hike.name}</option>
             ))}
@@ -147,7 +153,7 @@ export function CommunityComposer({
       </TwoColumns>
 
       <Field>
-        <span>Title</span>
+        <span>{t('community.composer.title')}</span>
         <input
           value={form.title}
           maxLength={COMMUNITY_LIMITS.titleMax}
@@ -156,14 +162,18 @@ export function CommunityComposer({
           onChange={(event) => update('title', event.target.value)}
         />
         {titleError ? (
-          <small id="community-title-error">Use between {COMMUNITY_LIMITS.titleMin} and {COMMUNITY_LIMITS.titleMax} characters.</small>
+          <small id="community-title-error">
+            {t('community.composer.titleError', { minimum: COMMUNITY_LIMITS.titleMin, maximum: COMMUNITY_LIMITS.titleMax })}
+          </small>
         ) : (
-          <small id="community-title-help">{form.title.length} of {COMMUNITY_LIMITS.titleMax} characters</small>
+          <small id="community-title-help">
+            {t('community.composer.characters', { current: form.title.length, maximum: COMMUNITY_LIMITS.titleMax })}
+          </small>
         )}
       </Field>
 
       <Field>
-        <span>Discussion</span>
+        <span>{t('community.composer.discussion')}</span>
         <textarea
           value={form.body}
           maxLength={COMMUNITY_LIMITS.discussionMax}
@@ -172,9 +182,13 @@ export function CommunityComposer({
           onChange={(event) => update('body', event.target.value)}
         />
         {bodyError ? (
-          <small id="community-body-error">Use between {COMMUNITY_LIMITS.discussionMin} and {COMMUNITY_LIMITS.discussionMax} characters.</small>
+          <small id="community-body-error">
+            {t('community.composer.bodyError', { minimum: COMMUNITY_LIMITS.discussionMin, maximum: COMMUNITY_LIMITS.discussionMax })}
+          </small>
         ) : (
-          <small id="community-body-help">{form.body.length} of {COMMUNITY_LIMITS.discussionMax} characters</small>
+          <small id="community-body-help">
+            {t('community.composer.characters', { current: form.body.length, maximum: COMMUNITY_LIMITS.discussionMax })}
+          </small>
         )}
       </Field>
 
@@ -185,9 +199,9 @@ export function CommunityComposer({
       )}
 
       <Button type="submit" disabled={status.type === 'loading'}>
-        <Send size={17} aria-hidden="true" /> {status.type === 'loading' ? 'Publishing...' : submitLabel}
+        <Send size={17} aria-hidden="true" />{' '}
+        {status.type === 'loading' ? t('community.composer.publishing') : (submitLabel ?? t('community.composer.publish'))}
       </Button>
     </Form>
   );
 }
-

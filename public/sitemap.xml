@@ -1,57 +1,256 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://lofotenpeaks.no/</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/mountains</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains" />
   </url>
   <url>
-    <loc>https://lofotenpeaks.no/mountains/reinebringen</loc>
+    <loc>https://lofotenpeaks.no/en/mountains</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains" />
   </url>
   <url>
-    <loc>https://lofotenpeaks.no/mountains/ryten-kvalvika</loc>
+    <loc>https://lofotenpeaks.no/map</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/map" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/map" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/map" />
   </url>
   <url>
-    <loc>https://lofotenpeaks.no/mountains/festvagtind</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/offersoykammen</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/tjeldbergtind</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/himmeltindan</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/mannen</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/munken</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/floya-djevelporten</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/glomtinden</loc>
-  </url>
-  <url>
-    <loc>https://lofotenpeaks.no/mountains/vagakallen</loc>
+    <loc>https://lofotenpeaks.no/en/map</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/map" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/map" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/map" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/leaderboard</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/leaderboard" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/leaderboard" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/leaderboard" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/leaderboard</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/leaderboard" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/leaderboard" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/leaderboard" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/community</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/community" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/community" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/community" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/community</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/community" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/community" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/community" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/community/guidelines</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/community/guidelines" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/community/guidelines" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/community/guidelines" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/community/guidelines</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/community/guidelines" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/community/guidelines" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/community/guidelines" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/privacy" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/privacy" />
   </url>
   <url>
     <loc>https://lofotenpeaks.no/terms</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/terms" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/terms</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/terms" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/festvagtind</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/festvagtind" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/festvagtind" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/festvagtind" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/festvagtind</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/festvagtind" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/festvagtind" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/festvagtind" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/floya-djevelporten</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/floya-djevelporten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/floya-djevelporten" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/floya-djevelporten" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/floya-djevelporten</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/floya-djevelporten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/floya-djevelporten" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/floya-djevelporten" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/glomtinden</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/glomtinden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/glomtinden" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/glomtinden" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/glomtinden</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/glomtinden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/glomtinden" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/glomtinden" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/himmeltindan</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/himmeltindan" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/himmeltindan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/himmeltindan" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/himmeltindan</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/himmeltindan" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/himmeltindan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/himmeltindan" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/hoven-gimsoya</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/hoven-gimsoya" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/hoven-gimsoya" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/hoven-gimsoya" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/hoven-gimsoya</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/hoven-gimsoya" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/hoven-gimsoya" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/hoven-gimsoya" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/justadtinden</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/justadtinden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/justadtinden" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/justadtinden" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/justadtinden</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/justadtinden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/justadtinden" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/justadtinden" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/mannen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/mannen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/mannen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/mannen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/mannen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/mannen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/mannen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/mannen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/munken</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/munken" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/munken" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/munken" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/munken</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/munken" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/munken" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/munken" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/offersoykammen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/offersoykammen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/offersoykammen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/offersoykammen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/offersoykammen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/offersoykammen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/offersoykammen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/offersoykammen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/reinebringen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/reinebringen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/reinebringen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/reinebringen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/reinebringen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/reinebringen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/reinebringen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/reinebringen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/ryten-kvalvika</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/ryten-kvalvika" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/ryten-kvalvika" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/ryten-kvalvika" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/ryten-kvalvika</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/ryten-kvalvika" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/ryten-kvalvika" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/ryten-kvalvika" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/tjeldbergtind</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/tjeldbergtind" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/tjeldbergtind" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/tjeldbergtind" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/tjeldbergtind</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/tjeldbergtind" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/tjeldbergtind" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/tjeldbergtind" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/mountains/vagakallen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/vagakallen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/vagakallen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/vagakallen" />
+  </url>
+  <url>
+    <loc>https://lofotenpeaks.no/en/mountains/vagakallen</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="https://lofotenpeaks.no/mountains/vagakallen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lofotenpeaks.no/en/mountains/vagakallen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lofotenpeaks.no/mountains/vagakallen" />
   </url>
 </urlset>

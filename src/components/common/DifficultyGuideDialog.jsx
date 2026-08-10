@@ -3,11 +3,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import {
-  DIFFICULTY_DEFINITIONS,
-  DIFFICULTY_GUIDANCE_NOTE,
   DIFFICULTY_LEVELS,
-  DIFFICULTY_RATING_METHOD,
+  getLocalizedDifficultyDefinition,
 } from '../../lib/difficulty.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 import { DifficultyBadge } from './Badge.jsx';
 
@@ -203,6 +202,7 @@ const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function DifficultyGuideDialog({ compact = false, currentDifficulty, onDark = false }) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
@@ -275,16 +275,21 @@ export function DifficultyGuideDialog({ compact = false, currentDifficulty, onDa
         >
           <DialogHeader>
             <div>
-              <h2 id={titleId}>How difficulty is rated</h2>
-              <p id={descriptionId}>Use these levels to compare the general demands of each hiking route.</p>
+              <h2 id={titleId}>{t('difficulty.guide.trigger')}</h2>
+              <p id={descriptionId}>{t('difficulty.guide.intro')}</p>
             </div>
-            <CloseButton ref={closeRef} type="button" onClick={() => setIsOpen(false)} aria-label="Close difficulty guide">
+            <CloseButton
+              ref={closeRef}
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label={t('difficulty.guide.close')}
+            >
               <X size={21} aria-hidden="true" />
             </CloseButton>
           </DialogHeader>
           <DialogBody>
             {DIFFICULTY_LEVELS.map((level) => {
-              const definition = DIFFICULTY_DEFINITIONS[level];
+              const definition = getLocalizedDifficultyDefinition(level, t);
               const isCurrent = currentDifficulty === level;
 
               return (
@@ -292,7 +297,7 @@ export function DifficultyGuideDialog({ compact = false, currentDifficulty, onDa
                   <LevelHeading>
                     <DifficultyBadge difficulty={level} />
                     <h3>{definition.summary}</h3>
-                    {isCurrent && <CurrentRating>Current route rating</CurrentRating>}
+                    {isCurrent && <CurrentRating>{t('difficulty.guide.current')}</CurrentRating>}
                   </LevelHeading>
                   <p>{definition.description}</p>
                   <p>{definition.advice}</p>
@@ -300,9 +305,9 @@ export function DifficultyGuideDialog({ compact = false, currentDifficulty, onDa
               );
             })}
             <Method>
-              <h3>General guidance, not a guarantee</h3>
-              <p>{DIFFICULTY_RATING_METHOD}</p>
-              <p>{DIFFICULTY_GUIDANCE_NOTE}</p>
+              <h3>{t('difficulty.guide.guidanceTitle')}</h3>
+              <p>{t('difficulty.guide.method')}</p>
+              <p>{t('difficulty.guide.note')}</p>
             </Method>
           </DialogBody>
         </Dialog>
@@ -322,7 +327,7 @@ export function DifficultyGuideDialog({ compact = false, currentDifficulty, onDa
         onClick={() => setIsOpen(true)}
       >
         <HelpCircle size={compact ? 15 : 17} aria-hidden="true" />
-        How difficulty is rated
+        {t('difficulty.guide.trigger')}
       </Trigger>
       {typeof document !== 'undefined' && dialog ? createPortal(dialog, document.body) : null}
     </>

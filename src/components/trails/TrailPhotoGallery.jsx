@@ -2,6 +2,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Copyright, X, ZoomIn } from 'lu
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { ImageCredits } from '../common/ImageCredits.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Gallery = styled.div`
@@ -259,6 +260,7 @@ const LightboxCount = styled.p`
 `;
 
 export function TrailPhotoGallery({ images, credits }) {
+  const { t } = useI18n();
   const [activeImageIndex, setActiveImageIndex] = useState(null);
   const lightboxRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -328,7 +330,7 @@ export function TrailPhotoGallery({ images, credits }) {
           <GalleryButton
             key={image.src}
             type="button"
-            aria-label={`Open photo ${index + 1} of ${images.length}: ${image.alt}`}
+            aria-label={t('photos.open', { current: index + 1, total: images.length, alt: image.alt })}
             onClick={(event) => openGallery(index, event)}
           >
             <img
@@ -351,11 +353,11 @@ export function TrailPhotoGallery({ images, credits }) {
           <span>
             <Copyright size={19} aria-hidden="true" />
             <span>
-              <strong>Photo credits</strong>
+              <strong>{t('photos.credits')}</strong>
               <small>
                 {credits?.length
-                  ? `${credits.length} ${credits.length === 1 ? 'photo source' : 'photo sources'}`
-                  : 'No attribution details listed'}
+                  ? t(credits.length === 1 ? 'photos.sourceOne' : 'photos.sourceMany', { count: credits.length })
+                  : t('photos.noAttribution')}
               </small>
             </span>
           </span>
@@ -371,21 +373,21 @@ export function TrailPhotoGallery({ images, credits }) {
           ref={lightboxRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Photo ${activeImageIndex + 1} of ${images.length}`}
+          aria-label={t('photos.dialog', { current: activeImageIndex + 1, total: images.length })}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closeGallery();
             }
           }}
         >
-          <LightboxClose ref={closeButtonRef} type="button" aria-label="Close photo" onClick={closeGallery}>
+          <LightboxClose ref={closeButtonRef} type="button" aria-label={t('photos.close')} onClick={closeGallery}>
             <X size={22} aria-hidden="true" />
           </LightboxClose>
           {images.length > 1 && (
             <>
               <LightboxArrow
                 type="button"
-                aria-label="Previous photo"
+                aria-label={t('photos.previous')}
                 onClick={() => setActiveImageIndex((index) => (index - 1 + images.length) % images.length)}
               >
                 <ChevronLeft size={24} aria-hidden="true" />
@@ -393,7 +395,7 @@ export function TrailPhotoGallery({ images, credits }) {
               <LightboxArrow
                 $next
                 type="button"
-                aria-label="Next photo"
+                aria-label={t('photos.next')}
                 onClick={() => setActiveImageIndex((index) => (index + 1) % images.length)}
               >
                 <ChevronRight size={24} aria-hidden="true" />

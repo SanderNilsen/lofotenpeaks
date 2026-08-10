@@ -1,7 +1,9 @@
-import { Map, Menu, ShieldCheck, UserCircle, UsersRound, X } from 'lucide-react';
+import { Globe2, Map, Menu, ShieldCheck, UserCircle, UsersRound, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { useEffect, useRef, useState } from 'react';
+import { getLanguageSwitchHref } from '../../i18n/config.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { getIsAdmin } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from '../../features/auth/AuthProvider.jsx';
@@ -85,6 +87,37 @@ const NavIcon = styled.img`
   width: 16px;
 `;
 
+const LanguageSwitcher = styled.div`
+  align-items: center;
+  border-left: 1px solid ${theme.colors.line};
+  display: flex;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 12px;
+
+  svg {
+    flex: 0 0 auto;
+    margin-right: 4px;
+  }
+
+  @media (max-width: 720px) {
+    border-left: 0;
+    border-top: 1px solid ${theme.colors.line};
+    margin: 4px 0 0;
+    padding: 12px 0 0;
+  }
+`;
+
+const LanguageOption = styled.a`
+  min-height: 40px !important;
+  padding: 8px 9px !important;
+
+  &[aria-current='true'] {
+    background: ${theme.colors.ink} !important;
+    color: #fff;
+  }
+`;
+
 const MenuButton = styled.button`
   align-items: center;
   background: ${theme.colors.surface};
@@ -109,6 +142,7 @@ const MenuButton = styled.button`
 
 export function Header() {
   const { isConfigured, user } = useAuth();
+  const { locale, t } = useI18n();
   const { hash, pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -168,13 +202,13 @@ export function Header() {
         <Brand to="/" onClick={() => setMenuOpen(false)}>
           <Logo
             src="/images/lofoten-peaks-logo.svg"
-            alt="Lofoten Peaks logo"
+            alt={t('navigation.logoAlt')}
             width="58"
             height="58"
           />
           <BrandText>Lofoten Peaks</BrandText>
         </Brand>
-        <Nav id="main-navigation" ref={navRef} $open={menuOpen} aria-label="Main navigation">
+        <Nav id="main-navigation" ref={navRef} $open={menuOpen} aria-label={t('navigation.main')}>
           <NavLink to="/mountains" onClick={() => setMenuOpen(false)}>
             <NavIcon
               src="/images/lofoten-peaks-mountain-icon.svg"
@@ -183,29 +217,51 @@ export function Header() {
               width="16"
               height="16"
             />{' '}
-            Hikes
+            {t('navigation.hikes')}
           </NavLink>
-          <Link to="/#hike-map" onClick={() => setMenuOpen(false)}>
-            <Map size={16} aria-hidden="true" /> Map
-          </Link>
+          <NavLink to="/map" onClick={() => setMenuOpen(false)}>
+            <Map size={16} aria-hidden="true" /> {t('navigation.map')}
+          </NavLink>
           <NavLink to="/community" onClick={() => setMenuOpen(false)}>
-            <UsersRound size={16} aria-hidden="true" /> Community
+            <UsersRound size={16} aria-hidden="true" /> {t('navigation.community')}
           </NavLink>
           <NavLink to="/terms#hiking-safety" onClick={() => setMenuOpen(false)}>
-            <ShieldCheck size={16} aria-hidden="true" /> Safety
+            <ShieldCheck size={16} aria-hidden="true" /> {t('navigation.safety')}
           </NavLink>
           <NavLink to="/account" onClick={() => setMenuOpen(false)}>
-            <UserCircle size={16} aria-hidden="true" /> {user ? 'Profile' : 'Account'}
+            <UserCircle size={16} aria-hidden="true" />
+            {user ? t('navigation.profile') : t('navigation.account')}
           </NavLink>
           {isAdmin && (
             <NavLink to="/admin" onClick={() => setMenuOpen(false)}>
-              <ShieldCheck size={16} aria-hidden="true" /> Admin
+              <ShieldCheck size={16} aria-hidden="true" /> {t('navigation.admin')}
             </NavLink>
           )}
+          <LanguageSwitcher role="group" aria-label={t('language.label')}>
+            <Globe2 size={16} aria-hidden="true" />
+            <LanguageOption
+              href={getLanguageSwitchHref('nb')}
+              lang="nb"
+              hrefLang="nb"
+              aria-current={locale === 'nb' ? 'true' : undefined}
+              onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'nb')}
+            >
+              {t('language.norwegian')}
+            </LanguageOption>
+            <LanguageOption
+              href={getLanguageSwitchHref('en')}
+              lang="en"
+              hrefLang="en"
+              aria-current={locale === 'en' ? 'true' : undefined}
+              onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'en')}
+            >
+              {t('language.english')}
+            </LanguageOption>
+          </LanguageSwitcher>
         </Nav>
         <MenuButton
           ref={menuButtonRef}
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={menuOpen ? t('navigation.closeMenu') : t('navigation.openMenu')}
           aria-controls="main-navigation"
           aria-expanded={menuOpen}
           type="button"

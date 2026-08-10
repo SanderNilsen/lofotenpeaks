@@ -1,6 +1,7 @@
 import { Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Notice = styled.aside`
@@ -45,18 +46,16 @@ const TermsLink = styled(Link)`
 `;
 
 export function SafetyNotice() {
+  const { t } = useI18n();
+
   return (
     <Notice aria-labelledby="route-safety-notice-title">
       <Heading>
         <Compass size={23} aria-hidden="true" />
-        <h2 id="route-safety-notice-title">Plan before you go</h2>
+        <h2 id="route-safety-notice-title">{t('safetyNotice.title')}</h2>
       </Heading>
-      <p>
-        Conditions in Lofoten can change quickly. Check current weather and local conditions, carry suitable equipment,
-        and make decisions based on your own experience. Route descriptions and GPX tracks are helpful references and
-        should not replace navigation skills or professional advice where appropriate.
-      </p>
-      <TermsLink to="/terms#hiking-safety">Read the hiking information and safety terms</TermsLink>
+      <p>{t('safetyNotice.text')}</p>
+      <TermsLink to="/terms#hiking-safety">{t('safetyNotice.link')}</TermsLink>
     </Notice>
   );
 }

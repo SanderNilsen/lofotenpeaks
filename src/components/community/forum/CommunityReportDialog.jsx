@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { COMMUNITY_LIMITS, COMMUNITY_REPORT_REASONS, getCommunityMutationError } from '../../../lib/communityForum.js';
 import { reportContent } from '../../../lib/supabase/api.js';
+import { useI18n } from '../../../i18n/I18nProvider.jsx';
 import { theme } from '../../../styles/theme.js';
 import { Button, Field, StatusMessage } from './CommunityUi.js';
 
@@ -85,6 +86,7 @@ const Form = styled.form`
 `;
 
 export function CommunityReportDialog({ contentType, isOpen, onClose, targetId }) {
+  const { t } = useI18n();
   const [reason, setReason] = useState('spam');
   const [details, setDetails] = useState('');
   const [status, setStatus] = useState({ type: 'idle', message: '' });
@@ -148,12 +150,12 @@ export function CommunityReportDialog({ contentType, isOpen, onClose, targetId }
 
     try {
       await reportContent({ contentType, targetId, reason, details });
-      setStatus({ type: 'success', message: 'Thank you. The contribution has been sent for review.' });
+      setStatus({ type: 'success', message: t('community.report.sent') });
       setDetails('');
     } catch (error) {
       setStatus({
         type: 'error',
-        message: getCommunityMutationError(error, 'We could not submit this report. Please try again.'),
+        message: getCommunityMutationError(error, t('community.report.error'), t),
       });
     }
   }
@@ -164,30 +166,30 @@ export function CommunityReportDialog({ contentType, isOpen, onClose, targetId }
         <Dialog ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="community-report-title">
           <Header>
             <div>
-              <h2 id="community-report-title"><Flag size={20} aria-hidden="true" /> Report contribution</h2>
-              <p>Reports are reviewed by the Lofoten Peaks administrator.</p>
+              <h2 id="community-report-title"><Flag size={20} aria-hidden="true" /> {t('community.report.title')}</h2>
+              <p>{t('community.report.intro')}</p>
             </div>
-            <CloseButton ref={closeRef} type="button" onClick={onClose} aria-label="Close report dialog">
+            <CloseButton ref={closeRef} type="button" onClick={onClose} aria-label={t('community.report.close')}>
               <X size={20} aria-hidden="true" />
             </CloseButton>
           </Header>
           <Form onSubmit={handleSubmit}>
             <Field>
-              <span>Reason</span>
+              <span>{t('community.report.reason')}</span>
               <select value={reason} onChange={(event) => setReason(event.target.value)}>
                 {COMMUNITY_REPORT_REASONS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>{t(`community.report.reasons.${option.value}`)}</option>
                 ))}
               </select>
             </Field>
             <Field>
-              <span>Additional details (optional)</span>
+              <span>{t('community.report.details')}</span>
               <textarea
                 value={details}
                 maxLength={COMMUNITY_LIMITS.reportMax}
                 onChange={(event) => setDetails(event.target.value)}
               />
-              <small>{details.length} of {COMMUNITY_LIMITS.reportMax} characters</small>
+              <small>{t('community.composer.characters', { current: details.length, maximum: COMMUNITY_LIMITS.reportMax })}</small>
             </Field>
             {status.message && (
               <StatusMessage $error={status.type === 'error'} role={status.type === 'error' ? 'alert' : 'status'}>
@@ -195,7 +197,8 @@ export function CommunityReportDialog({ contentType, isOpen, onClose, targetId }
               </StatusMessage>
             )}
             <Button type="submit" disabled={status.type === 'loading' || status.type === 'success'}>
-              <Flag size={16} aria-hidden="true" /> {status.type === 'loading' ? 'Submitting...' : 'Submit report'}
+              <Flag size={16} aria-hidden="true" />{' '}
+              {status.type === 'loading' ? t('community.report.submitting') : t('community.report.submit')}
             </Button>
           </Form>
         </Dialog>
@@ -204,4 +207,3 @@ export function CommunityReportDialog({ contentType, isOpen, onClose, targetId }
     document.body,
   );
 }
-

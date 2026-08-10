@@ -1,7 +1,8 @@
 import { ArrowRight, Heart, MessageCircle, Mountain } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { formatCommunityDate } from '../../../lib/communityForum.js';
+import { formatCommunityDate, localizeCommunityCategory } from '../../../lib/communityForum.js';
+import { useI18n } from '../../../i18n/I18nProvider.jsx';
 import { theme } from '../../../styles/theme.js';
 import { ProfileAvatar } from '../../profile/ProfileAvatar.jsx';
 import { CommunityCard } from './CommunityUi.js';
@@ -128,11 +129,17 @@ const ReadLink = styled(Link)`
 `;
 
 export function CommunityDiscussionCard({ discussion, compact = false }) {
+  const { localeTag, t } = useI18n();
+  const category = localizeCommunityCategory({ id: discussion.categoryId, name: discussion.categoryName }, t);
+  const replyLabel = t(discussion.replyCount === 1 ? 'community.card.replyOne' : 'community.card.replyMany', {
+    count: discussion.replyCount,
+  });
+
   return (
     <Card>
       <Topline>
-        <Category>{discussion.categoryName}</Category>
-        <DateText>{formatCommunityDate(discussion.lastActivityAt ?? discussion.createdAt)}</DateText>
+        <Category>{category.name}</Category>
+        <DateText>{formatCommunityDate(discussion.lastActivityAt ?? discussion.createdAt, localeTag)}</DateText>
       </Topline>
       <Title>
         <Link to={`/community/discussions/${discussion.id}`}>{discussion.title}</Link>
@@ -147,8 +154,8 @@ export function CommunityDiscussionCard({ discussion, compact = false }) {
           />
           {discussion.authorName}
         </Author>
-        <span><MessageCircle size={15} aria-hidden="true" /> {discussion.replyCount} replies</span>
-        <span><Heart size={15} aria-hidden="true" /> {discussion.helpfulCount} helpful</span>
+        <span><MessageCircle size={15} aria-hidden="true" /> {replyLabel}</span>
+        <span><Heart size={15} aria-hidden="true" /> {t('community.card.helpful', { count: discussion.helpfulCount })}</span>
         {discussion.mountainSlug && (
           <Link to={`/mountains/${discussion.mountainSlug}`}>
             <Mountain size={15} aria-hidden="true" /> {discussion.mountainName}
@@ -157,10 +164,9 @@ export function CommunityDiscussionCard({ discussion, compact = false }) {
       </Meta>
       {!compact && (
         <ReadLink to={`/community/discussions/${discussion.id}`}>
-          Open discussion <ArrowRight size={16} aria-hidden="true" />
+          {t('community.card.open')} <ArrowRight size={16} aria-hidden="true" />
         </ReadLink>
       )}
     </Card>
   );
 }
-

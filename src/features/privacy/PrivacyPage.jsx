@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { COOKIE_CONSENT_STORAGE_KEY, GOOGLE_ANALYTICS_ID } from '../../lib/cookieConsent.js';
 import { theme } from '../../styles/theme.js';
 
@@ -406,6 +407,26 @@ const tocItems = [
   ['changes', 'Changes'],
 ];
 
+const norwegianTocItems = [
+  ['controller', 'Ansvarlig for behandlingen'],
+  ['scope', 'Omfang'],
+  ['data-collected', 'Personopplysninger vi behandler'],
+  ['purposes', 'Formål og behandlingsgrunnlag'],
+  ['public-information', 'Offentlig informasjon'],
+  ['location-gpx', 'Posisjon og GPX-data'],
+  ['cookies', 'Informasjonskapsler og lagring'],
+  ['providers', 'Tjenesteleverandører'],
+  ['transfers', 'Overføring utenfor EØS'],
+  ['retention', 'Lagringstid'],
+  ['deletion', 'Sletting av konto'],
+  ['security', 'Sikkerhet'],
+  ['rights', 'Rettighetene dine'],
+  ['complaints', 'Klager'],
+  ['children', 'Barn'],
+  ['external-content', 'Eksternt innhold'],
+  ['changes', 'Endringer'],
+];
+
 function ExternalProviderLink({ href, children }) {
   return (
     <ProviderLink href={href} target="_blank" rel="noreferrer">
@@ -416,6 +437,7 @@ function ExternalProviderLink({ href, children }) {
 
 export function PrivacyPage() {
   const { hash } = useLocation();
+  const { locale } = useI18n();
 
   useEffect(() => {
     if (!hash) {
@@ -425,6 +447,10 @@ export function PrivacyPage() {
     const target = document.getElementById(decodeURIComponent(hash.slice(1)));
     target?.scrollIntoView();
   }, [hash]);
+
+  if (locale === 'nb') {
+    return <NorwegianPrivacyPage />;
+  }
 
   return (
     <Page>
@@ -1309,6 +1335,576 @@ export function PrivacyPage() {
               The operator should review this policy whenever account behavior, location verification, moderation,
               connected activity services, newsletter, advertising, user uploads, or additional analytics features
               change.
+            </p>
+          </Section>
+        </Article>
+      </PolicyLayout>
+    </Page>
+  );
+}
+
+function NorwegianPrivacyPage() {
+  return (
+    <Page>
+      <Seo
+        title="Personvernerklæring"
+        description="Slik Lofoten Peaks samler inn, bruker, deler og beskytter personopplysninger om kontoer, posisjon, innsjekkinger, bidrag og valgfri analyse."
+      />
+
+      <Hero>
+        <h1>Personvernerklæring</h1>
+        <p>
+          Denne erklæringen forklarer hvordan Lofoten Peaks behandler personopplysninger når du bruker turguidene,
+          oppretter en konto, sjekker inn på en topp, deltar i Community eller bruker andre kontofunksjoner. Den
+          beskriver også de eksterne tjenestene som brukes til drift, innlogging, kart, vær, valgfri
+          Strava-synkronisering og valgfri analyse.
+        </p>
+        <Updated>Sist oppdatert: 10. august 2026</Updated>
+      </Hero>
+
+      <PolicyLayout>
+        <Contents aria-label="Innhold i personvernerklæringen">
+          <h2>Innhold</h2>
+          <ol>
+            {norwegianTocItems.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`}>{label}</a>
+              </li>
+            ))}
+          </ol>
+        </Contents>
+
+        <Article>
+          <Section id="controller">
+            <h2>1. Hvem er ansvarlig for behandlingen?</h2>
+            <p>
+              Lofoten Peaks drives av en privatperson i Norge. Den som driver nettstedet bestemmer hvorfor og hvordan
+              personopplysninger behandles på lofotenpeaks.no, og er ansvarlig for behandlingen etter EUs
+              personvernforordning (GDPR) og personopplysningsloven.
+            </p>
+            <ControllerDetails>
+              <div>
+                <dt>Driftsansvarlig</dt>
+                <dd>Privatperson</dd>
+              </div>
+              <div>
+                <dt>Nettsted</dt>
+                <dd>Lofoten Peaks</dd>
+              </div>
+              <div>
+                <dt>Sted</dt>
+                <dd>Norge</dd>
+              </div>
+              <div>
+                <dt>Kontakt om personvern</dt>
+                <dd>
+                  <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>
+                </dd>
+              </div>
+            </ControllerDetails>
+          </Section>
+
+          <Section id="scope">
+            <h2>2. Omfang</h2>
+            <p>
+              Erklæringen gjelder lofotenpeaks.no og funksjonene for konto, turguider, toppinnsjekkinger, toppliste,
+              merker, kommentarer, turforslag, Community og valgfri Strava-synkronisering. Eksterne nettsteder du
+              velger å åpne via en lenke, har egne personvernregler.
+            </p>
+            <Summary>
+              <p>
+                <strong>Kort fortalt:</strong> Du kan lese turguidene uten konto. Kontofunksjonene er valgfrie. Vi ber
+                bare om nøyaktig posisjon når du selv velger å bruke posisjonen din ved en toppinnsjekking. Strava er
+                valgfritt, og treff fra en importert aktivitet blir ikke en innsjekking før du bekrefter det. Google
+                Analytics skal være avslått frem til du eventuelt samtykker.
+              </p>
+            </Summary>
+          </Section>
+
+          <Section id="data-collected">
+            <h2>3. Personopplysninger vi behandler</h2>
+
+            <h3>Konto og innlogging</h3>
+            <p>
+              Ved registrering eller innlogging behandles e-postadresse, bruker-ID, autentiseringstokener,
+              opprettelsestidspunkt, status for e-postbekreftelse og øktinformasjon. Supabase Auth håndterer passord og
+              autentisering; Lofoten Peaks mottar ikke passordet ditt i klartekst. Løsningen bruker i dag e-post og
+              passord, uten sosial innlogging. Nettstedet har foreløpig ingen egen selvbetjent funksjon for glemt
+              passord.
+            </p>
+            <p>
+              Vi registrerer dokumentversjon og tidspunkt på serveren når du godtar bruksvilkårene og bekrefter at
+              du har lest personvernerklæringen. Gjeldende vilkår må godtas før enkelte bidragsfunksjoner kan brukes.
+            </p>
+
+            <h3>Profil</h3>
+            <p>
+              Profilen kan inneholde visningsnavn, avataradresse, kort biografi, poengsum, bruker-ID og tidsstempler.
+              Eldre profiler kan fortsatt ha et tidligere brukernavn, selv om nettstedet ikke lenger ber brukere lage
+              eller redigere dette. Profilen viser også fremdrift for merker beregnet fra godkjente innsjekkinger,
+              kommentarer og turforslag. Opptjente merker lagres med merke-ID, opptjeningstidspunkt og om
+              engangsvarselet er vist.
+            </p>
+
+            <h3>Toppinnsjekking og posisjon</h3>
+            <p>
+              Når du velger å sjekke inn, ber nettleseren om breddegrad og lengdegrad. Nettleserens oppgitte
+              nøyaktighet sendes sammen med koordinatene til Supabase. Serveren sammenligner posisjonen med registrert
+              toppunkt og tillatt radius. Nøyaktige koordinater, beregnet avstand og oppgitt nøyaktighet lagres i en
+              separat, privat verifikasjonspost. Den offentlige innsjekkingen inneholder bruker-, fjell- og
+              turreferanse, tidspunkt, dato, poeng og status, men ikke nøyaktige koordinater eller toppavstand.
+            </p>
+
+            <h3>Valgfri Strava-tilkobling</h3>
+            <p>
+              Hvis du kobler til Strava, lagres Strava-utover-ID, navn, godkjente tilganger, tilgangs- og
+              oppdateringstokener, tokenets utløpstid, tilkoblingstid og siste synkronisering. Tokenene er bare
+              tilgjengelige på serversiden. En manuell synkronisering leser opptil 50 aktiviteter fra de siste 30
+              dagene og lagrer aktivitetens ID, navn, type, starttid og behandlingsstatus.
+            </p>
+            <p>
+              For støttede gang- og løpeaktiviteter leses GPS-sporet midlertidig for å sammenligne ruten med
+              publiserte topper og innsjekkingsradier. Hele sporet lagres ikke. Et treff oppretter et privat forslag som
+              bare blir en godkjent innsjekking, og kan påvirke poeng, merker og toppliste, etter at du bekrefter det.
+            </p>
+
+            <h3>Kommentarer, turforslag og Community</h3>
+            <p>
+              Kommentarer lagres med bruker- og guidereferanse, tekst, modereringsstatus og tidsstempler. Turforslag
+              inneholder bruker-ID, tittel, notater, vanskelighetsgrad, vurderingsstatus og tidsstempler. Kommentarer er
+              synlige med en gang, mens turforslag sendes til vurdering. Ruterapporter kan inneholde kategori, berørt
+              del, beskrivelse, valgfri kilde, observasjonsdato og saksstatus.
+            </p>
+            <p>
+              Offentlige Community-bidrag inneholder diskusjonstittel og -tekst, svar, kategori, eventuell tilknyttet
+              tur, forfatterreferanse, modereringsstatus og tidsstempler. Nyttig-markeringer lagrer hvem som har markert
+              en diskusjon eller et svar. Innholdsrapporter kan inneholde grunn, valgfri forklaring og et begrenset
+              øyeblikksbilde av innholdet. Identiteten til den som rapporterer og private moderatornotater er ikke
+              offentlige.
+            </p>
+
+            <h3>GPX-filer og guidebilder</h3>
+            <p>
+              Vanlige brukere kan ikke laste opp GPX-filer eller bilder i dagens løsning. Administratorer kan laste opp
+              GPX-ruter og guidebilder. GPX-filen tolkes i administratorens nettleser, originalfilen lagres i et privat
+              Supabase-lager, og publisert rutegeometri kan vises på kartet. Bildefiler, kreditering, alternativ tekst,
+              lisens og kildelenke lagres sammen med guideinnholdet.
+            </p>
+
+            <h3>Tekniske data og bruksdata</h3>
+            <p>
+              Hosting- og tjenesteleverandører kan motta IP-adresse, tidspunkt, forespurt nettadresse, henviser,
+              nettleser- og enhetstype, operativsystem og diagnostikk- eller sikkerhetsdata. Hvis du samtykker til Google
+              Analytics, kan Google også behandle sidevisninger, økter, omtrentlig sted og nettleser-/enhetsdata.
+            </p>
+            <p>
+              Den gjennomgåatte løsningen har ingen kontaktskjema, nyhetsbrev, annonsering, affiliatsporing, betaling,
+              booking, nettbutikk, brukeropplasting av bilder eller direkte brukeropplasting av GPX.
+            </p>
+          </Section>
+
+          <Section id="purposes">
+            <h2>4. Hvordan og hvorfor opplysningene brukes</h2>
+            <TableWrap aria-label="Formål og behandlingsgrunnlag">
+              <PolicyTable>
+                <thead>
+                  <tr>
+                    <th>Formål</th>
+                    <th>Opplysninger</th>
+                    <th>Behandlingsgrunnlag</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Formål">Opprette og drifte konto og innlogget økt</td>
+                    <td data-label="Opplysninger">E-post, Supabase-håndtert passord, bruker-ID, token, profil og økt</td>
+                    <td data-label="Behandlingsgrunnlag">GDPR artikkel 6 nr. 1 bokstav b, for å levere kontotjenesten du ber om.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Verifisere toppinnsjekkinger og tildele poeng</td>
+                    <td data-label="Opplysninger">Posisjon, nøyaktighet, fjell/tur, tidspunkt, avstand, poeng og status</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav b for innsjekkingstjenesten. Begrenset verifikasjonsbevis kan også bygge
+                      på bokstav f: den berettigede interessen i å beskytte topplistens integritet og hindre falske
+                      innsjekkinger, veid mot personvernulempen.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Synkronisere Strava og foreslå innsjekkinger</td>
+                    <td data-label="Opplysninger">Strava-konto, token, aktivitetsmetadata, midlertidig GPS-spor og treff</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav b, for å levere funksjonen du aktivt kobler til og starter. Du kan koble
+                      fra Strava når som helst.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Vise profil-, Community- og topplistefunksjoner</td>
+                    <td data-label="Opplysninger">Visningsnavn, avatar, bidrag, nyttig-antall, innsjekkinger, poeng og merker</td>
+                    <td data-label="Behandlingsgrunnlag">Artikkel 6 nr. 1 bokstav b, som del av kontofunksjonene brukeren velger å bruke.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Behandle turforslag, rapporter og moderering</td>
+                    <td data-label="Opplysninger">Innsendt innhold, brukerreferanser, begrunnelser, beslutninger og tidsstempler</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav b for innsendingsfunksjonen og bokstav f: den berettigede interessen i å
+                      håndtere misbruk, ulovlig innhold og potensielt farlig turinformasjon.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Dokumentere godkjente vilkår</td>
+                    <td data-label="Opplysninger">Bruker-ID, dokumenttype, versjon, tidspunkt og kilde</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav b og bokstav f: den berettigede interessen i å dokumentere avtalen som
+                      gjaldt for kontobidrag.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Levere kart, vær og offentlig turguide</td>
+                    <td data-label="Opplysninger">Tekniske forespørselsdata og guidens koordinater</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav f: den berettigede interessen i å tilby nyttig kart- og værinformasjon.
+                      Værforespørselen bruker turens toppunkt, ikke den besøkendes posisjon.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Valgfri bruksmåling</td>
+                    <td data-label="Opplysninger">Nettidentifikatorer, side-/økthendelser og enhetsinformasjon</td>
+                    <td data-label="Behandlingsgrunnlag">Artikkel 6 nr. 1 bokstav a, samtykke. Analyse lastes ikke før samtykke.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Formål">Sikkerhet, feilsøking og lovpålagte forespørsler</td>
+                    <td data-label="Opplysninger">IP, logger, diagnostikk, korrespondanse og nødvendig kontoinformasjon</td>
+                    <td data-label="Behandlingsgrunnlag">
+                      Artikkel 6 nr. 1 bokstav f for driftssikkerhet og misbruksvern, eller bokstav c når behandlingen
+                      er nødvendig for en rettslig forpliktelse.
+                    </td>
+                  </tr>
+                </tbody>
+              </PolicyTable>
+            </TableWrap>
+            <p>
+              Konto-, posisjons-, innsjekkings- og bidragsdata brukes ikke til annonsering i dagens løsning. Lofoten
+              Peaks tar ikke avgjørelser med rettslig eller tilsvarende betydelig virkning utelukkende ved automatisert
+              behandling.
+            </p>
+          </Section>
+
+          <Section id="public-information">
+            <h2>5. Offentlig informasjon</h2>
+            <p>Følgende opplysninger er ment å kunne vises offentlig eller til andre besøkende:</p>
+            <ul>
+              <li>visningsnavn og eventuell avatar på kommentarer, Community-bidrag og topplisten;</li>
+              <li>offentlige profilfelt som biografi, poeng og profiltidsstempler;</li>
+              <li>poeng, antall godkjente innsjekkinger, unike topper og siste innsjekking i topplisten;</li>
+              <li>godkjente innsjekkingssammendrag uten nøyaktige koordinater, nøyaktighet eller toppavstand;</li>
+              <li>godkjente kommentarer med tidspunkt og forfatterens offentlige profilinformasjon;</li>
+              <li>publiserte Community-diskusjoner og svar med kategori, eventuell turtilknytning og samlede antall; og</li>
+              <li>godkjente turforslag som gjores tilgjengelige gjennom den offentlige datatjenesten.</li>
+            </ul>
+            <p>
+              E-post og passord er ikke offentlige. Ventende turforslag, rapporter, rutekorrigeringer, identiteten til
+              rapportøren, private moderatornotater, posisjonsbevis, Strava-token og private aktivitetstreff er
+              tilgangsbegrenset. Merkeprogresjon vises bare til kontoeieren i dagens løsning.
+            </p>
+            <Notice>
+              <ShieldCheck size={22} aria-hidden="true" />
+              <div>
+                <strong>Nøyaktig posisjon er skilt fra offentlig aktivitet</strong>
+                <p>
+                  Verifikasjonsdata lagres i en egen tabell som anonyme besøkende ikke har tilgang til. Kontoeieren kan
+                  bare lese egne poster, mens autoriserte administratorer kan få tilgang ved behov for integritet,
+                  brukerstøtte eller rettslige forespørsler.
+                </p>
+              </div>
+            </Notice>
+          </Section>
+
+          <Section id="location-gpx">
+            <h2>6. Posisjon og GPX-data</h2>
+            <h3>Posisjon ved toppen</h3>
+            <p>
+              Posisjonstilgang er valgfri og starter bare etter at du trykker «Bruk posisjonen min» og gir nettleseren
+              tillatelse. Opplysningene brukes til å kontrollere at du er innenfor administratorens radius rundt
+              toppen. Uten posisjon kan du fortsatt lese guidene, men ikke fullføre en verifisert innsjekking.
+            </p>
+            <p>
+              Nøyaktig posisjon kan vise hvor du var på et bestemt tidspunkt. Koordinat, nøyaktighet og beregnet
+              avstand lagres privat og vises ikke på profil, toppliste eller kommentarer. Be om sletting av en enkelt
+              innsjekking via <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>; tilhørende
+              verifikasjonsdata slettes sammen med innsjekkingen.
+            </p>
+
+            <h3>GPX og rutedata</h3>
+            <p>
+              En GPX-fil kan avsløre nøyaktige bevegelser, tidspunkt, startsted, hjemsted, overnattingssted og steder
+              som besøkes ofte. Filer bør gjennomgåas og eventuelt beskjæres eller anonymiseres før opplasting. Ikke
+              last opp en annens rute- eller posisjonsdata uten gyldig grunnlag eller tillatelse.
+            </p>
+            <p>
+              Bare administratorer kan laste opp GPX-filer i dag. Originalen lagres i det private Supabase-lageret
+              <code>trail-gpx</code> og kan fjernes i administratorverktøyet. Rutegeometrien for en publisert guide er
+              offentlig.
+            </p>
+
+            <h3>Strava-ruter</h3>
+            <p>
+              Strava-aktiviteter kan inneholde samme følsomme bevegelsesinformasjon. Hele ruten behandles bare
+              midlertidig på serveren og lagres eller publiseres ikke. Aktivitetsmetadata og private forslag slettes
+              når du kobler fra Strava eller sletter kontoen. En innsjekking du allerede har bekreftet, forblir i
+              turhistorikken til den eller kontoen slettes.
+            </p>
+          </Section>
+
+          <Section id="cookies">
+            <h2>7. Informasjonskapsler og lignende teknologi</h2>
+            <p>
+              Ekomloven § 3-15 krever gyldig forhåndssamtykke for ikke-nødvendige informasjonskapsler og lignende
+              teknologi. Samtykke skal være frivillig, spesifikt, informert og utvetydig, og like enkelt å trekke
+              tilbake som å gi. Videre bruk av nettstedet regnes ikke som samtykke.
+            </p>
+            <p>
+              Lofoten Peaks bruker nødvendig lokal lagring for innloggede økter og samtykkevalg. Google Analytics er
+              valgfritt og skal være blokkert til du tillater analyse. Valgfrie kategorier er av som standard.
+            </p>
+            <TableWrap aria-label="Informasjonskapsler og lokal lagring">
+              <PolicyTable>
+                <thead>
+                  <tr>
+                    <th>Navn / teknologi</th>
+                    <th>Leverandør og formål</th>
+                    <th>Kategori</th>
+                    <th>Varighet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Navn / teknologi"><code>sb-&lt;project-ref&gt;-auth-token</code></td>
+                    <td data-label="Leverandør og formål">Supabase Auth lagrer økt og oppdateringstoken i nettleseren.</td>
+                    <td data-label="Kategori">Strengt nødvendig for innloggede funksjoner</td>
+                    <td data-label="Varighet">Til utlogging, ugyldig økt eller sletting av nettleserdata.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Navn / teknologi"><code>{COOKIE_CONSENT_STORAGE_KEY}</code></td>
+                    <td data-label="Leverandør og formål">Lofoten Peaks lagrer analysevalg, versjon og valgtidspunkt lokalt.</td>
+                    <td data-label="Kategori">Nødvendig preferanse- og samtykkepost</td>
+                    <td data-label="Varighet">Til valget endres, lagringen slettes eller samtykkeversjonen erstattes.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Navn / teknologi"><code>_ga</code></td>
+                    <td data-label="Leverandør og formål">Google Analytics-identifikator etter samtykke.</td>
+                    <td data-label="Kategori">Valgfri analyse</td>
+                    <td data-label="Varighet">Vanligvis opptil 2 år, avhengig av nettleser og Analytics-innstillinger.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Navn / teknologi"><code>_ga_X0J3SHQZHV</code></td>
+                    <td data-label="Leverandør og formål">Google Analytics-økt for <code>{GOOGLE_ANALYTICS_ID}</code>.</td>
+                    <td data-label="Kategori">Valgfri analyse</td>
+                    <td data-label="Varighet">Vanligvis opptil 2 år, avhengig av nettleser og Analytics-innstillinger.</td>
+                  </tr>
+                </tbody>
+              </PolicyTable>
+            </TableWrap>
+            <p>
+              Bruk «Innstillinger for informasjonskapsler» i bunnteksten for å endre eller trekke tilbake samtykke.
+              Tilbaketrekking stanser videre innsamling og forsøker å fjerne analyseinformasjonskapsler fra domenet.
+              OpenStreetMap og Open-Meteo brukes til kart og vær, men den gjennomgåtte koden bruker dem ikke til å
+              plassere valgfrie informasjonskapsler eller lokal lagring.
+            </p>
+          </Section>
+
+          <Section id="providers">
+            <h2>8. Eksterne tjenesteleverandører</h2>
+            <TableWrap aria-label="Eksterne tjenesteleverandører">
+              <PolicyTable>
+                <thead>
+                  <tr>
+                    <th>Leverandør</th>
+                    <th>Tjeneste og opplysninger</th>
+                    <th>Formål og sted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://www.uniweb.no/">Uniweb</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Hosting; kan motta IP, forespørselshoder, nettadresser og serverlogger.</td>
+                    <td data-label="Formål og sted">Leverer og sikrer nettstedet. Avtale, serversted, logger og databehandlervilkår må bekreftes av eieren.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://supabase.com/privacy">Supabase</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Autentisering, database, API og fillagring; mottar konto-, profil-, aktivitet-, posisjons- og bidragsdata.</td>
+                    <td data-label="Formål og sted">Nødvendig for konto og fellesskap. Produksjonsregion, DPA, underleverandører, støtteaksess og overføringsgrunnlag må bekreftes.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://www.strava.com/legal/privacy">Strava</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Valgfri aktivitetssynkronisering med konto-, token-, aktivitets- og midlertidige GPS-data.</td>
+                    <td data-label="Formål og sted">Brukes bare etter aktiv tilkobling. Strava kan behandle data utenfor Norge/EØS; avtale, sted og garantier må bekreftes.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://policies.google.com/privacy">Google Analytics</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Valgfri analyse med nettidentifikatorer, sidehendelser, omtrentlig sted og enhetsdata.</td>
+                    <td data-label="Formål og sted">Brukes bare etter samtykke. Google kan behandle data globalt; innstillinger og overføringsgrunnlag må bekreftes.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation og flisleverandører</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Kartfliser; kan motta IP, enhet, henviser, tidspunkt og forespurte kartfliser.</td>
+                    <td data-label="Formål og sted">Viser rutekart. OSMF er basert i Storbritannia og bruker distribuert leveringsinfrastruktur.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Leverandør"><ExternalProviderLink href="https://open-meteo.com/en/terms">Open-Meteo</ExternalProviderLink></td>
+                    <td data-label="Tjeneste og opplysninger">Vær-API; mottar IP, forespurt URL og turens toppkoordinater, ikke din innsjekkingsposisjon.</td>
+                    <td data-label="Formål og sted">Viser vær. Open-Meteo oppgir inntil 90 dager for feilsøkingslogger og driver fra Sveits.</td>
+                  </tr>
+                </tbody>
+              </PolicyTable>
+            </TableWrap>
+            <p>Eksterne bildekrediteringslenker, blant annet til Unsplash, sender bare data når du selv åpner lenken.</p>
+          </Section>
+
+          <Section id="transfers">
+            <h2>9. Overføring utenfor Norge og EØS</h2>
+            <p>
+              Noen leverandører kan behandle eller gi fjernaksess til personopplysninger utenfor Norge eller EØS.
+              Koden alene viser ikke produksjonsregion, avtalepart, supportsteder, underleverandører eller inngåtte
+              databehandleravtaler.
+            </p>
+            <p>
+              Eieren må bekrefte og dokumentere hver relevant overføring. Aktuelle garantier kan være en
+              adekvansbeslutning, EU-US Data Privacy Framework for en kvalifisert sertifisert mottaker,
+              EU-kommisjonens standard personvernbestemmelser og nødvendige tilleggstiltak. Ingen bestemt garanti
+              hevdes her før produksjonsavtaler og innstillinger er verifisert.
+            </p>
+          </Section>
+
+          <Section id="retention">
+            <h2>10. Lagringstid</h2>
+            <p>
+              Applikasjonen har ikke automatiske sletterutiner for alle brukerposter. Inntil eieren fastsetter og
+              gjennomfører en full lagringsplan, gjelder følgende kriterier:
+            </p>
+            <TableWrap aria-label="Lagringstid for personopplysninger">
+              <PolicyTable>
+                <thead>
+                  <tr><th>Opplysninger</th><th>Dagens regel eller det som må bekreftes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Opplysninger">Konto og profil</td><td data-label="Lagringsregel">Lagres mens kontoen finnes og slettes gjennom kontosletting. Supabase Auth-logger må bekreftes.</td></tr>
+                  <tr><td data-label="Opplysninger">Innsjekking og posisjon</td><td data-label="Lagringsregel">Ingen automatisk utløp. Innsjekking og privat bevis lagres til innsjekkingen eller kontoen slettes.</td></tr>
+                  <tr><td data-label="Opplysninger">Strava</td><td data-label="Lagringsregel">Token, kontoopplysninger, aktivitetsmetadata og forslag slettes ved frakobling eller kontosletting. Hele GPS-spor lagres ikke.</td></tr>
+                  <tr><td data-label="Opplysninger">Merker</td><td data-label="Lagringsregel">Beregnes på nytt fra godkjent aktivitet. Merket fjernes hvis grunnlaget ikke lenger oppfyller kravet, og slettes med kontoen.</td></tr>
+                  <tr><td data-label="Opplysninger">Kommentarer og turforslag</td><td data-label="Lagringsregel">Ingen automatisk utløp. Brukeren kan fjerne eget innhold; et begrenset modereringsutdrag kan beholdes ved dokumentert behov.</td></tr>
+                  <tr><td data-label="Opplysninger">Community</td><td data-label="Lagringsregel">Forfatteren kan redigere eller slette. Ved sletting anonymiseres innhold ved behov for å bevare andre brukeres svarstruktur.</td></tr>
+                  <tr><td data-label="Opplysninger">Rapporter og moderering</td><td data-label="Lagringsregel">Lagres mens saken er åpen og så lenge det er rimelig nødvendig for sikkerhet, gjentatt misbruk, rettskrav eller etterlevelse. Fast frist må fastsettes.</td></tr>
+                  <tr><td data-label="Opplysninger">Vilkår og samtykke</td><td data-label="Lagringsregel">Vilkårsaksept følger kontoen. Nettleserens samtykkevalg lagres til det endres, slettes eller erstattes av ny versjon.</td></tr>
+                  <tr><td data-label="Opplysninger">Administratorens GPX og guideinnhold</td><td data-label="Lagringsregel">Lagres til administratoren erstatter/fjerner ruten eller sletter guiden.</td></tr>
+                  <tr><td data-label="Opplysninger">Analyse, hostinglogger og sikkerhetslogger</td><td data-label="Lagringsregel">Google-, Uniweb- og Supabase-innstillinger må bekreftes. Open-Meteo oppgir inntil 90 dager for feilsøkingslogger.</td></tr>
+                  <tr><td data-label="Opplysninger">Sikkerhetskopier</td><td data-label="Lagringsregel">Supabase- og Uniweb-rutiner, sletteatferd og oppbevaring må bekreftes.</td></tr>
+                </tbody>
+              </PolicyTable>
+            </TableWrap>
+          </Section>
+
+          <Section id="deletion">
+            <h2>11. Sletting av konto og bidrag</h2>
+            <p>
+              Kontosiden lar deg slette egne kommentarer og trekke egne turforslag. I Community kan du redigere eller
+              slette egne diskusjoner og svar. Slettet Community-innhold anonymiseres, og en nøytral plassholder kan
+              beholdes når andre brukeres svar ellers mister sammenheng. Be om sletting av en enkelt innsjekking via
+              <a href="mailto:contact@lofotenpeaks.no"> contact@lofotenpeaks.no</a>.
+            </p>
+            <p>
+              Kontoen kan slettes i det separate fareområdet under Innstillinger. Du må skrive DELETE og ha logget inn
+              de siste 15 minuttene. Hvis Strava er koblet til, forsøker prosessen først å tilbakekalle tilgangen og
+              fjerne token, aktiviteter og forslag. Sletting av Supabase Auth-brukeren sletter tilknyttet profil,
+              innsjekkinger, privat posisjonsbevis, kommentarer, turforslag, nyttig-markeringer og
+              vilkårsposter. Community-bidrag anonymiseres. Begrensede rapport- eller modereringsposter kan beholdes
+              når det er nødvendig for sikkerhet, misbruksvern, rettskrav eller lovkrav.
+            </p>
+            <p>
+              Kontakt <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a> hvis selvbetjent sletting
+              ikke virker eller du trenger hjelp med en rettighet. Leverandørens sikkerhetskopier kan inneholde data
+              midlertidig til kopiene utløper eller overskrives.
+            </p>
+          </Section>
+
+          <Section id="security">
+            <h2>12. Informasjonssikkerhet</h2>
+            <p>
+              Løsningen bruker Supabase-autentisering, radbaserte tilgangsregler, rollebeskyttede
+              administratorfunksjoner, separat lagring av nøyaktig posisjonsbevis, privat GPX-lager, filtype- og
+              størrelseskontroller og HTTPS-kompatibel hosting. Strava-token er begrenset til serverfunksjoner og
+              returneres ikke til nettleseren. OAuth bruker kortlivede engangsverdier for å beskytte tilbakekallet.
+            </p>
+            <p>
+              Tilgangsregler, leverandørkontoer, deploy-nøkler og avhengigheter bør gjennomgåas jevnlig. Ingen
+              internettjeneste kan garanteres helt sikker, og Lofoten Peaks påstår ingen sertifisering som ikke er
+              uavhengig bekreftet.
+            </p>
+          </Section>
+
+          <Section id="rights">
+            <h2>13. Rettighetene dine etter GDPR</h2>
+            <p>Avhengig av situasjonen og gjeldende unntak kan du ha rett til å:</p>
+            <ul>
+              <li>få innsyn i og kopi av personopplysningene dine;</li>
+              <li>rette uriktige eller ufullstendige opplysninger;</li>
+              <li>be om sletting eller begrensning av behandlingen;</li>
+              <li>få utlevert opplysninger du har gitt i et strukturert, vanlig og maskinlesbart format;</li>
+              <li>protestere mot behandling basert på berettiget interesse;</li>
+              <li>trekke tilbake samtykke uten at det påvirker tidligere lovlig behandling; og</li>
+              <li>unngå visse avgjørelser som utelukkende bygger på automatisert behandling.</li>
+            </ul>
+            <p>
+              Bruk innstillingene for informasjonskapsler for analysevalg. For andre rettigheter, kontakt
+              <a href="mailto:contact@lofotenpeaks.no"> contact@lofotenpeaks.no</a>. Identiteten din kan måtte
+              bekreftes for å beskytte kontoen.
+            </p>
+          </Section>
+
+          <Section id="complaints">
+            <h2>14. Klager</h2>
+            <p>
+              Kontakt gjerne Lofoten Peaks først slik at saken kan undersøkes. Du har også rett til å klage til
+              Datatilsynet.
+            </p>
+            <p>
+              <ExternalProviderLink href="https://www.datatilsynet.no/om-datatilsynet/kontakt-oss/klage-til-datatilsynet/">
+                Slik klager du til Datatilsynet
+              </ExternalProviderLink>
+              <br />
+              Datatilsynet, Postboks 458 Sentrum, 0105 Oslo
+            </p>
+          </Section>
+
+          <Section id="children">
+            <h2>15. Barn</h2>
+            <p>
+              Den offentlige turguiden er laget for et allment publikum. Konto- og fellesskapsfunksjonene er ikke
+              utviklet spesielt for barn, og registreringen har ingen alderskontroll eller prosess for
+              foreldresamtykke.
+            </p>
+            <p>
+              Barn har et særlig behov for personvern. Eieren må avklare tiltenkt minstealder, behandlingsgrunnlag og behov
+              for alderskontroll eller foreldregodkjenning før kontoer markedsføres til barn. Denne erklæringen
+              fastsetter ikke en vilkårlig aldersgrense. Foreldre eller foresatte kan kontakte
+              <a href="mailto:contact@lofotenpeaks.no"> contact@lofotenpeaks.no</a> ved bekymring.
+            </p>
+          </Section>
+
+          <Section id="external-content">
+            <h2>16. Eksterne lenker og innhold</h2>
+            <p>
+              Kart bruker OpenStreetMap-fliser, og værpanelet henter data fra Open-Meteo. Når du åpner en
+              bildekreditering, leverandørpolicy, Strava-godkjenning eller annen ekstern lenke, besøker du en tjeneste
+              som selv bestemmer sine personvernrutiner. Les deres informasjon før du gir fra deg opplysninger.
+            </p>
+          </Section>
+
+          <Section id="changes">
+            <h2>17. Endringer i erklæringen</h2>
+            <p>
+              Erklæringen kan oppdateres ved endringer i funksjoner, leverandører, lovkrav eller behandlingspraksis.
+              Datoen for siste oppdatering endres. Vesentlige endringer for kontobrukere bør varsles tydelig på
+              nettstedet og, der det er relevant, via e-post eller et nytt samtykke før de trer i kraft.
             </p>
           </Section>
         </Article>

@@ -3,6 +3,7 @@ import { Seo } from '../../components/common/Seo.jsx';
 import { LeaderboardPanel } from '../../components/community/LeaderboardPanel.jsx';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const Page = styled.section`
   margin: 0 auto;
@@ -41,19 +42,18 @@ const Intro = styled.header`
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
+  const { t } = useI18n();
 
   return (
     <Page>
       <Seo
-        title="Hiking leaderboard"
-        description="See approved summit check-ins, unique Lofoten summits, and points earned by the hiking community."
+        title={t('leaderboard.seoTitle')}
+        description={t('leaderboard.seoDescription')}
         canonicalPath="/leaderboard"
       />
       <Intro>
-        <h1>Lofoten hiking leaderboard</h1>
-        <p>
-          A community overview based only on approved summit check-ins. Rankings celebrate consistent exploration without rewarding speed or risky conditions.
-        </p>
+        <h1>{t('leaderboard.pageTitle')}</h1>
+        <p>{t('leaderboard.pageIntro')}</p>
       </Intro>
       <LeaderboardPanel currentUserId={user?.id ?? null} full />
     </Page>

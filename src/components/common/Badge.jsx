@@ -1,5 +1,6 @@
 import styled from 'styled-components';
-import { getDifficultyDefinition } from '../../lib/difficulty.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
+import { getLocalizedDifficultyDefinition } from '../../lib/difficulty.js';
 import { theme } from '../../styles/theme.js';
 
 const BadgeBase = styled.span`
@@ -17,7 +18,8 @@ const BadgeBase = styled.span`
 `;
 
 export function DifficultyBadge({ difficulty }) {
-  const definition = getDifficultyDefinition(difficulty);
+  const { t } = useI18n();
+  const definition = getLocalizedDifficultyDefinition(difficulty, t);
 
   return (
     <BadgeBase $tone={definition.badgeTone}>

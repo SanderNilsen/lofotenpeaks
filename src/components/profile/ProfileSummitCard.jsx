@@ -1,6 +1,7 @@
 import { CalendarDays, CheckCircle2, MapPin, Mountain } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { formatElevation } from '../../lib/formatters.js';
 import { theme } from '../../styles/theme.js';
 import { DifficultyBadge } from '../common/Badge.jsx';
@@ -124,28 +125,17 @@ const VisitSummary = styled.div`
   }
 `;
 
-function formatDate(value) {
-  if (!value) {
-    return 'Date unavailable';
-  }
-
-  return new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value));
-}
-
 export function ProfileSummitCard({ summit }) {
-  const checkInLabel = summit.checkInCount === 1 ? 'check-in' : 'check-ins';
+  const { formatDate, formatNumber, localeTag, t } = useI18n();
+  const checkInLabel = t(summit.checkInCount === 1 ? 'profile.summitCard.checkInOne' : 'profile.summitCard.checkInMany');
 
   return (
-    <CardLink to={`/mountains/${summit.slug}`} aria-label={`Open the ${summit.name} hiking guide`}>
+    <CardLink to={`/mountains/${summit.slug}`} aria-label={t('profile.summitCard.openGuide', { name: summit.name })}>
       <Card>
         <ImageFrame>
           <Image
             src={summit.imageSrc || '/images/homebanner-900.jpg'}
-            alt={summit.imageAlt || `${summit.name} mountain view`}
+            alt={summit.imageAlt || t('profile.summitCard.imageAlt', { name: summit.name })}
             width="720"
             height="450"
             loading="lazy"
@@ -165,18 +155,19 @@ export function ProfileSummitCard({ summit }) {
           <Meta>
             {summit.heightMeters != null && (
               <span>
-                <Mountain size={15} aria-hidden="true" /> {formatElevation(summit.heightMeters)} summit
+                <Mountain size={15} aria-hidden="true" /> {formatElevation(summit.heightMeters, localeTag)} {t('common.summit').toLowerCase()}
               </span>
             )}
             <span>
-              <CalendarDays size={15} aria-hidden="true" /> Last reached {formatDate(summit.latestCheckInAt)}
+              <CalendarDays size={15} aria-hidden="true" /> {t('profile.summitCard.lastReached')}{' '}
+              {formatDate(summit.latestCheckInAt, { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
           </Meta>
           <VisitSummary>
             <span>
-              <CheckCircle2 size={14} aria-hidden="true" /> {summit.checkInCount} {checkInLabel}
+              <CheckCircle2 size={14} aria-hidden="true" /> {formatNumber(summit.checkInCount)} {checkInLabel}
             </span>
-            <strong>{summit.points} points earned</strong>
+            <strong>{t('profile.summitCard.pointsEarned', { points: formatNumber(summit.points) })}</strong>
           </VisitSummary>
         </Body>
       </Card>

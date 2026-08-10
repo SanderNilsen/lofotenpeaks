@@ -1,19 +1,19 @@
 export const LEADERBOARD_TIMEFRAMES = Object.freeze([
-  { value: 'week', label: 'This week' },
-  { value: 'month', label: 'This month' },
-  { value: 'all_time', label: 'All time' },
+  { value: 'week' },
+  { value: 'month' },
+  { value: 'all_time' },
 ]);
 
 export const LEADERBOARD_METRICS = Object.freeze([
-  { value: 'points', label: 'Points' },
-  { value: 'unique_summits', label: 'Unique summits' },
-  { value: 'approved_check_ins', label: 'Approved check-ins' },
+  { value: 'points' },
+  { value: 'unique_summits' },
+  { value: 'approved_check_ins' },
 ]);
 
 export const BADGE_FILTERS = Object.freeze([
-  { value: 'all', label: 'All' },
-  { value: 'unlocked', label: 'Earned' },
-  { value: 'in_progress', label: 'In progress' },
+  { value: 'all' },
+  { value: 'unlocked' },
+  { value: 'in_progress' },
 ]);
 
 export const BADGE_STATES = Object.freeze({

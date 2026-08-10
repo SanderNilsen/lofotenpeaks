@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { HomePage } from './features/home/HomePage.jsx';
+import { useI18n } from './i18n/I18nProvider.jsx';
 import { MountainListPage } from './features/mountains/MountainListPage.jsx';
 import { TrailDetailPage } from './features/trails/TrailDetailPage.jsx';
 
@@ -14,6 +15,7 @@ const CommunityPage = lazy(() => import('./features/community/CommunityPage.jsx'
 const CommunityNewPage = lazy(() => import('./features/community/CommunityNewPage.jsx'));
 const CommunityDiscussionPage = lazy(() => import('./features/community/CommunityDiscussionPage.jsx'));
 const CommunityGuidelinesPage = lazy(() => import('./features/community/CommunityGuidelinesPage.jsx'));
+const MapPage = lazy(() => import('./features/map/MapPage.jsx'));
 
 function LegacyTrailRedirect() {
   const { slug } = useParams();
@@ -22,7 +24,8 @@ function LegacyTrailRedirect() {
 }
 
 function RouteFallback() {
-  return <div style={{ padding: '48px 24px' }}>Loading...</div>;
+  const { t } = useI18n();
+  return <div style={{ padding: '48px 24px' }}>{t('errors.routeLoading')}</div>;
 }
 
 export default function App() {
@@ -48,6 +51,14 @@ export default function App() {
         />
         <Route path="/mountains" element={<MountainListPage />} />
         <Route path="/mountains/:slug" element={<TrailDetailPage />} />
+        <Route
+          path="/map"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <MapPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/community"
           element={

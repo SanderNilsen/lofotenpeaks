@@ -35,6 +35,7 @@ import {
   COMMUNITY_LIMITS,
   formatCommunityDate,
   getCommunityMutationError,
+  localizeCommunityCategory,
 } from '../../lib/communityForum.js';
 import {
   createCommunityReply,
@@ -48,6 +49,7 @@ import {
   updateOwnCommunityReply,
 } from '../../lib/supabase/communityApi.js';
 import { getRemoteMountainGuides } from '../../lib/supabase/api.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Breadcrumb = styled(Link)`
@@ -178,6 +180,7 @@ const HelpfulButton = styled(Button)`
 `;
 
 export default function CommunityDiscussionPage() {
+  const { locale, localeTag, t } = useI18n();
   const { discussionId } = useParams();
   const { user } = useAuth();
   const [discussion, setDiscussion] = useState(null);
@@ -216,9 +219,9 @@ export default function CommunityDiscussionPage() {
       }
       setPageStatus({ type: 'success', message: '' });
     } catch {
-      setPageStatus({ type: 'error', message: 'We could not load this discussion. Please try again.' });
+      setPageStatus({ type: 'error', message: t('community.discussion.loadError') });
     }
-  }, [discussionId, replyLimit]);
+  }, [discussionId, replyLimit, t]);
 
   useEffect(() => {
     loadDiscussion();
@@ -226,7 +229,7 @@ export default function CommunityDiscussionPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides()]).then(([categoryResult, hikeResult]) => {
+    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides(locale)]).then(([categoryResult, hikeResult]) => {
       if (!active) return;
       if (categoryResult.status === 'fulfilled' && categoryResult.value.length > 0) {
         setCategories(categoryResult.value.map((category) => ({
@@ -240,7 +243,7 @@ export default function CommunityDiscussionPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   const isOwner = Boolean(user && discussion?.isOwner);
   const canonicalPath = `/community/discussions/${discussionId}`;
@@ -260,7 +263,7 @@ export default function CommunityDiscussionPage() {
       await loadDiscussion();
       return true;
     } catch (error) {
-      setActionStatus({ type: 'error', message: getCommunityMutationError(error, fallbackMessage) });
+      setActionStatus({ type: 'error', message: getCommunityMutationError(error, fallbackMessage, t) });
       return false;
     }
   }
@@ -273,8 +276,8 @@ export default function CommunityDiscussionPage() {
 
     const saved = await runAction(
       () => createCommunityReply({ discussionId, body: replyBody }),
-      'Your reply has been published.',
-      'We could not publish your reply. Please try again.',
+      t('community.discussion.replyPublished'),
+      t('community.discussion.replyPublishError'),
     );
     if (saved) {
       setReplyBody('');
@@ -284,21 +287,21 @@ export default function CommunityDiscussionPage() {
 
   async function toggleHelpful(contentType, targetId) {
     if (!user) {
-      setActionStatus({ type: 'error', message: 'Sign in to mark a contribution as helpful.' });
+      setActionStatus({ type: 'error', message: t('community.discussion.signInHelpful') });
       return;
     }
     await runAction(
       () => toggleCommunityHelpful({ contentType, targetId }),
-      'Your helpful selection has been updated.',
-      'We could not update this selection. Please try again.',
+      t('community.discussion.helpfulUpdated'),
+      t('community.discussion.helpfulError'),
     );
   }
 
   async function saveDiscussion(form) {
     const saved = await runAction(
       () => updateOwnCommunityDiscussion({ discussionId, ...form }),
-      'Your discussion has been updated.',
-      'We could not update this discussion. Please try again.',
+      t('community.discussion.updated'),
+      t('community.discussion.updateError'),
     );
     if (saved) {
       setEditingDiscussion(false);
@@ -308,13 +311,19 @@ export default function CommunityDiscussionPage() {
   async function saveReply(replyId) {
     const cleanBody = editingReplyBody.trim();
     if (cleanBody.length < COMMUNITY_LIMITS.replyMin || cleanBody.length > COMMUNITY_LIMITS.replyMax) {
-      setActionStatus({ type: 'error', message: `Replies must be between ${COMMUNITY_LIMITS.replyMin} and ${COMMUNITY_LIMITS.replyMax} characters.` });
+      setActionStatus({
+        type: 'error',
+        message: t('community.discussion.replyLengthError', {
+          minimum: COMMUNITY_LIMITS.replyMin,
+          maximum: COMMUNITY_LIMITS.replyMax,
+        }),
+      });
       return;
     }
     const saved = await runAction(
       () => updateOwnCommunityReply({ replyId, body: editingReplyBody }),
-      'Your reply has been updated.',
-      'We could not update this reply. Please try again.',
+      t('community.discussion.replyUpdated'),
+      t('community.discussion.replyUpdateError'),
     );
     if (saved) {
       setEditingReplyId(null);
@@ -323,7 +332,7 @@ export default function CommunityDiscussionPage() {
   }
 
   if (pageStatus.type === 'loading') {
-    return <CommunityContent><StatusMessage role="status">Loading discussion...</StatusMessage></CommunityContent>;
+    return <CommunityContent><StatusMessage role="status">{t('community.discussion.loading')}</StatusMessage></CommunityContent>;
   }
 
   if (pageStatus.type === 'error') {
@@ -333,11 +342,11 @@ export default function CommunityDiscussionPage() {
   if (!discussion || pageStatus.type === 'missing') {
     return (
       <CommunityContent>
-        <Seo title="Discussion unavailable" noIndex />
+        <Seo title={t('community.discussion.unavailable')} noIndex />
         <EmptyState>
-          <h1>Discussion unavailable</h1>
-          <p>This discussion may have been removed or is not available publicly.</p>
-          <PrimaryAction to="/community">Browse Community</PrimaryAction>
+          <h1>{t('community.discussion.unavailable')}</h1>
+          <p>{t('community.discussion.unavailableText')}</p>
+          <PrimaryAction to="/community">{t('community.browse')}</PrimaryAction>
         </EmptyState>
       </CommunityContent>
     );
@@ -350,15 +359,16 @@ export default function CommunityDiscussionPage() {
         description={(discussion.body ?? '').slice(0, 155)}
         canonicalPath={canonicalPath}
         type="article"
+        sharedAcrossLocales
         noIndex={discussion.status !== 'published' || Boolean(discussion.deletedAt)}
       />
       <CommunityContent>
-        <Breadcrumb to="/community"><ArrowLeft size={17} aria-hidden="true" /> Back to Community</Breadcrumb>
+        <Breadcrumb to="/community"><ArrowLeft size={17} aria-hidden="true" /> {t('community.discussion.back')}</Breadcrumb>
 
         {discussion.categoryId === 'hikes-conditions' && (
           <SafetyContext>
-            <strong>Community information</strong>
-            Experiences shared here may reflect conditions at a specific time. Mountain conditions in Lofoten can change quickly, so check current weather, official information, and your own circumstances before heading out.
+            <strong>{t('community.discussion.information')}</strong>
+            {t('community.discussion.informationText')}
           </SafetyContext>
         )}
 
@@ -373,22 +383,22 @@ export default function CommunityDiscussionPage() {
                   initialValues={editInitialValues}
                   onSubmit={saveDiscussion}
                   status={actionStatus}
-                  submitLabel="Save changes"
+                  submitLabel={t('community.discussion.saveChanges')}
                 />
-                <Button $secondary type="button" onClick={() => setEditingDiscussion(false)}>Cancel editing</Button>
+                <Button $secondary type="button" onClick={() => setEditingDiscussion(false)}>{t('community.discussion.cancelEditing')}</Button>
               </CommunityCard>
             ) : (
               <Post>
-                <Category>{discussion.categoryName}</Category>
+                <Category>{localizeCommunityCategory({ id: discussion.categoryId, name: discussion.categoryName }, t).name}</Category>
                 <h1>{discussion.title}</h1>
                 <AuthorLine>
                   <ProfileAvatar name={discussion.authorName} src={discussion.authorAvatarUrl} size="small" />
                   <strong>{discussion.authorName}</strong>
-                  <span>{formatCommunityDate(discussion.createdAt, { includeTime: true })}</span>
-                  {discussion.editedAt && <span>Edited</span>}
+                  <span>{formatCommunityDate(discussion.createdAt, localeTag, { includeTime: true })}</span>
+                  {discussion.editedAt && <span>{t('community.discussion.edited')}</span>}
                 </AuthorLine>
                 {discussion.status !== 'published' && (
-                  <StatusMessage>This discussion is currently {discussion.status.replace('_', ' ')} and is not publicly listed.</StatusMessage>
+                  <StatusMessage>{t('community.discussion.status', { status: discussion.status.replace('_', ' ') })}</StatusMessage>
                 )}
                 <Body>{discussion.body}</Body>
                 <CommunityActions>
@@ -399,25 +409,25 @@ export default function CommunityDiscussionPage() {
                     onClick={() => toggleHelpful('community_discussion', discussion.id)}
                   >
                     <Heart size={17} fill={discussion.currentUserHelpful ? 'currentColor' : 'none'} aria-hidden="true" />
-                    Helpful ({discussion.helpfulCount})
+                    {t('community.discussion.helpful', { count: discussion.helpfulCount })}
                   </HelpfulButton>
                   {user && !isOwner && (
                     <Button $secondary type="button" onClick={() => setReportTarget({ type: 'community_discussion', id: discussion.id })}>
-                      <Flag size={17} aria-hidden="true" /> Report
+                      <Flag size={17} aria-hidden="true" /> {t('community.discussion.report')}
                     </Button>
                   )}
                   {isOwner && !discussion.deletedAt && (
                     <>
-                      <Button $secondary type="button" onClick={() => setEditingDiscussion(true)}><Edit3 size={17} aria-hidden="true" /> Edit</Button>
+                      <Button $secondary type="button" onClick={() => setEditingDiscussion(true)}><Edit3 size={17} aria-hidden="true" /> {t('community.discussion.edit')}</Button>
                       <Button
                         $danger
                         type="button"
-                        onClick={() => window.confirm('Delete this discussion? Existing replies will remain available in the deleted thread.') && runAction(
+                        onClick={() => window.confirm(t('community.discussion.deleteConfirm')) && runAction(
                           () => deleteOwnCommunityDiscussion(discussion.id),
-                          'Your discussion has been deleted.',
-                          'We could not delete this discussion. Please try again.',
+                          t('community.discussion.deleted'),
+                          t('community.discussion.deleteError'),
                         )}
-                      ><Trash2 size={17} aria-hidden="true" /> Delete</Button>
+                      ><Trash2 size={17} aria-hidden="true" /> {t('community.discussion.delete')}</Button>
                     </>
                   )}
                 </CommunityActions>
@@ -435,15 +445,15 @@ export default function CommunityDiscussionPage() {
             {discussion.mountainSlug ? (
               <RelatedHike>
                 <Mountain size={21} aria-hidden="true" />
-                <h2>About {discussion.mountainName}</h2>
-                <p>Read the Lofoten Peaks route information before using community experiences to plan your hike.</p>
-                <SecondaryAction to={`/mountains/${discussion.mountainSlug}`}>View hike guide</SecondaryAction>
+                <h2>{t('community.discussion.aboutHike', { name: discussion.mountainName })}</h2>
+                <p>{t('community.discussion.aboutHikeText')}</p>
+                <SecondaryAction to={`/mountains/${discussion.mountainSlug}`}>{t('community.discussion.viewGuide')}</SecondaryAction>
               </RelatedHike>
             ) : (
               <RelatedHike>
                 <MessageCircle size={21} aria-hidden="true" />
-                <h2>Community discussion</h2>
-                <p>Shared by hikers. Conditions and individual experiences may change.</p>
+                <h2>{t('community.discussion.contextTitle')}</h2>
+                <p>{t('community.discussion.contextText')}</p>
               </RelatedHike>
             )}
           </aside>
@@ -451,9 +461,9 @@ export default function CommunityDiscussionPage() {
 
         {discussion.status === 'published' && !discussion.deletedAt && (
           <CommunitySection aria-labelledby="community-replies-heading">
-            <h2 id="community-replies-heading">Replies ({replyTotal})</h2>
+            <h2 id="community-replies-heading">{t('community.discussion.replies', { count: replyTotal })}</h2>
             {replies.length === 0 ? (
-              <EmptyState><h3>No replies yet</h3><p>Share a useful answer or recent experience.</p></EmptyState>
+              <EmptyState><h3>{t('community.discussion.noReplies')}</h3><p>{t('community.discussion.noRepliesText')}</p></EmptyState>
             ) : (
               <CommunityList>
                 {replies.map((reply) => {
@@ -464,19 +474,19 @@ export default function CommunityDiscussionPage() {
                         <AuthorLine>
                           <ProfileAvatar name={reply.authorName} src={reply.authorAvatarUrl} size="small" />
                           <strong>{reply.authorName}</strong>
-                          <span>{formatCommunityDate(reply.createdAt, { includeTime: true })}</span>
-                          {reply.editedAt && <span>Edited</span>}
+                          <span>{formatCommunityDate(reply.createdAt, localeTag, { includeTime: true })}</span>
+                          {reply.editedAt && <span>{t('community.discussion.edited')}</span>}
                         </AuthorLine>
                       </ReplyHeader>
                       {editingReplyId === reply.id ? (
                         <ReplyForm onSubmit={(event) => { event.preventDefault(); saveReply(reply.id); }}>
                           <Field>
-                            <span>Edit reply</span>
+                            <span>{t('community.discussion.editReply')}</span>
                             <textarea maxLength={COMMUNITY_LIMITS.replyMax} value={editingReplyBody} onChange={(event) => setEditingReplyBody(event.target.value)} />
                           </Field>
                           <CommunityActions>
-                            <Button type="submit">Save reply</Button>
-                            <Button $secondary type="button" onClick={() => setEditingReplyId(null)}>Cancel</Button>
+                            <Button type="submit">{t('community.discussion.saveReply')}</Button>
+                            <Button $secondary type="button" onClick={() => setEditingReplyId(null)}>{t('community.discussion.cancel')}</Button>
                           </CommunityActions>
                         </ReplyForm>
                       ) : (
@@ -490,28 +500,28 @@ export default function CommunityDiscussionPage() {
                             aria-pressed={reply.currentUserHelpful}
                             onClick={() => toggleHelpful('community_reply', reply.id)}
                           >
-                            <Heart size={16} fill={reply.currentUserHelpful ? 'currentColor' : 'none'} aria-hidden="true" /> Helpful ({reply.helpfulCount})
+                            <Heart size={16} fill={reply.currentUserHelpful ? 'currentColor' : 'none'} aria-hidden="true" /> {t('community.discussion.helpful', { count: reply.helpfulCount })}
                           </HelpfulButton>
                         )}
                         {user && !replyOwner && !reply.deletedAt && (
                           <Button $secondary type="button" onClick={() => setReportTarget({ type: 'community_reply', id: reply.id })}>
-                            <Flag size={16} aria-hidden="true" /> Report
+                            <Flag size={16} aria-hidden="true" /> {t('community.discussion.report')}
                           </Button>
                         )}
                         {replyOwner && !reply.deletedAt && (
                           <>
                             <Button $secondary type="button" onClick={() => { setEditingReplyId(reply.id); setEditingReplyBody(reply.body); }}>
-                              <Edit3 size={16} aria-hidden="true" /> Edit
+                              <Edit3 size={16} aria-hidden="true" /> {t('community.discussion.edit')}
                             </Button>
                             <Button
                               $danger
                               type="button"
-                              onClick={() => window.confirm('Delete this reply?') && runAction(
+                              onClick={() => window.confirm(t('community.discussion.deleteReplyConfirm')) && runAction(
                                 () => deleteOwnCommunityReply(reply.id),
-                                'Your reply has been deleted.',
-                                'We could not delete this reply. Please try again.',
+                                t('community.discussion.replyDeleted'),
+                                t('community.discussion.replyDeleteError'),
                               )}
-                            ><Trash2 size={16} aria-hidden="true" /> Delete</Button>
+                            ><Trash2 size={16} aria-hidden="true" /> {t('community.discussion.delete')}</Button>
                           </>
                         )}
                       </CommunityActions>
@@ -521,30 +531,30 @@ export default function CommunityDiscussionPage() {
               </CommunityList>
             )}
             {replies.length < replyTotal && (
-              <Button $secondary type="button" onClick={() => setReplyLimit((current) => current + 30)}>Load more replies</Button>
+              <Button $secondary type="button" onClick={() => setReplyLimit((current) => current + 30)}>{t('community.discussion.loadMoreReplies')}</Button>
             )}
 
             {user ? (
               <CommunityCard>
                 <ReplyForm onSubmit={submitReply} noValidate>
                   <Field>
-                    <span>Add a reply</span>
+                    <span>{t('community.discussion.addReply')}</span>
                     <textarea
                       value={replyBody}
                       maxLength={COMMUNITY_LIMITS.replyMax}
                       aria-invalid={replySubmitted && replyBody.trim().length < COMMUNITY_LIMITS.replyMin}
                       onChange={(event) => setReplyBody(event.target.value)}
                     />
-                    <small>{replyBody.length} of {COMMUNITY_LIMITS.replyMax} characters</small>
+                    <small>{t('community.composer.characters', { current: replyBody.length, maximum: COMMUNITY_LIMITS.replyMax })}</small>
                   </Field>
-                  <Button type="submit" disabled={actionStatus.type === 'loading'}><Send size={17} aria-hidden="true" /> Publish reply</Button>
+                  <Button type="submit" disabled={actionStatus.type === 'loading'}><Send size={17} aria-hidden="true" /> {t('community.discussion.publishReply')}</Button>
                 </ReplyForm>
               </CommunityCard>
             ) : (
               <EmptyState>
-                <h3>Join the discussion</h3>
-                <p>Sign in with your Lofoten Peaks account to reply or mark contributions as helpful.</p>
-                <PrimaryAction to="/account">Sign in</PrimaryAction>
+                <h3>{t('community.discussion.join')}</h3>
+                <p>{t('community.discussion.joinText')}</p>
+                <PrimaryAction to="/account">{t('community.discussion.signIn')}</PrimaryAction>
               </EmptyState>
             )}
           </CommunitySection>

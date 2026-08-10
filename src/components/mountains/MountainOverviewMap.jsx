@@ -6,9 +6,10 @@ import styled from 'styled-components';
 import {
   DIFFICULTY_DEFINITIONS,
   DIFFICULTY_LEVELS,
-  getDifficultyDefinition,
+  getLocalizedDifficultyDefinition,
 } from '../../lib/difficulty.js';
 import { formatDistance } from '../../lib/formatters.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const MapRegion = styled.div`
@@ -145,10 +146,10 @@ function FitOverviewBounds({ positions }) {
   return null;
 }
 
-function AccessibleHikeMarker({ item, position }) {
+function AccessibleHikeMarker({ item, position, localeTag, t }) {
   const markerRef = useRef(null);
   const difficulty = item.trail?.difficulty ?? item.mountain.difficulty ?? 'moderate';
-  const difficultyDefinition = getDifficultyDefinition(difficulty);
+  const difficultyDefinition = getLocalizedDifficultyDefinition(difficulty, t);
   const color = difficultyDefinition.markerColor;
 
   useEffect(() => {
@@ -161,7 +162,10 @@ function AccessibleHikeMarker({ item, position }) {
 
     element.setAttribute('tabindex', '0');
     element.setAttribute('role', 'button');
-    element.setAttribute('aria-label', `${item.mountain.name} map location, ${difficulty} hike`);
+    element.setAttribute(
+      'aria-label',
+      t('map.markerLabel', { name: item.mountain.name, difficulty: difficultyDefinition.label }),
+    );
 
     function handleKeyDown(event) {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -172,7 +176,7 @@ function AccessibleHikeMarker({ item, position }) {
 
     element.addEventListener('keydown', handleKeyDown);
     return () => element.removeEventListener('keydown', handleKeyDown);
-  }, [difficulty, item.mountain.name]);
+  }, [difficultyDefinition.label, item.mountain.name, t]);
 
   return (
     <CircleMarker
@@ -194,10 +198,10 @@ function AccessibleHikeMarker({ item, position }) {
           <strong>{item.mountain.name}</strong>
           <p>
             {difficultyDefinition.label}
-            {item.trail ? ` · ${formatDistance(item.trail.lengthKm)} · ${item.trail.estimatedDuration}` : ''}
+            {item.trail ? ` · ${formatDistance(item.trail.lengthKm, localeTag)} · ${item.trail.estimatedDuration}` : ''}
           </p>
-          <p>Marker shows the GPX route start, or the summit when no GPX route is available.</p>
-          <Link to={`/mountains/${item.mountain.slug}`}>View hiking guide</Link>
+          <p>{t('map.markerNote')}</p>
+          <Link to={`/mountains/${item.mountain.slug}`}>{t('map.viewGuide')}</Link>
         </PopupContent>
       </Popup>
     </CircleMarker>
@@ -205,6 +209,7 @@ function AccessibleHikeMarker({ item, position }) {
 }
 
 export default function MountainOverviewMap({ items }) {
+  const { localeTag, t } = useI18n();
   const mappedItems = useMemo(
     () =>
       items
@@ -215,16 +220,16 @@ export default function MountainOverviewMap({ items }) {
   const positions = useMemo(() => mappedItems.map((item) => item.position), [mappedItems]);
 
   if (mappedItems.length === 0) {
-    return <EmptyState>No map coordinates are available for these hikes yet.</EmptyState>;
+    return <EmptyState>{t('map.noCoordinates')}</EmptyState>;
   }
 
   return (
-    <MapRegion aria-label="Map of Lofoten hike locations">
-      <Legend aria-label="Map marker difficulty legend">
+    <MapRegion aria-label={t('map.regionLabel')}>
+      <Legend aria-label={t('map.legend')}>
         {DIFFICULTY_LEVELS.map((level) => (
           <span key={level}>
             <i style={{ '--marker-color': DIFFICULTY_DEFINITIONS[level].markerColor }} aria-hidden="true" />
-            {DIFFICULTY_DEFINITIONS[level].label}
+            {getLocalizedDifficultyDefinition(level, t).label}
           </span>
         ))}
       </Legend>
@@ -233,7 +238,7 @@ export default function MountainOverviewMap({ items }) {
           center={positions[0]}
           zoom={9}
           scrollWheelZoom={false}
-          aria-label="Interactive map of hike locations"
+          aria-label={t('map.interactive')}
         >
           <FitOverviewBounds positions={positions} />
           <TileLayer
@@ -245,13 +250,13 @@ export default function MountainOverviewMap({ items }) {
               key={item.mountain.id}
               item={item}
               position={item.position}
+              localeTag={localeTag}
+              t={t}
             />
           ))}
         </MapContainer>
       </MapFrame>
-      <Alternative>
-        The map uses OpenStreetMap tiles. Choose List above for the same hikes in a keyboard-friendly format.
-      </Alternative>
+      <Alternative>{t('map.alternative')}</Alternative>
     </MapRegion>
   );
 }

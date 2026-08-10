@@ -24,9 +24,11 @@ import { Seo } from '../../components/common/Seo.jsx';
 import {
   COMMUNITY_CATEGORIES,
   COMMUNITY_SORT_OPTIONS,
+  localizeCommunityCategory,
 } from '../../lib/communityForum.js';
 import { getCommunityCategories, getCommunityDiscussions } from '../../lib/supabase/communityApi.js';
 import { getRemoteMountainGuides } from '../../lib/supabase/api.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const HeroActions = styled(CommunityActions)`
@@ -130,6 +132,7 @@ const categoryIcons = {
 };
 
 export default function CommunityPage() {
+  const { locale, t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryId = searchParams.get('category') ?? '';
   const mountainId = searchParams.get('hike') ?? '';
@@ -146,7 +149,7 @@ export default function CommunityPage() {
   useEffect(() => {
     let active = true;
 
-    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides()]).then(([categoryResult, hikeResult]) => {
+    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides(locale)]).then(([categoryResult, hikeResult]) => {
       if (!active) return;
       if (categoryResult.status === 'fulfilled' && categoryResult.value.length > 0) {
         setCategories(categoryResult.value.map((category) => ({
@@ -163,7 +166,12 @@ export default function CommunityPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
+
+  const localizedCategories = useMemo(
+    () => categories.map((category) => localizeCommunityCategory(category, t)),
+    [categories, t],
+  );
 
   useEffect(() => {
     setSearchInput(search);
@@ -184,13 +192,13 @@ export default function CommunityPage() {
         if (!active) return;
         setDiscussions([]);
         setTotal(0);
-        setStatus({ type: 'error', message: 'We could not load Community discussions. Please try again.' });
+        setStatus({ type: 'error', message: t('community.loadError') });
       });
 
     return () => {
       active = false;
     };
-  }, [categoryId, limit, mountainId, search, sort]);
+  }, [categoryId, limit, mountainId, search, sort, t]);
 
   const createLink = useMemo(() => {
     const params = new URLSearchParams();
@@ -216,19 +224,19 @@ export default function CommunityPage() {
   return (
     <CommunityPageFrame>
       <Seo
-        title="Lofoten Community"
-        description="Share hiking experiences, ask route questions, and plan Lofoten trips with other hikers."
+        title={t('community.seoTitle')}
+        description={t('community.seoDescription')}
         canonicalPath="/community"
       />
       <CommunityHero>
         <CommunityHeroInner>
           <div>
-            <h1>Lofoten Community</h1>
+            <h1>{t('community.title')}</h1>
           </div>
-          <p>Share experiences, ask questions, and help others explore Lofoten.</p>
+          <p>{t('community.intro')}</p>
           <HeroActions>
-            <PrimaryAction to={createLink}><Plus size={18} aria-hidden="true" /> Start a discussion</PrimaryAction>
-            <SecondaryAction $onDark to="/community#discussions">Browse discussions</SecondaryAction>
+            <PrimaryAction to={createLink}><Plus size={18} aria-hidden="true" /> {t('community.start')}</PrimaryAction>
+            <SecondaryAction $onDark to="/community#discussions">{t('community.browse')}</SecondaryAction>
           </HeroActions>
         </CommunityHeroInner>
       </CommunityHero>
@@ -237,12 +245,12 @@ export default function CommunityPage() {
         <CommunitySection aria-labelledby="community-categories-heading">
           <CommunitySectionHeader>
             <div>
-              <h2 id="community-categories-heading">Choose a topic</h2>
-              <p>Focused spaces for practical hiking knowledge and trip planning.</p>
+              <h2 id="community-categories-heading">{t('community.chooseTopic')}</h2>
+              <p>{t('community.chooseTopicIntro')}</p>
             </div>
           </CommunitySectionHeader>
           <CategoryGrid>
-            {categories.map((category) => {
+            {localizedCategories.map((category) => {
               const Icon = categoryIcons[category.id] ?? Compass;
               return (
                 <CategoryCard key={category.id} to={`/community?category=${category.id}#discussions`}>
@@ -258,52 +266,54 @@ export default function CommunityPage() {
         <CommunitySection id="discussions" aria-labelledby="community-discussions-heading">
           <CommunitySectionHeader>
             <div>
-              <h2 id="community-discussions-heading">Latest discussions</h2>
-              <p>Questions and recent experiences shared by the Lofoten Peaks community.</p>
+              <h2 id="community-discussions-heading">{t('community.latest')}</h2>
+              <p>{t('community.latestIntro')}</p>
             </div>
-            <PrimaryAction to={createLink}><Plus size={18} aria-hidden="true" /> Start a discussion</PrimaryAction>
+            <PrimaryAction to={createLink}><Plus size={18} aria-hidden="true" /> {t('community.start')}</PrimaryAction>
           </CommunitySectionHeader>
 
           <Filters onSubmit={submitSearch}>
             <Field>
-              <span>Category</span>
+              <span>{t('community.category')}</span>
               <select value={categoryId} onChange={(event) => updateParam('category', event.target.value)}>
-                <option value="">All categories</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                <option value="">{t('community.allCategories')}</option>
+                {localizedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
               </select>
             </Field>
             <Field>
-              <span>Related hike</span>
+              <span>{t('community.relatedHike')}</span>
               <select value={mountainId} onChange={(event) => updateParam('hike', event.target.value)}>
-                <option value="">All hikes</option>
+                <option value="">{t('community.allHikes')}</option>
                 {hikes.map((hike) => <option key={hike.id} value={hike.id}>{hike.name}</option>)}
               </select>
             </Field>
             <Field>
-              <span>Order</span>
+              <span>{t('community.order')}</span>
               <select value={sort} onChange={(event) => updateParam('sort', event.target.value)}>
-                {COMMUNITY_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                {COMMUNITY_SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{t(`community.sort.${option.value}`)}</option>
+                ))}
               </select>
             </Field>
             <Field>
-              <span>Search discussions</span>
+              <span>{t('community.search')}</span>
               <input
                 type="search"
                 value={searchInput}
-                placeholder="Route, conditions, equipment..."
+                placeholder={t('community.searchPlaceholder')}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
             </Field>
-            <Button type="submit"><Search size={17} aria-hidden="true" /> Search</Button>
+            <Button type="submit"><Search size={17} aria-hidden="true" /> {t('community.searchAction')}</Button>
           </Filters>
 
-          {status.type === 'loading' && <StatusMessage role="status">Loading discussions...</StatusMessage>}
+          {status.type === 'loading' && <StatusMessage role="status">{t('community.loading')}</StatusMessage>}
           {status.type === 'error' && <StatusMessage $error role="alert">{status.message}</StatusMessage>}
           {status.type === 'success' && discussions.length === 0 && (
             <EmptyState>
-              <h3>No discussions yet</h3>
-              <p>Be the first to start a conversation about hiking in Lofoten.</p>
-              <PrimaryAction to={createLink}>Start a discussion</PrimaryAction>
+              <h3>{t('community.emptyTitle')}</h3>
+              <p>{t('community.emptyText')}</p>
+              <PrimaryAction to={createLink}>{t('community.start')}</PrimaryAction>
             </EmptyState>
           )}
           {discussions.length > 0 && (
@@ -315,17 +325,17 @@ export default function CommunityPage() {
           )}
           {discussions.length < total && (
             <Button $secondary type="button" onClick={() => setLimit((current) => current + 12)}>
-              Load more discussions
+              {t('community.loadMore')}
             </Button>
           )}
         </CommunitySection>
 
         <GuidelineCard>
           <div>
-            <h2>Helpful, respectful, and relevant</h2>
-            <p>Share honest experiences, respect other hikers, and report content that could put people at risk.</p>
+            <h2>{t('community.reminderTitle')}</h2>
+            <p>{t('community.reminderText')}</p>
           </div>
-          <SecondaryAction to="/community/guidelines">Read Community Guidelines</SecondaryAction>
+          <SecondaryAction to="/community/guidelines">{t('community.readGuidelines')}</SecondaryAction>
         </GuidelineCard>
       </CommunityContent>
     </CommunityPageFrame>

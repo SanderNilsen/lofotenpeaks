@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Page = styled.div`
@@ -237,8 +238,26 @@ const tocItems = [
   ['contact', 'Contact'],
 ];
 
+const norwegianTocItems = [
+  ['acceptance', 'Godkjenning av vilkårene'],
+  ['about', 'Om Lofoten Peaks'],
+  ['accounts', 'Brukerkontoer'],
+  ['user-content', 'Brukerinnhold'],
+  ['hiking-safety', 'Turinformasjon og sikkerhet'],
+  ['gpx-community', 'GPX og Community-innhold'],
+  ['acceptable-use', 'Tillatt bruk'],
+  ['intellectual-property', 'Immaterielle rettigheter'],
+  ['liability', 'Ansvarsbegrensning'],
+  ['external-services', 'Eksterne tjenester'],
+  ['termination', 'Begrensning og avslutning'],
+  ['changes', 'Endringer'],
+  ['governing-law', 'Lovvalg'],
+  ['contact', 'Kontakt'],
+];
+
 export function TermsPage() {
   const { hash } = useLocation();
+  const { locale } = useI18n();
 
   useEffect(() => {
     if (!hash) {
@@ -248,6 +267,10 @@ export function TermsPage() {
     const target = document.getElementById(decodeURIComponent(hash.slice(1)));
     target?.scrollIntoView();
   }, [hash]);
+
+  if (locale === 'nb') {
+    return <NorwegianTermsPage />;
+  }
 
   return (
     <Page>
@@ -542,6 +565,294 @@ export function TermsPage() {
             <ContactDetails>
               <strong>Lofoten Peaks</strong>
               <span>Operated by a private individual in Norway</span>
+              <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>
+            </ContactDetails>
+          </Section>
+        </Article>
+      </TermsLayout>
+    </Page>
+  );
+}
+
+function NorwegianTermsPage() {
+  return (
+    <Page>
+      <Seo
+        title="Bruksvilkår"
+        description="Vilkår for bruk av Lofoten Peaks, inkludert kontoer, Community-bidrag, turinformasjon, GPX-ruter, sikkerhet og tillatt bruk."
+      />
+
+      <Hero>
+        <h1>Bruksvilkår</h1>
+        <p>
+          Disse vilkårene forklarer hvordan du kan bruke Lofoten Peaks, bidra i fellesskapet og ta informerte valg når
+          du planlegger turer.
+        </p>
+        <Updated>Sist oppdatert: 10. august 2026</Updated>
+        <Summary>
+          <p>
+            Lofoten Peaks er et praktisk planleggingsverktøy. Turinformasjonen kan hjelpe deg å forberede turen, men
+            forhold og adkomst kan endre seg. Sjekk alltid oppdatert informasjon og bruk egen vurdering før du går.
+          </p>
+        </Summary>
+      </Hero>
+
+      <TermsLayout>
+        <Contents aria-label="Innhold i bruksvilkårene">
+          <h2>Innhold</h2>
+          <ol>
+            {norwegianTocItems.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`}>{label}</a>
+              </li>
+            ))}
+          </ol>
+        </Contents>
+
+        <Article>
+          <Section id="acceptance">
+            <h2>1. Godkjenning av vilkårene</h2>
+            <p>
+              Når du besøker eller bruker lofotenpeaks.no, oppretter en konto, sjekker inn, kommenterer, starter eller
+              svarer i en Community-diskusjon eller sender inn et turforslag, godtar du disse vilkårene. Hvis du ikke
+              godtar dem, skal du ikke bruke konto- eller fellesskapsfunksjonene.
+            </p>
+            <p>
+              Hvis du ikke selv kan inngå denne avtalen rettslig, kan du bare bruke kontofunksjonene med medvirkning og
+              tillatelse fra en forelder eller verge. Vilkårene begrenser ikke rettigheter som ikke lovlig kan fravikes.
+            </p>
+            <p>
+              Ved registrering lagres versjonen av vilkårene og tidspunktet de ble godtatt. Eksisterende brukere må
+              godta gjeldende versjon i Innstillinger før de kan publisere kommentarer eller Community-innhold, sende
+              inn turforslag eller rapportere rutekorrigeringer. Nye vilkår gjelder fremover som beskrevet i punkt 12.
+            </p>
+          </Section>
+
+          <Section id="about">
+            <h2>2. Om Lofoten Peaks</h2>
+            <p>
+              Lofoten Peaks er en nettbasert turguide som drives av en privatperson i Norge. Tjenesten hjelper
+              besøkende med å finne fjellturer og ruteinformasjon i Lofoten. Guidesider kan inneholde beskrivelser,
+              bilder, vanskelighetsgrad, distanse, høyde, kart, rutespor, planleggingsinformasjon, sikkerhetsråd og vær.
+            </p>
+            <p>
+              Registrerte brukere kan ha en offentlig profilidentitet, foreta posisjonsverifiserte toppinnsjekkinger,
+              samle virtuelle poeng og merker, vises på topplisten, skrive kommentarer, delta i offentlige
+              Community-diskusjoner, markere nyttige bidrag og sende inn turforslag til vurdering. Poeng og merker har
+              ingen pengeverdi og kan ikke overføres eller veksles inn. Nyttig-markeringer gir ikke turpoeng.
+            </p>
+            <p>
+              Vanlige brukere kan foreløpig ikke laste opp GPX-filer, turbilder eller anmeldelser. GPX- og
+              galleriopplasting er begrenset til administratoren. Funksjoner kan endres som beskrevet i punkt 12.
+            </p>
+          </Section>
+
+          <Section id="accounts">
+            <h2>3. Brukerkontoer</h2>
+            <p>Når du oppretter eller bruker en konto, forplikter du deg til å:</p>
+            <ul>
+              <li>oppgi riktige konto- og profilopplysninger;</li>
+              <li>ikke bruke profilopplysninger som utgir seg for å være eller villeder om en annen person;</li>
+              <li>beskytte passordet og tilgangen til e-postkontoen din;</li>
+              <li>varsle Lofoten Peaks raskt hvis du tror kontoen er kompromittert; og</li>
+              <li>
+                ta ansvar for aktivitet gjennom kontoen, med mindre den skyldes en sikkerhetssvikt som Lofoten Peaks
+                etter loven er ansvarlig for.
+              </li>
+            </ul>
+            <p>
+              Kontoer er personlige og kan ikke selges eller overføres. Nettstedet har foreløpig ingen egen
+              selvbetjent funksjon for glemt passord. Kontoen kan slettes fra Innstillinger etter nylig innlogging og
+              tydelig bekreftelse. Du kan be om hjelp via kontaktadressen i punkt 14. Personopplysninger behandles som
+              forklart i <Link to="/privacy">personvernerklæringen</Link>.
+            </p>
+          </Section>
+
+          <Section id="user-content">
+            <h2>4. Brukerinnhold</h2>
+            <p>
+              Brukerinnhold omfatter profilnavn og biografi, kommentarer, offentlige Community-diskusjoner og svar,
+              turforslag og eventuelle notater fra toppinnsjekkinger som ble sendt inn før notatfunksjonen ble fjernet.
+              Rutekorrigeringer og innholdsrapporter er også brukerinnsendt, men ikke offentlig. Du beholder ansvaret for
+              innholdet og bekrefter at du har nødvendige rettigheter og tillatelser til å sende det inn.
+            </p>
+            <p>
+              Innhold må ikke ulovlig avsløre en annens person- eller posisjonsopplysninger, krenke opphavsrett eller
+              andre rettigheter, eller være bevisst falskt, farlig, ærekrenkende, ulovlig eller villedende. Rute- og
+              sikkerhetsinformasjon skal deles ærlig og med passende forbehold.
+            </p>
+            <p>
+              Lofoten Peaks kan vurdere, avvise, skjule eller fjerne innhold som bryter vilkårene, skaper en troverdig
+              sikkerhetsfare, krenker rettigheter, er ulovlig eller ellers ikke passer i turguiden. At innhold er
+              godkjent eller publisert betyr ikke at det er faglig verifisert.
+            </p>
+          </Section>
+
+          <Section id="hiking-safety">
+            <h2>5. Turinformasjon og sikkerhet</h2>
+            <p>
+              Lofoten Peaks er laget for å hjelpe brukere med å finne og planlegge turer i Lofoten. Målet er å gi
+              nyttig informasjon, men turbeskrivelser, GPX-spor, kart, vanskelighetsgrader, værdata og Community-innhold
+              kan være ufullstendige, feil eller utdaterte.
+            </p>
+            <p>
+              Forhold i fjellet og langs kysten kan endre seg raskt på grunn av vær, snø, is, steinsprang, tidevann,
+              sikt, stiforhold eller andre naturforhold.
+            </p>
+            <p>
+              Før turen må du vurdere dagens forhold, sjekke relevante varsler og prognoser, ta med egnet utstyr og
+              velge ut fra egen erfaring og kapasitet. Vær forberedt på å endre planen eller snu når forholdene ikke er
+              forsvarlige.
+            </p>
+            <p>
+              Turbeskrivelser og GPX-spor er hjelpemidler. De erstatter ikke egnede kart, navigasjonsferdigheter,
+              lokalkunnskap, offisiell informasjon eller profesjonell veiledning der det er relevant. Hvis du er usikker
+              på området, terrenget eller forholdene, bør du vurdere råd fra en kvalifisert lokal guide.
+            </p>
+          </Section>
+
+          <Section id="gpx-community">
+            <h2>6. GPX-spor og Community-informasjon</h2>
+            <p>
+              Ruter kan bygge på en administratoropplastet GPX-fil, lagrede rutekoordinater eller kjente punkter. De kan
+              inneholde registreringsfeil, hull, avvik eller informasjon som ikke lenger samsvarer med terreng,
+              adkomstregler eller forhold. Kontroller ruten selv og ta med en egnet reserve for navigasjon.
+            </p>
+            <p>
+              Kommentarer, diskusjoner, svar, profilinformasjon, turforslag og historiske innsjekkingsnotater uttrykker
+              den enkelte brukerens erfaring og mening. De kan inneholde feil og er ikke profesjonelle råd. En
+              innsjekking, nyttig-markering eller poengtildeling viser ikke at forholdene passer for en annen person.
+            </p>
+            <p>
+              Turforslag kan vurderes før publisering, mens kommentarer, diskusjoner og svar normalt vises når de sendes
+              inn. Innloggede brukere kan rapportere innhold. En rapport fjerner ikke innhold automatisk. Autoriserte
+              administratorer kan gjennomgå sammenhengen, skjule, fjerne eller gjenopprette innhold, avvise rapporter
+              og føre private modereringsnotater. Moderering gjelder publisering og er ikke en faglig sikkerhets- eller
+              kvalitetskontroll.
+            </p>
+          </Section>
+
+          <Section id="acceptable-use">
+            <h2>7. Tillatt bruk</h2>
+            <p>Du kan ikke bruke Lofoten Peaks til å:</p>
+            <ul>
+              <li>bryte loven, legge til rette for ulovlig aktivitet, ta deg ulovlig inn eller oppfordre til brudd på lokale regler;</li>
+              <li>trakassere, true, diskriminere eller utgi deg for å være en annen;</li>
+              <li>publisere spam, svindel, uautorisert reklame eller villedende lenker;</li>
+              <li>krenke opphavsrett, personvern eller andre rettigheter;</li>
+              <li>laste opp skadevare eller forsøke å forstyrre tjenesten;</li>
+              <li>skaffe uautorisert tilgang til kontoer, administratorverktøy, databaser eller infrastruktur;</li>
+              <li>sende inn falske topposisjoner, forfalske innsjekkinger eller manipulere poeng og toppliste;</li>
+              <li>publisere bevisst falsk eller farlig villedende rute- eller sikkerhetsinformasjon; eller</li>
+              <li>samle inn eller avsløre en annens private opplysninger uten gyldig grunnlag.</li>
+            </ul>
+          </Section>
+
+          <Section id="intellectual-property">
+            <h2>8. Immaterielle rettigheter</h2>
+            <p>
+              Med unntak av brukerinnhold og tydelig kreditert tredjepartsmateriale, er Lofoten Peaks-navnet,
+              merkevaren, logoene, original grafikk, sidedesign, tekst og programvare eid av eller lisensiert til den
+              som driver nettstedet og beskyttet av gjeldende regler. Du kan bruke nettstedet til personlig,
+              ikke-kommersiell turplanlegging. Vesentlige deler av tjenesten kan ikke kopieres eller republiseres uten
+              tillatelse eller annet lovlig grunnlag.
+            </p>
+            <p>
+              Du beholder eierskapet til innhold du sender inn. Du gir Lofoten Peaks en ikke-eksklusiv, global og
+              vederlagsfri rett til å lagre, gjengi, teknisk formatere, vise og distribuere innholdet i den grad det er
+              rimelig nødvendig for å drifte, sikre, moderere og presentere tjenesten. Retten opphører når innholdet
+              slettes, med unntak for midlertidige sikkerhetskopier, lovpålagt oppbevaring og kopier som allerede er
+              lovlig delt gjennom tjenesten.
+            </p>
+            <p>Bilder og kartdata kan ha egne krediteringer og lisensvilkår som fortsatt gjelder.</p>
+          </Section>
+
+          <Section id="liability">
+            <h2>9. Ansvarsbegrensning</h2>
+            <p>
+              I den grad gjeldende lov tillater det, er Lofoten Peaks ikke ansvarlig for tap eller skade som følger av
+              bruk av plattformen, tillit til innholdet eller deltakelse i friluftsaktiviteter.
+            </p>
+            <p>
+              Du er selv ansvarlig for å planlegge aktiviteten, vurdere dagens forhold, velge en rute som passer egen
+              erfaring og kapasitet, og ta forsvarlige beslutninger.
+            </p>
+            <p>
+              Lofoten Peaks er ikke ansvarlig for innhold, tilgjengelighet, sikkerhet eller praksis hos eksterne
+              nettsteder og tjenester som ikke kontrolleres av Lofoten Peaks.
+            </p>
+            <p>
+              Ingenting i vilkårene utelukker eller begrenser ansvar, rettsmidler eller forbrukerrettigheter som ikke
+              lovlig kan utelukkes eller begrenses etter norsk eller annen gjeldende rett.
+            </p>
+          </Section>
+
+          <Section id="external-services">
+            <h2>10. Eksterne tjenester</h2>
+            <p>
+              Lofoten Peaks bruker eksterne leverandører til blant annet hosting, autentisering, datalagring, kart,
+              vær, valgfri Strava-synkronisering og valgfri analyse. Tilgjengelighet og informasjon kan endres, og
+              Lofoten Peaks kontrollerer ikke leverandørenes nettsteder, systemer, vilkår eller personvernpraksis.
+            </p>
+            <p>
+              Les vilkår og personverninformasjon hos en tredjepart før du bruker tjenesten eller gir fra deg
+              personopplysninger. Dagens leverandører er beskrevet i{' '}
+              <Link to="/privacy#providers">personvernerklæringen</Link>.
+            </p>
+          </Section>
+
+          <Section id="termination">
+            <h2>11. Begrensning eller avslutning av konto</h2>
+            <p>
+              Lofoten Peaks kan begrense innhold eller funksjoner, suspendere eller avslutte en konto når det med
+              rimelighet er nødvendig for å håndtere et vesentlig eller gjentatt brudd på vilkårene, beskytte brukere
+              eller tjenesten, hindre svindel eller manipulering, håndtere en troverdig sikkerhetsfare eller følge
+              loven. Der det passer, bør brukeren få en forklaring og rimelig mulighet til å svare.
+            </p>
+            <p>
+              Du kan slutte å bruke tjenesten når som helst. Innstillinger lar deg slette kommentarer, trekke
+              turforslag og slette kontoen etter nylig autentisering. Community-forfattere kan redigere og slette egne
+              diskusjoner og svar. En nøytral plassholder kan beholdes etter sletting når andre brukeres svar ellers
+              mister sammenhengen. Kontakt adressen i punkt 14 for å slette en enkelt innsjekking eller få hjelp hvis en
+              selvbetjent handling mislykkes. Videre behandling følger{' '}
+              <Link to="/privacy">personvernerklæringen</Link>.
+            </p>
+          </Section>
+
+          <Section id="changes">
+            <h2>12. Endringer i tjenesten og vilkårene</h2>
+            <p>
+              Funksjoner, innhold, integrasjoner, tilgjengelighet, poengregler og modereringsprosesser kan korrigeres,
+              endres, stanses eller avsluttes. Det bør gis rimelig varsel når en endring påvirker registrerte brukere
+              vesentlig, med mindre et akutt sikkerhets-, sikrings- eller lovtiltak er nødvendig.
+            </p>
+            <p>
+              Vilkårene kan oppdateres når tjenesten, lovkrav eller driftspraksis endres. Den nye versjonen viser en ny
+              dato for siste oppdatering. Vesentlige endringer bør varsles tydelig på nettstedet og, når det passer, via
+              e-post eller ny bekreftelse før de trer i kraft.
+            </p>
+            <p>
+              Fortsatt bruk etter ikrafttredelsen innebærer at de oppdaterte vilkårene gjelder fremtidig bruk. Dette
+              fjerner ikke rettigheter som oppstod før endringen, og tillater ikke tilbakevirkende endringer som loven
+              forbyr.
+            </p>
+          </Section>
+
+          <Section id="governing-law">
+            <h2>13. Lovvalg</h2>
+            <p>
+              Vilkårene reguleres av norsk rett. Ufravikelige forbrukerrettigheter og retten til å reise sak i et annet
+              kompetent verneting påvirkes ikke. Partene bør først forsøke å løse en tvist skriftlig. Hvis den ikke
+              løses, kan saken bringes inn for kompetent domstol etter gjeldende prosessregler.
+            </p>
+          </Section>
+
+          <Section id="contact">
+            <h2>14. Kontakt</h2>
+            <p>Spørsmål, innholdsrapporter og kontoforespørsler kan sendes til:</p>
+            <ContactDetails>
+              <strong>Lofoten Peaks</strong>
+              <span>Drives av en privatperson i Norge</span>
               <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>
             </ContactDetails>
           </Section>

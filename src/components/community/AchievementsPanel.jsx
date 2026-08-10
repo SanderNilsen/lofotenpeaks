@@ -17,6 +17,7 @@ import styled from 'styled-components';
 import { BADGE_FILTERS, BADGE_STATES } from '../../lib/community.js';
 import { acknowledgeMyBadges, getMyBadges } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 const iconByName = {
   flag: Flag,
@@ -288,44 +289,46 @@ const AwardNotice = styled.p`
   padding: 12px 14px;
 `;
 
-function formatEarnedDate(value) {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
-}
-
-function stateLabel(state) {
-  if (state === BADGE_STATES.UNLOCKED) return 'Earned';
-  if (state === BADGE_STATES.IN_PROGRESS) return 'In progress';
-  return 'Locked';
-}
-
 function AchievementCard({ badge }) {
+  const { formatDate, formatNumber, t } = useI18n();
   const Icon = iconByName[badge.icon_name] ?? Mountain;
   const progress = Math.min(Number(badge.current_progress) || 0, Number(badge.target) || 1);
   const percent = Math.min(100, Math.round((progress / Number(badge.target || 1)) * 100));
+  const translatedName = t(`achievements.badges.${badge.badge_id}.name`, { defaultValue: badge.name });
+  const translatedDescription = t(`achievements.badges.${badge.badge_id}.description`, {
+    defaultValue: badge.description,
+  });
 
   return (
     <BadgeCard $state={badge.badge_state}>
       <BadgeHeader>
         <IconFrame $state={badge.badge_state} aria-hidden="true"><Icon size={21} /></IconFrame>
         <BadgeTitle>
-          <h3>{badge.name}</h3>
+          <h3>{translatedName}</h3>
           <span>
             {badge.badge_state === BADGE_STATES.UNLOCKED && <Check size={13} aria-hidden="true" />}
             {badge.badge_state === BADGE_STATES.LOCKED && <Lock size={13} aria-hidden="true" />}
-            {stateLabel(badge.badge_state)}
+            {t(`achievements.states.${badge.badge_state}`)}
           </span>
         </BadgeTitle>
       </BadgeHeader>
-      <Description>{badge.description}</Description>
+      <Description>{translatedDescription}</Description>
       {badge.badge_state === BADGE_STATES.UNLOCKED && badge.earned_at ? (
-        <EarnedDate>Earned {formatEarnedDate(badge.earned_at)}</EarnedDate>
+        <EarnedDate>
+          {t('achievements.earnedOn', {
+            date: formatDate(badge.earned_at, { day: 'numeric', month: 'long', year: 'numeric' }),
+          })}
+        </EarnedDate>
       ) : (
         <Progress>
-          <span>{progress} of {badge.target}</span>
+          <span>{t('achievements.progress', {
+            current: formatNumber(progress),
+            target: formatNumber(badge.target),
+          })}</span>
           <ProgressTrack
             $percent={percent}
             role="progressbar"
-            aria-label={`${badge.name} progress`}
+            aria-label={t('achievements.progressLabel', { name: translatedName })}
             aria-valuemin="0"
             aria-valuemax={badge.target}
             aria-valuenow={progress}
@@ -339,6 +342,7 @@ function AchievementCard({ badge }) {
 }
 
 export function AchievementsPanel({ currentUserId }) {
+  const { formatNumber, t } = useI18n();
   const [badges, setBadges] = useState([]);
   const [filter, setFilter] = useState('all');
   const [showAll, setShowAll] = useState(false);
@@ -391,36 +395,48 @@ export function AchievementsPanel({ currentUserId }) {
     <Panel aria-busy={status === 'loading'}>
       {newBadges.length > 0 && (
         <AwardNotice role="status" aria-live="polite">
-          New badge earned: {newBadges.map((badge) => badge.name).join(', ')}.
+          {t('achievements.newBadge', {
+            badges: newBadges
+              .map((badge) => t(`achievements.badges.${badge.badge_id}.name`, { defaultValue: badge.name }))
+              .join(', '),
+          })}
         </AwardNotice>
       )}
-      {status === 'loading' && <StateMessage role="status"><p>Loading achievements...</p></StateMessage>}
+      {status === 'loading' && <StateMessage role="status"><p>{t('achievements.loading')}</p></StateMessage>}
       {status === 'error' && (
         <StateMessage role="alert">
-          <p>We couldn’t load your achievements. Please try again.</p>
-          <button type="button" onClick={() => setReloadKey((value) => value + 1)}>Try again</button>
+          <p>{t('achievements.error')}</p>
+          <button type="button" onClick={() => setReloadKey((value) => value + 1)}>{t('common.retry')}</button>
         </StateMessage>
       )}
       {status === 'ready' && (
         <>
           <Summary>
             <div>
-              <strong>{earned.length} of {badges.length} badges earned</strong>
-              <p>Badges reflect approved hiking and community activity. There are no speed or weather-risk challenges.</p>
+              <strong>{t('achievements.summary', {
+                earned: formatNumber(earned.length),
+                total: formatNumber(badges.length),
+              })}</strong>
+              <p>{t('achievements.summaryText')}</p>
             </div>
             {recentEarned.length > 0 && (
               <Recent>
-                <span>Recently earned</span>
+                <span>{t('achievements.recentlyEarned')}</span>
                 <RecentList>
                   {recentEarned.map((badge) => {
                     const Icon = iconByName[badge.icon_name] ?? Mountain;
-                    return <li key={badge.badge_id}><Icon size={15} aria-hidden="true" /> {badge.name}</li>;
+                    return (
+                      <li key={badge.badge_id}>
+                        <Icon size={15} aria-hidden="true" />{' '}
+                        {t(`achievements.badges.${badge.badge_id}.name`, { defaultValue: badge.name })}
+                      </li>
+                    );
                   })}
                 </RecentList>
               </Recent>
             )}
           </Summary>
-          <Filters role="group" aria-label="Filter achievements">
+          <Filters role="group" aria-label={t('achievements.filterLabel')}>
             {BADGE_FILTERS.map((option) => (
               <FilterButton
                 key={option.value}
@@ -429,7 +445,7 @@ export function AchievementsPanel({ currentUserId }) {
                 aria-pressed={filter === option.value}
                 onClick={() => setFilter(option.value)}
               >
-                {option.label}
+                {t(`achievements.filters.${option.value}`)}
               </FilterButton>
             ))}
           </Filters>
@@ -438,11 +454,11 @@ export function AchievementsPanel({ currentUserId }) {
               {visible.map((badge) => <AchievementCard key={badge.badge_id} badge={badge} />)}
             </Grid>
           ) : (
-            <StateMessage><p>No badges match this filter yet.</p></StateMessage>
+            <StateMessage><p>{t('achievements.emptyFilter')}</p></StateMessage>
           )}
           {filter === 'all' && filtered.length > 6 && (
             <ViewButton type="button" onClick={() => setShowAll((value) => !value)}>
-              {showAll ? 'Show fewer badges' : 'View all badges'}
+              {showAll ? t('achievements.showFewer') : t('achievements.viewAll')}
             </ViewButton>
           )}
         </>

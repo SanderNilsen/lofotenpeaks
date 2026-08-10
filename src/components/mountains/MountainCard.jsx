@@ -2,6 +2,7 @@ import { ArrowRight, Clock, MapPin, Mountain, Route } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { formatDistance, formatElevation } from '../../lib/formatters.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 import { DifficultyBadge } from '../common/Badge.jsx';
 
@@ -112,10 +113,12 @@ const Action = styled.span`
 `;
 
 export function MountainCard({ mountain, trail, headingLevel = 2 }) {
+  const { localeTag, t } = useI18n();
+
   return (
     <CardLink
       to={`/mountains/${mountain.slug}`}
-      aria-label={`View the ${mountain.name} hiking guide`}
+      aria-label={t('hikes.viewGuide', { name: mountain.name })}
     >
       <Card>
         <ImageFrame>
@@ -133,7 +136,7 @@ export function MountainCard({ mountain, trail, headingLevel = 2 }) {
           <Region>
             <MapPin size={15} aria-hidden="true" /> {mountain.region}
           </Region>
-          <RouteMeta aria-label={`${mountain.name} route summary`}>
+          <RouteMeta aria-label={t('hikes.routeSummary', { name: mountain.name })}>
             <DifficultyBadge difficulty={trail?.difficulty ?? mountain.difficulty} />
             {trail && (
               <>
@@ -141,17 +144,17 @@ export function MountainCard({ mountain, trail, headingLevel = 2 }) {
                   <Clock size={15} aria-hidden="true" /> {trail.estimatedDuration}
                 </span>
                 <span>
-                  <Route size={15} aria-hidden="true" /> {formatDistance(trail.lengthKm)}
+                  <Route size={15} aria-hidden="true" /> {formatDistance(trail.lengthKm, localeTag)}
                 </span>
               </>
             )}
             <span>
-              <Mountain size={15} aria-hidden="true" /> {formatElevation(mountain.heightMeters)}
+              <Mountain size={15} aria-hidden="true" /> {formatElevation(mountain.heightMeters, localeTag)}
             </span>
           </RouteMeta>
           <Summary>{mountain.summary}</Summary>
           <Action>
-            View hiking guide <ArrowRight size={16} aria-hidden="true" />
+            {t('hikes.viewGuideAction')} <ArrowRight size={16} aria-hidden="true" />
           </Action>
         </Body>
       </Card>

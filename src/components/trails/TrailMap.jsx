@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect } from 'react';
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 import styled from 'styled-components';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const MapFrame = styled.div`
@@ -46,16 +47,17 @@ function isSamePoint(first, second) {
 }
 
 export function TrailMap({ trail }) {
+  const { t } = useI18n();
   const route = trail.route?.length ? trail.route : [trail.startPoint, trail.endPoint].filter(Boolean);
   const center = route[Math.floor(route.length / 2)] ?? [68.2, 13.8];
 
   return (
-    <MapFrame role="region" aria-label={`${trail.name} route map`}>
+    <MapFrame role="region" aria-label={t('map.routeMap', { name: trail.name })}>
       <MapContainer
         center={center}
         zoom={13}
         scrollWheelZoom={false}
-        aria-label={`Interactive map for the ${trail.name} route`}
+        aria-label={t('map.interactiveRoute', { name: trail.name })}
       >
         <FitRouteBounds positions={route} />
         <TileLayer
@@ -70,12 +72,12 @@ export function TrailMap({ trail }) {
         )}
         {trail.startPoint && !isSamePoint(trail.startPoint, trail.endPoint) && (
           <CircleMarker center={trail.startPoint} pathOptions={{ color: theme.colors.fjord }} radius={8}>
-            <Popup>{trail.name} start</Popup>
+            <Popup>{t('map.routeStart', { name: trail.name })}</Popup>
           </CircleMarker>
         )}
         {trail.endPoint && (
           <CircleMarker center={trail.endPoint} pathOptions={{ color: theme.colors.warning }} radius={8}>
-            <Popup>{trail.name} summit</Popup>
+            <Popup>{t('map.routeSummit', { name: trail.name })}</Popup>
           </CircleMarker>
         )}
       </MapContainer>

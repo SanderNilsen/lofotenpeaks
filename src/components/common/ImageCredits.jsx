@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import styled from 'styled-components';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const CreditList = styled.ul`
@@ -88,27 +89,29 @@ function getCreditHref(credit) {
   return isUrl(credit.source) ? credit.source : '';
 }
 
-function getCreditLabel(credit) {
+function getCreditLabel(credit, fallback) {
   if (!credit.source || isUrl(credit.source)) {
-    return 'Photo source';
+    return fallback;
   }
 
   return credit.source;
 }
 
 export function ImageCredits({ credits = [] }) {
+  const { t } = useI18n();
+
   if (credits.length === 0) {
-    return <StatusText>No photo credits listed yet.</StatusText>;
+    return <StatusText>{t('photos.noCredits')}</StatusText>;
   }
 
   return (
     <CreditList>
       {credits.map((credit, index) => (
         <CreditItem key={credit.fileName || credit.creditUrl || `${credit.source}-${index}`}>
-          <CreditLabel>{credit.fileName ? formatFileLabel(credit.fileName) : 'Photo credit'}</CreditLabel>
+          <CreditLabel>{credit.fileName ? formatFileLabel(credit.fileName) : t('photos.credit')}</CreditLabel>
           {getCreditHref(credit) ? (
             <CreditLink href={getCreditHref(credit)} target="_blank" rel="noreferrer">
-              {getCreditLabel(credit)} <ExternalLink size={14} aria-hidden="true" />
+              {getCreditLabel(credit, t('photos.source'))} <ExternalLink size={14} aria-hidden="true" />
             </CreditLink>
           ) : (
             credit.source && <CreditText>{credit.source}</CreditText>

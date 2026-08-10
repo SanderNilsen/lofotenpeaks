@@ -3,6 +3,23 @@ import { LEGAL_DOCUMENT_VERSIONS } from '../legal.js';
 
 const DEFAULT_GUIDE_IMAGE = '/images/homebanner-900.jpg';
 
+const GUIDE_FALLBACK_COPY = Object.freeze({
+  en: {
+    mountainImageAlt: (name) => `${name} mountain view`,
+    trailImageAlt: (name) => `${name} trail view`,
+    safetyNote: 'Verify route conditions, weather, and access locally before hiking.',
+  },
+  nb: {
+    mountainImageAlt: (name) => `${name} i Lofoten`,
+    trailImageAlt: (name) => `Utsikt fra turen til ${name}`,
+    safetyNote: 'Kontroller lokale ruteforhold, vær og adkomst før turen.',
+  },
+});
+
+function getGuideFallbackCopy(locale) {
+  return GUIDE_FALLBACK_COPY[locale] ?? GUIDE_FALLBACK_COPY.en;
+}
+
 function imagePathToSrc(path) {
   if (!path) {
     return DEFAULT_GUIDE_IMAGE;
@@ -50,7 +67,109 @@ function routeFromGeoJson(routeGeoJson) {
   return route.length > 0 ? route : null;
 }
 
+function hasLocalizedText(value) {
+  return typeof value === 'string' ? value.trim().length > 0 : value !== null && value !== undefined;
+}
+
+function mergeLocalizedObject(base, translation) {
+  if (!translation || typeof translation !== 'object' || Array.isArray(translation)) {
+    return base;
+  }
+
+  return Object.entries(translation).reduce(
+    (result, [key, value]) => {
+      if (hasLocalizedText(value) && (!Array.isArray(value) || value.length > 0)) {
+        result[key] = value;
+      }
+      return result;
+    },
+    { ...(base && typeof base === 'object' && !Array.isArray(base) ? base : {}) },
+  );
+}
+
+function isMissingTranslationSchemaError(error) {
+  return ['42P01', 'PGRST205'].includes(error?.code);
+}
+
+async function getGuideTranslationRows(client, locale) {
+  if (locale === 'en') {
+    return { mountains: [], trails: [], images: [] };
+  }
+
+  const [mountainsResult, trailsResult, imagesResult] = await Promise.all([
+    client.from('mountain_translations').select('*').eq('locale', locale),
+    client.from('trail_translations').select('*').eq('locale', locale),
+    client.from('trail_image_translations').select('*').eq('locale', locale),
+  ]);
+  const results = [mountainsResult, trailsResult, imagesResult];
+  const unexpectedError = results.map((result) => result.error).find((error) => error && !isMissingTranslationSchemaError(error));
+
+  if (unexpectedError) {
+    throw unexpectedError;
+  }
+
+  return {
+    mountains: mountainsResult.error ? [] : (mountainsResult.data ?? []),
+    trails: trailsResult.error ? [] : (trailsResult.data ?? []),
+    images: imagesResult.error ? [] : (imagesResult.data ?? []),
+  };
+}
+
+function getGuideTranslationMaps(translations) {
+  return {
+    mountains: new Map(translations.mountains.map((translation) => [translation.mountain_id, translation])),
+    trails: new Map(translations.trails.map((translation) => [translation.trail_id, translation])),
+    images: new Map(translations.images.map((translation) => [String(translation.trail_image_id), translation])),
+  };
+}
+
+function applyGuideTranslations(rows, translations, locale) {
+  const maps = getGuideTranslationMaps(translations);
+
+  return (rows ?? []).map((row) => {
+    const mountainTranslation = maps.mountains.get(row.mountain_id);
+    const trailTranslation = maps.trails.get(row.trail_id);
+
+    return {
+      ...row,
+      content_locale: locale,
+      mountain_translation_available: Boolean(mountainTranslation),
+      trail_translation_available: Boolean(trailTranslation),
+      mountain_summary: hasLocalizedText(mountainTranslation?.summary)
+        ? mountainTranslation.summary
+        : row.mountain_summary,
+      mountain_description: hasLocalizedText(mountainTranslation?.description)
+        ? mountainTranslation.description
+        : row.mountain_description,
+      mountain_seo_title: mountainTranslation?.seo_title ?? null,
+      mountain_seo_description: mountainTranslation?.seo_description ?? null,
+      trail_summary: hasLocalizedText(trailTranslation?.summary) ? trailTranslation.summary : row.trail_summary,
+      trail_description: hasLocalizedText(trailTranslation?.description)
+        ? trailTranslation.description
+        : row.trail_description,
+      estimated_duration: hasLocalizedText(trailTranslation?.estimated_duration)
+        ? trailTranslation.estimated_duration
+        : row.estimated_duration,
+      route_note: hasLocalizedText(trailTranslation?.route_note) ? trailTranslation.route_note : row.route_note,
+      safety_notes:
+        Array.isArray(trailTranslation?.safety_notes) && trailTranslation.safety_notes.length > 0
+          ? trailTranslation.safety_notes
+          : row.safety_notes,
+      guide: mergeLocalizedObject(row.guide, trailTranslation?.guide),
+      trail_seo_title: trailTranslation?.seo_title ?? null,
+      trail_seo_description: trailTranslation?.seo_description ?? null,
+      images: Array.isArray(row.images)
+        ? row.images.map((image) => ({
+            ...image,
+            alt: maps.images.get(String(image.id))?.alt?.trim() || image.alt,
+          }))
+        : row.images,
+    };
+  });
+}
+
 function transformGuideRow(row) {
+  const fallbackCopy = getGuideFallbackCopy(row.content_locale);
   const heroSrc = imagePathToSrc(row.hero_image_path);
   const remoteImages = Array.isArray(row.images) ? row.images : [];
   const imageCredits = remoteImages
@@ -65,14 +184,14 @@ function transformGuideRow(row) {
     remoteImages.length > 0
       ? remoteImages.map((image) => ({
           src: imagePathToSrc(image.filePath),
-          alt: image.alt || `${row.mountain_name} trail view`,
+          alt: image.alt || fallbackCopy.trailImageAlt(row.mountain_name),
         }))
-      : [{ src: heroSrc, alt: `${row.mountain_name} mountain view` }];
+      : [{ src: heroSrc, alt: fallbackCopy.mountainImageAlt(row.mountain_name) }];
   const trailImages = remoteImages.map((image) => ({
     id: image.id,
     src: imagePathToSrc(image.filePath),
     filePath: image.filePath,
-    alt: image.alt || `${row.mountain_name} trail view`,
+    alt: image.alt || fallbackCopy.trailImageAlt(row.mountain_name),
     source: image.source ?? '',
     license: image.license ?? '',
     creditUrl: image.creditUrl ?? '',
@@ -86,7 +205,7 @@ function transformGuideRow(row) {
   const guide = row.guide && typeof row.guide === 'object' && !Array.isArray(row.guide) ? row.guide : null;
   const safetyNotes = Array.isArray(row.safety_notes) && row.safety_notes.length > 0
     ? row.safety_notes
-    : ['Verify route conditions, weather, and access locally before hiking.'];
+    : [fallbackCopy.safetyNote];
 
   const mountain = {
     id: row.mountain_id,
@@ -105,8 +224,12 @@ function transformGuideRow(row) {
     difficulty: row.mountain_difficulty,
     summary: row.mountain_summary,
     description: row.mountain_description,
+    seoTitle: row.mountain_seo_title ?? null,
+    seoDescription: row.mountain_seo_description ?? null,
+    contentLocale: row.content_locale ?? 'en',
+    translationAvailable: row.mountain_translation_available ?? true,
     heroImagePath: row.hero_image_path ?? '',
-    heroImage: { src: heroSrc, alt: `${row.mountain_name} mountain view` },
+    heroImage: { src: heroSrc, alt: fallbackCopy.mountainImageAlt(row.mountain_name) },
     images,
     imageCredits,
     trailIds: row.trail_id ? [row.trail_id] : [],
@@ -124,6 +247,10 @@ function transformGuideRow(row) {
         name: row.trail_name,
         summary: row.trail_summary,
         description: row.trail_description,
+        seoTitle: row.trail_seo_title ?? null,
+        seoDescription: row.trail_seo_description ?? null,
+        contentLocale: row.content_locale ?? 'en',
+        translationAvailable: row.trail_translation_available ?? true,
         lengthKm: Number(row.length_km ?? 0),
         elevationGainMeters: row.elevation_gain_meters ?? 0,
         estimatedDuration: row.estimated_duration,
@@ -417,7 +544,7 @@ export async function dismissStravaCheckInSuggestion(suggestionId) {
   }
 }
 
-export async function getRemoteMountainGuides() {
+export async function getRemoteMountainGuides(locale = 'en') {
   const client = requireSupabaseClient();
   const { data, error } = await client
     .from('mountain_guides')
@@ -428,7 +555,9 @@ export async function getRemoteMountainGuides() {
     throw error;
   }
 
-  const { mountains, trails } = mergeGuideRows(data);
+  const translations = await getGuideTranslationRows(client, locale);
+  const localizedRows = applyGuideTranslations(data, translations, locale);
+  const { mountains, trails } = mergeGuideRows(localizedRows);
 
   return {
     mountains,
@@ -447,7 +576,93 @@ export async function getAdminMountainGuides() {
     throw error;
   }
 
-  return mergeGuideRows(data).guides;
+  const translations = await getGuideTranslationRows(client, 'nb');
+  const translationMaps = getGuideTranslationMaps(translations);
+
+  return mergeGuideRows(data).guides.map((guide) => ({
+    ...guide,
+    translations: {
+      nb: {
+        mountain: translationMaps.mountains.get(guide.mountain.id) ?? null,
+        trail: translationMaps.trails.get(guide.trail?.id) ?? null,
+        images: (guide.trail?.images ?? []).map((image) => ({
+          trailImageId: image.id,
+          alt: translationMaps.images.get(String(image.id))?.alt ?? '',
+        })),
+      },
+    },
+  }));
+}
+
+export async function upsertAdminGuideTranslation({
+  mountainId,
+  trailId,
+  locale = 'nb',
+  mountain,
+  trail,
+  images = [],
+}) {
+  const client = requireSupabaseClient();
+  const { error: mountainError } = await client.from('mountain_translations').upsert(
+    {
+      mountain_id: mountainId,
+      locale,
+      summary: mountain.summary || null,
+      description: mountain.description || null,
+      seo_title: mountain.seoTitle || null,
+      seo_description: mountain.seoDescription || null,
+    },
+    { onConflict: 'mountain_id,locale' },
+  );
+
+  if (mountainError) {
+    throw mountainError;
+  }
+
+  const { error: trailError } = await client.from('trail_translations').upsert(
+    {
+      trail_id: trailId,
+      locale,
+      summary: trail.summary || null,
+      description: trail.description || null,
+      estimated_duration: trail.estimatedDuration || null,
+      route_note: trail.routeNote || null,
+      safety_notes: trail.safetyNotes ?? [],
+      guide: trail.guide ?? {},
+      seo_title: trail.seoTitle || null,
+      seo_description: trail.seoDescription || null,
+    },
+    { onConflict: 'trail_id,locale' },
+  );
+
+  if (trailError) {
+    throw trailError;
+  }
+
+  await upsertAdminTrailImageTranslations({ locale, images });
+}
+
+export async function upsertAdminTrailImageTranslations({ locale = 'nb', images = [] }) {
+  const imageRows = images
+    .filter((image) => image.trailImageId)
+    .map((image) => ({
+      trail_image_id: image.trailImageId,
+      locale,
+      alt: image.alt?.trim() || null,
+    }));
+
+  if (imageRows.length === 0) {
+    return;
+  }
+
+  const client = requireSupabaseClient();
+  const { error } = await client
+    .from('trail_image_translations')
+    .upsert(imageRows, { onConflict: 'trail_image_id,locale' });
+
+  if (error) {
+    throw error;
+  }
 }
 
 export async function uploadAdminMountainImage({ file, slug }) {

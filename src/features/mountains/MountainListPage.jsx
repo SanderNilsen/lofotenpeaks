@@ -14,16 +14,14 @@ import { DifficultyGuideDialog } from '../../components/common/DifficultyGuideDi
 import { Seo } from '../../components/common/Seo.jsx';
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { MountainWeatherPanel } from '../../components/weather/MountainWeatherPanel.jsx';
-import { DIFFICULTY_DEFINITIONS, DIFFICULTY_LEVELS } from '../../lib/difficulty.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
+import { DIFFICULTY_LEVELS, getLocalizedDifficultyDefinition } from '../../lib/difficulty.js';
 import { theme } from '../../styles/theme.js';
 import { useMountainGuides } from './useMountainGuides.js';
 
 const MountainOverviewMap = lazy(
   () => import('../../components/mountains/MountainOverviewMap.jsx'),
 );
-
-const pageDescription =
-  'Browse practical Lofoten hiking guides by area, difficulty, and route length, with maps, mountain weather, photos, and safety information.';
 
 const Hero = styled.section`
   background: ${theme.colors.ink};
@@ -525,6 +523,7 @@ function matchesLengthFilter(lengthFilter, trail) {
 }
 
 export function MountainListPage() {
+  const { t } = useI18n();
   const content = useMountainGuides();
   const [searchTerm, setSearchTerm] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
@@ -584,17 +583,17 @@ export function MountainListPage() {
   return (
     <>
       <Seo
-        title="Lofoten Hikes"
-        description={pageDescription}
+        title={t('hikes.seoTitle')}
+        description={t('hikes.seoDescription')}
         image="/images/matmorapanorama.png"
-        imageAlt="Wide mountain and coastal panorama from Matmora in Lofoten"
+        imageAlt={t('hikes.heroAlt')}
         canonicalPath="/mountains"
       />
 
       <Hero>
         <HeroImage
           src="/images/matmorapanorama.png"
-          alt="Hikers overlooking mountains, islands, and the coast from Matmora in Lofoten"
+          alt={t('hikes.heroAlt')}
           width="1512"
           height="507"
           fetchpriority="high"
@@ -602,24 +601,25 @@ export function MountainListPage() {
         />
         <HeroOverlay />
         <HeroInner>
-          <Eyebrow>Lofoten hiking guides</Eyebrow>
-          <h1>Hikes in Lofoten</h1>
-          <p>
-            Compare mountain routes by difficulty, area, and length. Each guide brings together
-            practical planning details, maps, photos, current weather, and route-specific safety notes.
-          </p>
+          <Eyebrow>{t('hikes.eyebrow')}</Eyebrow>
+          <h1>{t('hikes.title')}</h1>
+          <p>{t('hikes.intro')}</p>
           <HeroActions>
             <HeroAction href="#hike-directory">
-              <Compass size={19} aria-hidden="true" /> Browse hiking guides
+              <Compass size={19} aria-hidden="true" /> {t('hikes.browse')}
             </HeroAction>
             <HeroAction href="#lofoten-weather" $secondary>
-              <CloudSun size={19} aria-hidden="true" /> Current weather
+              <CloudSun size={19} aria-hidden="true" /> {t('hikes.currentWeather')}
             </HeroAction>
           </HeroActions>
-          <HeroSummary aria-label="Hiking guide collection summary">
-            <span>{content.mountains.length} detailed guides</span>
-            <span>Across Lofoten</span>
-            <span>List and map views</span>
+          <HeroSummary aria-label={t('hikes.collectionSummary')}>
+            <span>
+              {content.mountains.length === 1
+                ? t('hikes.guideCountOne')
+                : t('hikes.guideCountMany', { count: content.mountains.length })}
+            </span>
+            <span>{t('hikes.acrossLofoten')}</span>
+            <span>{t('hikes.listMapViews')}</span>
           </HeroSummary>
         </HeroInner>
       </Hero>
@@ -628,17 +628,17 @@ export function MountainListPage() {
         <Directory id="hike-directory">
           <SectionHeader>
             <div>
-              <h2>Choose your hike</h2>
-              <p>Search the full guide collection or narrow it down by route difficulty, area, and distance.</p>
+              <h2>{t('hikes.chooseTitle')}</h2>
+              <p>{t('hikes.chooseIntro')}</p>
             </div>
-            <ModeControl role="group" aria-label="Hiking guide view">
+            <ModeControl role="group" aria-label={t('hikes.guideView')}>
               <ModeButton
                 type="button"
                 $active={viewMode === 'list'}
                 aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
               >
-                <List size={17} aria-hidden="true" /> List
+                <List size={17} aria-hidden="true" /> {t('common.list')}
               </ModeButton>
               <ModeButton
                 type="button"
@@ -646,7 +646,7 @@ export function MountainListPage() {
                 aria-pressed={viewMode === 'map'}
                 onClick={() => setViewMode('map')}
               >
-                <MapIcon size={17} aria-hidden="true" /> Map
+                <MapIcon size={17} aria-hidden="true" /> {t('common.map')}
               </ModeButton>
             </ModeControl>
           </SectionHeader>
@@ -654,36 +654,36 @@ export function MountainListPage() {
           <FilterPanel aria-labelledby="mountain-filters-heading">
             <FilterHeader>
               <h3 id="mountain-filters-heading">
-                <SlidersHorizontal size={18} aria-hidden="true" /> Refine your search
+                <SlidersHorizontal size={18} aria-hidden="true" /> {t('hikes.refine')}
               </h3>
               {filtersAreActive && (
                 <ResetButton type="button" onClick={resetFilters}>
-                  <RotateCcw size={15} aria-hidden="true" /> Reset
+                  <RotateCcw size={15} aria-hidden="true" /> {t('common.reset')}
                 </ResetButton>
               )}
             </FilterHeader>
             <FilterGrid>
               <SearchField>
-                <span>Search</span>
+                <span>{t('common.search')}</span>
                 <Search size={17} aria-hidden="true" />
                 <input
                   type="search"
                   value={searchTerm}
-                  placeholder="Mountain, area, or keyword"
+                  placeholder={t('hikes.searchPlaceholder')}
                   onChange={(event) => setSearchTerm(event.target.value)}
                 />
               </SearchField>
               <DifficultyField>
-                <label htmlFor="difficulty-filter">Difficulty</label>
+                <label htmlFor="difficulty-filter">{t('common.difficulty')}</label>
                 <select
                   id="difficulty-filter"
                   value={difficultyFilter}
                   onChange={(event) => setDifficultyFilter(event.target.value)}
                 >
-                  <option value="all">All difficulties</option>
+                  <option value="all">{t('hikes.allDifficulties')}</option>
                   {difficultyOptions.map((difficulty) => (
                     <option key={difficulty} value={difficulty}>
-                      {DIFFICULTY_DEFINITIONS[difficulty].label}
+                      {getLocalizedDifficultyDefinition(difficulty, t).label}
                     </option>
                   ))}
                 </select>
@@ -695,9 +695,9 @@ export function MountainListPage() {
                 </DifficultyHelp>
               </DifficultyField>
               <Field>
-                <span>Area</span>
+                <span>{t('common.area')}</span>
                 <select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}>
-                  <option value="all">All areas</option>
+                  <option value="all">{t('hikes.allAreas')}</option>
                   {regionOptions.map((region) => (
                     <option key={region} value={region}>
                       {region}
@@ -706,12 +706,12 @@ export function MountainListPage() {
                 </select>
               </Field>
               <Field>
-                <span>Route length</span>
+                <span>{t('hikes.routeLength')}</span>
                 <select value={lengthFilter} onChange={(event) => setLengthFilter(event.target.value)}>
-                  <option value="all">All lengths</option>
-                  <option value="short">Short, up to 3.5 km</option>
-                  <option value="half-day">Half-day, 3.5-8 km</option>
-                  <option value="long">Long, over 8 km</option>
+                  <option value="all">{t('hikes.allLengths')}</option>
+                  <option value="short">{t('hikes.shortLength')}</option>
+                  <option value="half-day">{t('hikes.halfDayLength')}</option>
+                  <option value="long">{t('hikes.longLength')}</option>
                 </select>
               </Field>
             </FilterGrid>
@@ -719,30 +719,32 @@ export function MountainListPage() {
 
           <ResultLine role="status" aria-live="polite">
             {content.isLoading
-              ? 'Loading the latest hiking guides...'
+              ? t('homepage.loading')
               : content.error ??
-                `${filteredItems.length} of ${content.mountains.length} ${content.mountains.length === 1 ? 'guide' : 'guides'} shown`}
+                (content.mountains.length === 1
+                  ? t('hikes.resultOne', { shown: filteredItems.length, total: content.mountains.length })
+                  : t('hikes.resultMany', { shown: filteredItems.length, total: content.mountains.length }))}
           </ResultLine>
 
           <DirectoryView id="hike-results">
             {content.isLoading ? (
               <EmptyState role="status">
-                <h3>Loading hiking guides</h3>
-                <p>The latest published guides are being retrieved.</p>
+                <h3>{t('hikes.loadingTitle')}</h3>
+                <p>{t('hikes.loadingText')}</p>
               </EmptyState>
             ) : content.error ? (
               <EmptyState role="alert">
                 <SearchX size={24} aria-hidden="true" />
-                <h3>Hiking guides are unavailable</h3>
+                <h3>{t('hikes.unavailableTitle')}</h3>
                 <p>{content.error}</p>
               </EmptyState>
             ) : filteredItems.length === 0 ? (
               <EmptyState>
                 <SearchX size={24} aria-hidden="true" />
-                <h3>No hikes match these filters</h3>
-                <p>Try a different area or difficulty, or clear the filters to see every hiking guide.</p>
+                <h3>{t('hikes.noResultsTitle')}</h3>
+                <p>{t('hikes.noResultsText')}</p>
                 <EmptyAction type="button" onClick={resetFilters}>
-                  <RotateCcw size={16} aria-hidden="true" /> Show all hikes
+                  <RotateCcw size={16} aria-hidden="true" /> {t('hikes.showAll')}
                 </EmptyAction>
               </EmptyState>
             ) : viewMode === 'list' ? (
@@ -757,7 +759,7 @@ export function MountainListPage() {
                 ))}
               </Grid>
             ) : (
-              <Suspense fallback={<MapFallback role="status">Loading the hike map...</MapFallback>}>
+              <Suspense fallback={<MapFallback role="status">{t('hikes.mapLoading')}</MapFallback>}>
                 <MountainOverviewMap items={filteredItems} />
               </Suspense>
             )}
@@ -768,8 +770,8 @@ export function MountainListPage() {
       <WeatherBand>
         <WeatherInner id="lofoten-weather">
           <MountainWeatherPanel
-            title="Current weather around Lofoten"
-            description="A regional snapshot for planning. Open each hiking guide for weather based on that route's finish-point coordinates."
+            title={t('hikes.weatherTitle')}
+            description={t('hikes.weatherDescription')}
           />
         </WeatherInner>
       </WeatherBand>

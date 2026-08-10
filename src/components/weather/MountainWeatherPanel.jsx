@@ -16,6 +16,7 @@ import {
 import { useEffect, useId, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { weatherLocations } from '../../data/weatherLocations.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
 const Section = styled.section`
@@ -184,46 +185,51 @@ const LastUpdated = styled.p`
 `;
 
 const weatherCodeMap = {
-  0: { label: 'Clear', icon: Sun },
-  1: { label: 'Mostly clear', icon: CloudSun },
-  2: { label: 'Partly cloudy', icon: CloudSun },
-  3: { label: 'Overcast', icon: Cloud },
-  45: { label: 'Fog', icon: CloudFog },
-  48: { label: 'Rime fog', icon: CloudFog },
-  51: { label: 'Light drizzle', icon: CloudRain },
-  53: { label: 'Drizzle', icon: CloudRain },
-  55: { label: 'Heavy drizzle', icon: CloudRain },
-  56: { label: 'Freezing drizzle', icon: CloudSnow },
-  57: { label: 'Freezing drizzle', icon: CloudSnow },
-  61: { label: 'Light rain', icon: CloudRain },
-  63: { label: 'Rain', icon: CloudRain },
-  65: { label: 'Heavy rain', icon: CloudRain },
-  66: { label: 'Freezing rain', icon: CloudSnow },
-  67: { label: 'Freezing rain', icon: CloudSnow },
-  71: { label: 'Light snow', icon: CloudSnow },
-  73: { label: 'Snow', icon: CloudSnow },
-  75: { label: 'Heavy snow', icon: CloudSnow },
-  77: { label: 'Snow grains', icon: CloudSnow },
-  80: { label: 'Rain showers', icon: CloudRain },
-  81: { label: 'Rain showers', icon: CloudRain },
-  82: { label: 'Heavy showers', icon: CloudRain },
-  85: { label: 'Snow showers', icon: CloudSnow },
-  86: { label: 'Snow showers', icon: CloudSnow },
-  95: { label: 'Thunderstorm', icon: CloudLightning },
-  96: { label: 'Thunderstorm', icon: CloudLightning },
-  99: { label: 'Thunderstorm', icon: CloudLightning },
+  0: { key: 'clear', icon: Sun },
+  1: { key: 'mostlyClear', icon: CloudSun },
+  2: { key: 'partlyCloudy', icon: CloudSun },
+  3: { key: 'overcast', icon: Cloud },
+  45: { key: 'fog', icon: CloudFog },
+  48: { key: 'rimeFog', icon: CloudFog },
+  51: { key: 'lightDrizzle', icon: CloudRain },
+  53: { key: 'drizzle', icon: CloudRain },
+  55: { key: 'heavyDrizzle', icon: CloudRain },
+  56: { key: 'freezingDrizzle', icon: CloudSnow },
+  57: { key: 'freezingDrizzle', icon: CloudSnow },
+  61: { key: 'lightRain', icon: CloudRain },
+  63: { key: 'rain', icon: CloudRain },
+  65: { key: 'heavyRain', icon: CloudRain },
+  66: { key: 'freezingRain', icon: CloudSnow },
+  67: { key: 'freezingRain', icon: CloudSnow },
+  71: { key: 'lightSnow', icon: CloudSnow },
+  73: { key: 'snow', icon: CloudSnow },
+  75: { key: 'heavySnow', icon: CloudSnow },
+  77: { key: 'snowGrains', icon: CloudSnow },
+  80: { key: 'rainShowers', icon: CloudRain },
+  81: { key: 'rainShowers', icon: CloudRain },
+  82: { key: 'heavyShowers', icon: CloudRain },
+  85: { key: 'snowShowers', icon: CloudSnow },
+  86: { key: 'snowShowers', icon: CloudSnow },
+  95: { key: 'thunderstorm', icon: CloudLightning },
+  96: { key: 'thunderstorm', icon: CloudLightning },
+  99: { key: 'thunderstorm', icon: CloudLightning },
 };
 
-function formatNumber(value, maximumFractionDigits = 0) {
+function formatNumber(value, locale, maximumFractionDigits = 0) {
   if (typeof value !== 'number') {
     return '-';
   }
 
-  return value.toLocaleString('en', { maximumFractionDigits });
+  return value.toLocaleString(locale, { maximumFractionDigits });
 }
 
-function getWeatherDescription(code) {
-  return weatherCodeMap[code] ?? { label: 'Weather update', icon: Cloud };
+function getWeatherDescription(code, t) {
+  const condition = weatherCodeMap[code] ?? { key: 'update', icon: Cloud };
+
+  return {
+    ...condition,
+    label: t(`weather.conditions.${condition.key}`),
+  };
 }
 
 function buildWeatherUrl(location) {
@@ -255,13 +261,14 @@ async function fetchLocationWeather(location, signal) {
 }
 
 export function MountainWeatherPanel({
-  title = 'Lofoten Weather',
+  title,
   description,
   locationIds,
   locations,
   compact = false,
   showNotice = true,
 }) {
+  const { localeTag, t } = useI18n();
   const [weather, setWeather] = useState([]);
   const [status, setStatus] = useState('loading');
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -321,17 +328,17 @@ export function MountainWeatherPanel({
       return null;
     }
 
-    return updatedAt.toLocaleTimeString('en', {
+    return updatedAt.toLocaleTimeString(localeTag, {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: 'Europe/Oslo',
     });
-  }, [updatedAt]);
+  }, [localeTag, updatedAt]);
 
   return (
     <Section $compact={compact} aria-labelledby={headingId}>
       <Header $compact={compact}>
-        <h2 id={headingId}>{title}</h2>
+        <h2 id={headingId}>{title ?? t('weather.defaultTitle')}</h2>
         <SourceLink $compact={compact} href="https://open-meteo.com/" target="_blank" rel="noreferrer">
           Open-Meteo <ExternalLink size={14} aria-hidden="true" />
         </SourceLink>
@@ -341,19 +348,19 @@ export function MountainWeatherPanel({
 
       {status === 'loading' && (
         <Status>
-          <RefreshCw size={18} aria-hidden="true" /> Loading current weather
+          <RefreshCw size={18} aria-hidden="true" /> {t('weather.loading')}
         </Status>
       )}
 
       {status === 'error' && (
         <Status>
-          <AlertTriangle size={18} aria-hidden="true" /> Weather is unavailable right now
+          <AlertTriangle size={18} aria-hidden="true" /> {t('weather.unavailable')}
         </Status>
       )}
 
       {status === 'empty' && (
         <Status>
-          <AlertTriangle size={18} aria-hidden="true" /> Weather location is not set yet
+          <AlertTriangle size={18} aria-hidden="true" /> {t('weather.locationMissing')}
         </Status>
       )}
 
@@ -361,7 +368,7 @@ export function MountainWeatherPanel({
         <>
           <Grid $compact={compact}>
             {weather.map((location) => {
-              const condition = getWeatherDescription(location.current.weather_code);
+              const condition = getWeatherDescription(location.current.weather_code, t);
               const ConditionIcon = condition.icon;
               const currentUnit = location.currentUnits.temperature_2m;
               const windUnit = location.currentUnits.wind_speed_10m;
@@ -375,7 +382,7 @@ export function MountainWeatherPanel({
                       {location.area && <span>{location.area}</span>}
                     </Location>
                     <Temperature>
-                      {formatNumber(location.current.temperature_2m)}
+                      {formatNumber(location.current.temperature_2m, localeTag)}
                       {currentUnit}
                     </Temperature>
                   </CardTop>
@@ -388,9 +395,9 @@ export function MountainWeatherPanel({
                     <div>
                       <Thermometer size={17} aria-hidden="true" />
                       <span>
-                        <small>Feels like</small>
+                        <small>{t('weather.feelsLike')}</small>
                         <strong>
-                          {formatNumber(location.current.apparent_temperature)}
+                          {formatNumber(location.current.apparent_temperature, localeTag)}
                           {currentUnit}
                         </strong>
                       </span>
@@ -398,27 +405,27 @@ export function MountainWeatherPanel({
                     <div>
                       <Wind size={17} aria-hidden="true" />
                       <span>
-                        <small>Wind</small>
+                        <small>{t('weather.wind')}</small>
                         <strong>
-                          {formatNumber(location.current.wind_speed_10m, 1)} {windUnit}
+                          {formatNumber(location.current.wind_speed_10m, localeTag, 1)} {windUnit}
                         </strong>
                       </span>
                     </div>
                     <div>
                       <Wind size={17} aria-hidden="true" />
                       <span>
-                        <small>Gusts</small>
+                        <small>{t('weather.gusts')}</small>
                         <strong>
-                          {formatNumber(location.current.wind_gusts_10m, 1)} {windUnit}
+                          {formatNumber(location.current.wind_gusts_10m, localeTag, 1)} {windUnit}
                         </strong>
                       </span>
                     </div>
                     <div>
                       <Droplets size={17} aria-hidden="true" />
                       <span>
-                        <small>Rain now</small>
+                        <small>{t('weather.precipitation')}</small>
                         <strong>
-                          {formatNumber(location.current.precipitation, 1)} {precipitationUnit}
+                          {formatNumber(location.current.precipitation, localeTag, 1)} {precipitationUnit}
                         </strong>
                       </span>
                     </div>
@@ -429,10 +436,10 @@ export function MountainWeatherPanel({
           </Grid>
           {showNotice && (
             <Notice $compact={compact}>
-              <AlertTriangle size={18} aria-hidden="true" /> Mountain weather changes quickly. Check local forecasts before hiking.
+              <AlertTriangle size={18} aria-hidden="true" /> {t('weather.notice')}
             </Notice>
           )}
-          {updatedLabel && <LastUpdated>Updated {updatedLabel} Norway time</LastUpdated>}
+          {updatedLabel && <LastUpdated>{t('weather.updated', { time: updatedLabel })}</LastUpdated>}
         </>
       )}
     </Section>

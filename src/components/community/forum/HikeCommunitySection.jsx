@@ -2,6 +2,7 @@ import { ArrowRight, MessageCircle, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { getCommunityDiscussions } from '../../../lib/supabase/communityApi.js';
+import { useI18n } from '../../../i18n/I18nProvider.jsx';
 import { theme } from '../../../styles/theme.js';
 import { CommunityDiscussionCard } from './CommunityDiscussionCard.jsx';
 import { CommunityActions, CommunityList, EmptyState, PrimaryAction, SecondaryAction } from './CommunityUi.js';
@@ -43,6 +44,7 @@ const Header = styled.div`
 `;
 
 export function HikeCommunitySection({ mountain }) {
+  const { t } = useI18n();
   const [state, setState] = useState({ discussions: [], loading: true, error: false });
 
   useEffect(() => {
@@ -66,21 +68,21 @@ export function HikeCommunitySection({ mountain }) {
     <Section aria-labelledby="hike-community-heading">
       <Header>
         <div>
-          <h2 id="hike-community-heading"><MessageCircle size={22} aria-hidden="true" /> Community discussions</h2>
-          <p>Questions and experiences shared by hikers.</p>
+          <h2 id="hike-community-heading"><MessageCircle size={22} aria-hidden="true" /> {t('community.hikeSection.title')}</h2>
+          <p>{t('community.hikeSection.intro')}</p>
         </div>
         <CommunityActions>
-          <PrimaryAction to={askLink}><Plus size={17} aria-hidden="true" /> Ask the community</PrimaryAction>
-          <SecondaryAction to={browseLink}>View all discussions <ArrowRight size={17} aria-hidden="true" /></SecondaryAction>
+          <PrimaryAction to={askLink}><Plus size={17} aria-hidden="true" /> {t('community.hikeSection.ask')}</PrimaryAction>
+          <SecondaryAction to={browseLink}>{t('community.hikeSection.viewAll')} <ArrowRight size={17} aria-hidden="true" /></SecondaryAction>
         </CommunityActions>
       </Header>
-      {state.loading && <p role="status">Loading Community discussions...</p>}
-      {state.error && <p role="alert">Community discussions are temporarily unavailable.</p>}
+      {state.loading && <p role="status">{t('community.hikeSection.loading')}</p>}
+      {state.error && <p role="alert">{t('community.hikeSection.unavailable')}</p>}
       {!state.loading && !state.error && state.discussions.length === 0 && (
         <EmptyState>
-          <h3>No community discussions yet</h3>
-          <p>Have a question or recent experience from this hike?</p>
-          <PrimaryAction to={askLink}>Ask the community</PrimaryAction>
+          <h3>{t('community.hikeSection.emptyTitle')}</h3>
+          <p>{t('community.hikeSection.emptyText')}</p>
+          <PrimaryAction to={askLink}>{t('community.hikeSection.ask')}</PrimaryAction>
         </EmptyState>
       )}
       {state.discussions.length > 0 && (

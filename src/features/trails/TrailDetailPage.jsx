@@ -29,6 +29,8 @@ import { SafetyNotice } from '../../components/trails/SafetyNotice.jsx';
 import { RouteCorrectionPanel } from '../../components/trails/RouteCorrectionPanel.jsx';
 import { TrailPhotoGallery } from '../../components/trails/TrailPhotoGallery.jsx';
 import { MountainWeatherPanel } from '../../components/weather/MountainWeatherPanel.jsx';
+import { getLocalizedPath } from '../../i18n/config.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { formatDistance, formatElevation } from '../../lib/formatters.js';
 import { theme } from '../../styles/theme.js';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
@@ -863,22 +865,22 @@ function getFinishPointWeatherLocation(trail) {
   };
 }
 
-function getGuideItems(guide) {
+function getGuideItems(guide, t) {
   if (!guide) {
     return [];
   }
 
   return [
-    { label: 'Parking', value: guide.parking, Icon: Car },
-    { label: 'Trailhead', value: guide.trailhead, Icon: Footprints },
-    { label: 'Best season', value: guide.bestSeason, Icon: CalendarDays },
-    { label: 'Suitable for', value: guide.suitableFor, Icon: MountainIcon },
-    { label: 'Gear notes', value: guide.gearNotes, Icon: Backpack },
-    { label: 'Access', value: guide.access, Icon: Bus },
+    { label: t('trail.parking'), value: guide.parking, Icon: Car },
+    { label: t('trail.trailhead'), value: guide.trailhead, Icon: Footprints },
+    { label: t('trail.bestSeason'), value: guide.bestSeason, Icon: CalendarDays },
+    { label: t('trail.suitableFor'), value: guide.suitableFor, Icon: MountainIcon },
+    { label: t('trail.gearNotes'), value: guide.gearNotes, Icon: Backpack },
+    { label: t('trail.access'), value: guide.access, Icon: Bus },
   ].filter((item) => item.value);
 }
 
-function formatReviewDate(value) {
+function formatReviewDate(value, localeTag) {
   if (!value) {
     return null;
   }
@@ -889,7 +891,7 @@ function formatReviewDate(value) {
     return null;
   }
 
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(localeTag, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -898,17 +900,20 @@ function formatReviewDate(value) {
 }
 
 function LoadingState() {
+  const { t } = useI18n();
+
   return (
     <StatePage role="status" aria-live="polite">
       <LoadingLine $width="180px" />
       <LoadingLine $width="min(520px, 92vw)" />
       <LoadingLine $width="min(380px, 72vw)" />
-      <span>Loading hiking guide...</span>
+      <span>{t('trail.loading')}</span>
     </StatePage>
   );
 }
 
 export function TrailDetailPage() {
+  const { locale, localeTag, t } = useI18n();
   const { slug } = useParams();
   const content = useMountainGuides();
   const mountainBySlug = content.mountains.find((item) => item.slug === slug);
@@ -927,12 +932,12 @@ export function TrailDetailPage() {
   if (content.error) {
     return (
       <>
-        <Seo title="Hiking guides unavailable" description="The Lofoten hiking guides are temporarily unavailable." noIndex />
+        <Seo title={t('trail.unavailableSeoTitle')} description={t('trail.unavailableSeoDescription')} noIndex />
         <StatePage role="alert">
-          <h1>We could not load this hiking guide</h1>
+          <h1>{t('trail.unavailableTitle')}</h1>
           <p>{content.error}</p>
           <Link to="/mountains">
-            Return to hikes <ArrowRight size={18} aria-hidden="true" />
+            {t('trail.returnToHikes')} <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </StatePage>
       </>
@@ -942,12 +947,12 @@ export function TrailDetailPage() {
   if (!trail) {
     return (
       <>
-        <Seo title="Hike not found" description="This Lofoten hiking guide could not be found." noIndex />
+        <Seo title={t('trail.notFoundSeoTitle')} description={t('trail.notFoundSeoDescription')} noIndex />
         <StatePage>
-          <h1>Hike not found</h1>
-          <p>The guide may have moved or is not published. Browse the current hiking guides instead.</p>
+          <h1>{t('trail.notFoundTitle')}</h1>
+          <p>{t('trail.notFoundText')}</p>
           <Link to="/mountains">
-            Explore hikes <ArrowRight size={18} aria-hidden="true" />
+            {t('trail.exploreHikes')} <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </StatePage>
       </>
@@ -958,8 +963,8 @@ export function TrailDetailPage() {
   const highPoint = mountain?.heightMeters ?? trail.elevationGainMeters;
   const weatherLocationId = trail.weatherLocationId ?? mountain?.weatherLocationId;
   const finishPointWeatherLocation = getFinishPointWeatherLocation(trail);
-  const guideItems = getGuideItems(trail.guide);
-  const lastReviewedDate = formatReviewDate(trail.lastReviewedAt);
+  const guideItems = getGuideItems(trail.guide, t);
+  const lastReviewedDate = formatReviewDate(trail.lastReviewedAt, localeTag);
   const island = region.split(',')[0];
   const relatedGuides = content.mountains
     .filter((item) => item.id !== mountain?.id)
@@ -974,15 +979,21 @@ export function TrailDetailPage() {
     }))
     .filter((item) => item.trail)
     .slice(0, 3);
-  const seoDescription = `${trail.summary ?? mountain?.summary} Route: ${formatDistance(trail.lengthKm)}, ${formatElevation(
-    trail.elevationGainMeters,
-  )} elevation gain, ${trail.estimatedDuration}.`;
+  const seoDescription =
+    trail.seoDescription ??
+    mountain?.seoDescription ??
+    `${trail.summary ?? mountain?.summary} ${t('trail.seoRouteFacts', {
+      distance: formatDistance(trail.lengthKm, localeTag),
+      elevation: formatElevation(trail.elevationGainMeters, localeTag),
+      duration: trail.estimatedDuration,
+    })}`;
   const canonicalPath = `/mountains/${trail.slug}`;
+  const localizedCanonicalPath = getLocalizedPath(canonicalPath, locale);
 
   return (
     <Page>
       <Seo
-        title={`${trail.name} Hiking Guide`}
+        title={trail.seoTitle ?? mountain?.seoTitle ?? t('trail.seoTitle', { name: trail.name })}
         description={seoDescription}
         image={heroImage?.src}
         imageAlt={heroImage?.alt}
@@ -995,20 +1006,20 @@ export function TrailDetailPage() {
             {
               '@type': 'ListItem',
               position: 1,
-              name: 'Home',
-              item: 'https://lofotenpeaks.no/',
+              name: t('trail.home'),
+              item: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
             },
             {
               '@type': 'ListItem',
               position: 2,
-              name: 'Hikes',
-              item: 'https://lofotenpeaks.no/mountains',
+              name: t('navigation.hikes'),
+              item: `https://lofotenpeaks.no${getLocalizedPath('/mountains', locale)}`,
             },
             {
               '@type': 'ListItem',
               position: 3,
               name: trail.name,
-              item: `https://lofotenpeaks.no${canonicalPath}`,
+              item: `https://lofotenpeaks.no${localizedCanonicalPath}`,
             },
           ],
         }}
@@ -1028,13 +1039,13 @@ export function TrailDetailPage() {
         )}
         <HeroOverlay />
         <HeroInner>
-          <Breadcrumbs aria-label="Breadcrumb">
+          <Breadcrumbs aria-label={t('trail.breadcrumb')}>
             <ol>
               <li>
-                <Link to="/">Home</Link>
+                <Link to="/">{t('trail.home')}</Link>
               </li>
               <li>
-                <Link to="/mountains">Hikes</Link>
+                <Link to="/mountains">{t('navigation.hikes')}</Link>
               </li>
               <li aria-current="page">{trail.name}</li>
             </ol>
@@ -1052,56 +1063,57 @@ export function TrailDetailPage() {
                 <MapPin size={17} aria-hidden="true" /> {region}
               </span>
               <span>
-                <MountainIcon size={17} aria-hidden="true" /> {formatElevation(highPoint)} high point
+                <MountainIcon size={17} aria-hidden="true" />{' '}
+                {t('trail.highPointInline', { height: formatElevation(highPoint, localeTag) })}
               </span>
             </MetaLine>
             <p>{trail.summary ?? mountain?.summary}</p>
             <HeroActions>
               <HeroAction href="#route-map">
-                <MapPin size={18} aria-hidden="true" /> View route map
+                <MapPin size={18} aria-hidden="true" /> {t('trail.viewRouteMap')}
               </HeroAction>
               <HeroAction href="#planning" $secondary>
-                <ListChecks size={18} aria-hidden="true" /> Plan this hike
+                <ListChecks size={18} aria-hidden="true" /> {t('trail.planThisHike')}
               </HeroAction>
             </HeroActions>
           </HeroContent>
         </HeroInner>
       </Hero>
 
-      <FactsBand aria-label="Route facts">
+      <FactsBand aria-label={t('trail.routeFacts')}>
         <Facts>
           <div>
             <RouteIcon size={22} aria-hidden="true" />
-            <dt>Distance</dt>
-            <dd>{formatDistance(trail.lengthKm)}</dd>
+            <dt>{t('common.distance')}</dt>
+            <dd>{formatDistance(trail.lengthKm, localeTag)}</dd>
           </div>
           <div>
             <TrendingUp size={22} aria-hidden="true" />
-            <dt>Elevation gain</dt>
-            <dd>{formatElevation(trail.elevationGainMeters)}</dd>
+            <dt>{t('common.elevationGain')}</dt>
+            <dd>{formatElevation(trail.elevationGainMeters, localeTag)}</dd>
           </div>
           <div>
             <Clock size={22} aria-hidden="true" />
-            <dt>Estimated time</dt>
+            <dt>{t('trail.estimatedTime')}</dt>
             <dd>{trail.estimatedDuration}</dd>
           </div>
           <div>
             <Flag size={22} aria-hidden="true" />
-            <dt>High point</dt>
-            <dd>{formatElevation(highPoint)}</dd>
+            <dt>{t('trail.highPoint')}</dt>
+            <dd>{formatElevation(highPoint, localeTag)}</dd>
           </div>
         </Facts>
       </FactsBand>
 
       <GuideNavBand>
-        <GuideNav aria-label="On this hiking guide">
-          <a href="#route-overview">Overview</a>
-          {trail.guide && <a href="#planning">Planning</a>}
-          <a href="#route-map">Route map</a>
-          {galleryImages.length > 0 && <a href="#photos">Photos</a>}
-          <a href="#comments">Comments</a>
-          {mountain && <a href="#community-discussions">Community</a>}
-          <a href="#route-correction">Report incorrect information</a>
+        <GuideNav aria-label={t('trail.onThisGuide')}>
+          <a href="#route-overview">{t('trail.overview')}</a>
+          {trail.guide && <a href="#planning">{t('trail.planning')}</a>}
+          <a href="#route-map">{t('trail.routeMap')}</a>
+          {galleryImages.length > 0 && <a href="#photos">{t('trail.photos')}</a>}
+          <a href="#comments">{t('common.comments')}</a>
+          {mountain && <a href="#community-discussions">{t('navigation.community')}</a>}
+          <a href="#route-correction">{t('trail.reportIncorrect')}</a>
         </GuideNav>
       </GuideNavBand>
 
@@ -1115,14 +1127,14 @@ export function TrailDetailPage() {
             <Section id="route-overview" aria-labelledby="route-overview-heading">
               <SectionHeading>
                 <h2 id="route-overview-heading">
-                  <RouteIcon size={24} aria-hidden="true" /> Route overview
+                  <RouteIcon size={24} aria-hidden="true" /> {t('trail.routeOverview')}
                 </h2>
               </SectionHeading>
               <Lead>{trail.description ?? mountain?.description}</Lead>
               {lastReviewedDate && (
-                <ReviewDetails aria-label="Guide review information">
+                <ReviewDetails aria-label={t('trail.reviewInfo')}>
                   <span>
-                    <CalendarDays size={16} aria-hidden="true" /> Route information reviewed {lastReviewedDate}
+                    <CalendarDays size={16} aria-hidden="true" /> {t('trail.reviewed', { date: lastReviewedDate })}
                   </span>
                 </ReviewDetails>
               )}
@@ -1132,9 +1144,9 @@ export function TrailDetailPage() {
               <Section id="planning" aria-labelledby="planning-heading">
                 <SectionHeading>
                   <h2 id="planning-heading">
-                    <ListChecks size={24} aria-hidden="true" /> Plan your hike
+                    <ListChecks size={24} aria-hidden="true" /> {t('trail.planTitle')}
                   </h2>
-                  <p>Practical details to review before travelling to the trailhead.</p>
+                  <p>{t('trail.planIntro')}</p>
                 </SectionHeading>
                 {guideItems.length > 0 && (
                   <PlanningList>
@@ -1150,7 +1162,7 @@ export function TrailDetailPage() {
                 {trail.guide.beforeYouGo?.length > 0 && (
                   <BeforeYouGo>
                     <h3>
-                      <ListChecks size={19} aria-hidden="true" /> Before you go
+                      <ListChecks size={19} aria-hidden="true" /> {t('trail.beforeYouGo')}
                     </h3>
                     <Checklist>
                       {trail.guide.beforeYouGo.map((item) => (
@@ -1164,7 +1176,7 @@ export function TrailDetailPage() {
 
             <RouteSafety aria-labelledby="route-safety-heading">
               <h2 id="route-safety-heading">
-                <ShieldAlert size={22} aria-hidden="true" /> Route-specific safety
+                <ShieldAlert size={22} aria-hidden="true" /> {t('trail.routeSafety')}
               </h2>
               {trail.safetyNotes?.length > 0 && (
                 <SafetyList>
@@ -1173,23 +1185,23 @@ export function TrailDetailPage() {
                   ))}
                 </SafetyList>
               )}
-              <OfficialSafetyLinks aria-label="Official safety forecasts">
-                <a href="https://www.yr.no/en" target="_blank" rel="noreferrer">
-                  Official weather forecast (Yr) <ExternalLink size={15} aria-hidden="true" />
+              <OfficialSafetyLinks aria-label={t('trail.officialForecasts')}>
+                <a href={t('trail.officialWeatherUrl')} target="_blank" rel="noreferrer">
+                  {t('trail.officialWeather')} <ExternalLink size={15} aria-hidden="true" />
                 </a>
-                <a href="https://www.varsom.no/en/avalanches/" target="_blank" rel="noreferrer">
-                  Snow season: check avalanche conditions (Varsom) <ExternalLink size={15} aria-hidden="true" />
+                <a href={t('trail.avalancheUrl')} target="_blank" rel="noreferrer">
+                  {t('trail.avalanche')} <ExternalLink size={15} aria-hidden="true" />
                 </a>
               </OfficialSafetyLinks>
             </RouteSafety>
           </GuideColumn>
 
-          <ToolColumn aria-label="Hike tools">
+          <ToolColumn aria-label={t('trail.tools')}>
             <Suspense
               fallback={
                 <ToolFallback role="status">
-                  <strong>Summit check-in</strong>
-                  Loading account tools...
+                  <strong>{t('trail.summitCheckIn')}</strong>
+                  {t('trail.loadingTools')}
                 </ToolFallback>
               }
             >
@@ -1197,10 +1209,10 @@ export function TrailDetailPage() {
             </Suspense>
 
             {finishPointWeatherLocation ? (
-              <MountainWeatherPanel title="Summit weather" locations={[finishPointWeatherLocation]} compact />
+              <MountainWeatherPanel title={t('trail.summitWeather')} locations={[finishPointWeatherLocation]} compact />
             ) : (
               weatherLocationId && (
-                <MountainWeatherPanel title="Weather near this hike" locationIds={[weatherLocationId]} compact />
+                <MountainWeatherPanel title={t('trail.nearbyWeather')} locationIds={[weatherLocationId]} compact />
               )
             )}
           </ToolColumn>
@@ -1209,12 +1221,12 @@ export function TrailDetailPage() {
         <FullSection id="route-map" aria-labelledby="route-map-heading">
           <SectionHeading>
             <h2 id="route-map-heading">
-              <MapPin size={24} aria-hidden="true" /> Route map
+              <MapPin size={24} aria-hidden="true" /> {t('trail.routeMap')}
             </h2>
-            <p>Use the map to understand the route shape and trailhead area. Carry a separate map or navigation tool.</p>
+            <p>{t('trail.mapIntro')}</p>
           </SectionHeading>
           {trail.routeNote && <MapNote>{trail.routeNote}</MapNote>}
-          <Suspense fallback={<MapFallback role="status">Loading route map...</MapFallback>}>
+          <Suspense fallback={<MapFallback role="status">{t('trail.loadingMap')}</MapFallback>}>
             <TrailMap trail={trail} />
           </Suspense>
         </FullSection>
@@ -1223,9 +1235,9 @@ export function TrailDetailPage() {
           <FullSection id="photos" aria-labelledby="photos-heading">
             <SectionHeading>
               <h2 id="photos-heading">
-                <Camera size={24} aria-hidden="true" /> From the route
+                <Camera size={24} aria-hidden="true" /> {t('trail.photosTitle')}
               </h2>
-              <p>Views from the mountain and the surrounding landscape.</p>
+              <p>{t('trail.photosIntro')}</p>
             </SectionHeading>
             <TrailPhotoGallery
               images={galleryImages}
@@ -1234,14 +1246,14 @@ export function TrailDetailPage() {
           </FullSection>
         )}
 
-        <FullSection id="comments" aria-label="Hike comments">
+        <FullSection id="comments" aria-label={t('trail.commentsRegion')}>
           <Suspense
             fallback={
               <ToolFallback role="status">
                 <strong>
-                  <MessageCircle size={18} aria-hidden="true" /> Hike comments
+                  <MessageCircle size={18} aria-hidden="true" /> {t('trail.commentsRegion')}
                 </strong>
-                Loading comments...
+                {t('trail.loadingComments')}
               </ToolFallback>
             }
           >
@@ -1269,11 +1281,11 @@ export function TrailDetailPage() {
           <RelatedSection>
             <RelatedHeader>
               <div>
-                <h2 id="related-hikes-heading">Explore more Lofoten hikes</h2>
-                <p>Compare another route and find the right mountain for your next day out.</p>
+                <h2 id="related-hikes-heading">{t('trail.relatedTitle')}</h2>
+                <p>{t('trail.relatedIntro')}</p>
               </div>
               <Link to="/mountains">
-                View all hikes <ArrowRight size={18} aria-hidden="true" />
+                {t('trail.viewAllHikes')} <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </RelatedHeader>
             <RelatedGrid>

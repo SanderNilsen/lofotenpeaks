@@ -17,8 +17,10 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import { COMMUNITY_CATEGORIES, getCommunityMutationError } from '../../lib/communityForum.js';
 import { createCommunityDiscussion, getCommunityCategories } from '../../lib/supabase/communityApi.js';
 import { getRemoteMountainGuides } from '../../lib/supabase/api.js';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 
 export default function CommunityNewPage() {
+  const { locale, t } = useI18n();
   const { isLoading: authLoading, user } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -33,7 +35,7 @@ export default function CommunityNewPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides()]).then(([categoryResult, hikeResult]) => {
+    Promise.allSettled([getCommunityCategories(), getRemoteMountainGuides(locale)]).then(([categoryResult, hikeResult]) => {
       if (!active) return;
       if (categoryResult.status === 'fulfilled' && categoryResult.value.length > 0) {
         setCategories(categoryResult.value.map((category) => ({
@@ -48,26 +50,26 @@ export default function CommunityNewPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   if (authLoading) {
-    return <CommunityContent><StatusMessage role="status">Checking your account...</StatusMessage></CommunityContent>;
+    return <CommunityContent><StatusMessage role="status">{t('community.new.checking')}</StatusMessage></CommunityContent>;
   }
 
   if (!user) {
     return (
       <CommunityPageFrame>
-        <Seo title="Start a Community discussion" noIndex />
+        <Seo title={t('community.new.seoTitle')} noIndex />
         <CommunityContent>
           <CommunitySection>
             <CommunitySectionHeader>
               <div>
-                <h1>Sign in to start a discussion</h1>
-                <p>Anyone can browse Community. A Lofoten Peaks account is required to publish or reply.</p>
+                <h1>{t('community.new.signInTitle')}</h1>
+                <p>{t('community.new.signInText')}</p>
               </div>
             </CommunitySectionHeader>
             <CommunityCard>
-              <PrimaryAction to="/account">Sign in or create an account</PrimaryAction>
+              <PrimaryAction to="/account">{t('community.new.signInAction')}</PrimaryAction>
             </CommunityCard>
           </CommunitySection>
         </CommunityContent>
@@ -83,26 +85,26 @@ export default function CommunityNewPage() {
     } catch (error) {
       setStatus({
         type: 'error',
-        message: getCommunityMutationError(error, 'We could not publish this discussion. Please try again.'),
+        message: getCommunityMutationError(error, t('community.new.error'), t),
       });
     }
   }
 
   if (loadingOptions) {
-    return <CommunityContent><StatusMessage role="status">Preparing the discussion form...</StatusMessage></CommunityContent>;
+    return <CommunityContent><StatusMessage role="status">{t('community.new.preparing')}</StatusMessage></CommunityContent>;
   }
 
   return (
     <CommunityPageFrame>
-      <Seo title="Start a Community discussion" description="Ask a question or share a hiking experience with the Lofoten Peaks community." noIndex />
+      <Seo title={t('community.new.seoTitle')} description={t('community.new.seoDescription')} noIndex />
       <CommunityContent>
         <CommunitySection aria-labelledby="new-discussion-heading">
           <CommunitySectionHeader>
             <div>
-              <h1 id="new-discussion-heading">Start a discussion</h1>
-              <p>Ask a practical question or share useful experience from hiking in Lofoten.</p>
+              <h1 id="new-discussion-heading">{t('community.new.title')}</h1>
+              <p>{t('community.new.intro')}</p>
             </div>
-            <SecondaryAction to="/community"><ArrowLeft size={17} aria-hidden="true" /> Back to Community</SecondaryAction>
+            <SecondaryAction to="/community"><ArrowLeft size={17} aria-hidden="true" /> {t('community.new.back')}</SecondaryAction>
           </CommunitySectionHeader>
           <CommunityCard>
             <CommunityComposer

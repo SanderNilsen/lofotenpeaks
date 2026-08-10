@@ -26,6 +26,7 @@ import { LeaderboardPanel } from '../../components/community/LeaderboardPanel.js
 import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { ProfileAvatar } from '../../components/profile/ProfileAvatar.jsx';
 import { ProfileSummitCard } from '../../components/profile/ProfileSummitCard.jsx';
+import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { getSafePublicDisplayName, isEmailLike } from '../../lib/profile.js';
 import { isCurrentLegalAcceptance } from '../../lib/legal.js';
 import { STRAVA_SYNC_WINDOW_DAYS } from '../../lib/strava.js';
@@ -1029,54 +1030,39 @@ function profileFormFromProfile(profile) {
   };
 }
 
-function formatDate(value) {
-  const date = new Date(value);
-
-  if (!value || Number.isNaN(date.getTime())) {
-    return 'Date unavailable';
-  }
-
-  return new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
-}
-
-function formatStatus(value) {
-  if (!value) {
-    return 'Pending';
-  }
-
-  return value.charAt(0).toUpperCase() + value.slice(1).replaceAll('_', ' ');
+function formatStatus(value, t) {
+  const status = value || 'pending';
+  return t(`profile.statuses.${status}`, {
+    defaultValue: status.charAt(0).toUpperCase() + status.slice(1).replaceAll('_', ' '),
+  });
 }
 
 function relationValue(value) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function friendlyMutationError(error, fallback) {
+function friendlyMutationError(error, fallback, t) {
   const message = String(error?.message ?? '').toLowerCase();
 
   if (message.includes('network') || message.includes('fetch')) {
-    return 'We could not reach the service. Check your connection and try again.';
+    return t('profile.errors.network');
   }
 
   if (message.includes('accept the current terms')) {
-    return 'Review and accept the current Terms in Account settings before contributing.';
+    return t('profile.errors.acceptTerms');
   }
 
   return fallback;
 }
 
-function validateProfile(form) {
+function validateProfile(form, t) {
   const errors = {};
   const displayName = form.displayName.trim();
 
   if (displayName.length < 2 || displayName.length > 60) {
-    errors.displayName = 'Use between 2 and 60 characters.';
+    errors.displayName = t('profile.validation.displayNameLength');
   } else if (isEmailLike(displayName)) {
-    errors.displayName = 'Do not use an email address as your public display name.';
+    errors.displayName = t('profile.validation.displayNameEmail');
   }
 
   return errors;
@@ -1084,6 +1070,7 @@ function validateProfile(form) {
 
 export function ProfileDashboard() {
   const { user } = useAuth();
+  const { formatDate, formatNumber, locale, t } = useI18n();
   const userId = user?.id;
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedSection = ['overview', 'profile', 'contribute'].includes(searchParams.get('section'))
@@ -1140,7 +1127,7 @@ export function ProfileDashboard() {
       getUserCheckIns(userId),
       getUserHikes(userId),
       getUserComments(userId, { limit: 100 }),
-      getRemoteMountainGuides(),
+      getRemoteMountainGuides(locale),
       getMyLegalAcceptanceStatus(),
       getMyCommunityActivity(12),
     ]).then(([
@@ -1159,25 +1146,25 @@ export function ProfileDashboard() {
       const errors = {};
 
       if (profileResult.status === 'rejected') {
-        errors.profile = 'We could not load your profile details.';
+        errors.profile = t('profile.errors.loadProfile');
       }
       if (checkInsResult.status === 'rejected') {
-        errors.checkIns = 'We could not load your summit collection.';
+        errors.checkIns = t('profile.errors.loadSummits');
       }
       if (hikesResult.status === 'rejected') {
-        errors.hikes = 'We could not load your hike recommendations.';
+        errors.hikes = t('profile.errors.loadRecommendations');
       }
       if (commentsResult.status === 'rejected') {
-        errors.comments = 'We could not load your recent comments.';
+        errors.comments = t('profile.errors.loadComments');
       }
       if (guidesResult.status === 'rejected') {
-        errors.guides = 'We could not load hiking suggestions.';
+        errors.guides = t('profile.errors.loadGuides');
       }
       if (legalResult.status === 'rejected') {
-        errors.legal = 'We could not confirm your Terms acceptance.';
+        errors.legal = t('profile.errors.loadLegal');
       }
       if (communityResult.status === 'rejected') {
-        errors.community = 'We could not load your recent Community posts.';
+        errors.community = t('profile.errors.loadCommunity');
       }
 
       if (profileResult.status === 'fulfilled') {
@@ -1201,7 +1188,7 @@ export function ProfileDashboard() {
     return () => {
       isMounted = false;
     };
-  }, [reloadKey, userId]);
+  }, [locale, reloadKey, t, userId]);
 
   useEffect(() => {
     if (!userId) {
@@ -1222,7 +1209,7 @@ export function ProfileDashboard() {
           setStravaData((current) => ({
             ...current,
             isLoading: false,
-            error: 'We could not load your Strava connection. Please try again.',
+            error: t('profile.errors.loadStrava'),
           }));
         }
       });
@@ -1230,24 +1217,24 @@ export function ProfileDashboard() {
     return () => {
       isMounted = false;
     };
-  }, [reloadKey, userId]);
+  }, [reloadKey, t, userId]);
 
   useEffect(() => {
     const oauthResult = searchParams.get('strava');
 
     if (oauthResult === 'connected') {
-      setStravaStatus({ type: 'success', message: 'Strava is connected. You can now sync recent activities.' });
+      setStravaStatus({ type: 'success', message: t('profile.strava.connected') });
     } else if (oauthResult === 'denied') {
-      setStravaStatus({ type: 'idle', message: 'Strava connection was cancelled.' });
+      setStravaStatus({ type: 'idle', message: t('profile.strava.cancelled') });
     } else if (oauthResult === 'error') {
       setStravaStatus({
         type: 'error',
-        message: 'Strava could not be connected. Start the connection again or review the developer configuration.',
+        message: t('profile.strava.connectionError'),
       });
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
-  const profileValidation = useMemo(() => validateProfile(profileForm), [profileForm]);
+  const profileValidation = useMemo(() => validateProfile(profileForm, t), [profileForm, t]);
   const profileHasChanges = useMemo(
     () => JSON.stringify(profileForm) !== JSON.stringify(profileFormFromProfile(accountData.profile)),
     [accountData.profile, profileForm],
@@ -1318,7 +1305,7 @@ export function ProfileDashboard() {
           : existing.latestCheckInAt;
 
       collection.set(key, {
-        name: mountainRelation?.name ?? guide?.name ?? 'Lofoten summit',
+        name: mountainRelation?.name ?? guide?.name ?? t('profile.fallbackSummit'),
         slug: mountainRelation?.slug ?? guide?.slug,
         region: mountainRelation?.region ?? guide?.region,
         heightMeters: mountainRelation?.height_meters ?? guide?.heightMeters,
@@ -1334,48 +1321,48 @@ export function ProfileDashboard() {
     return [...collection.values()]
       .filter((summit) => summit.slug)
       .sort((a, b) => new Date(b.latestCheckInAt) - new Date(a.latestCheckInAt));
-  }, [accountData.guides.mountains, approvedCheckIns]);
+  }, [accountData.guides.mountains, approvedCheckIns, t]);
 
   const recentActivity = useMemo(() => {
     const checkIns = accountData.checkIns.map((checkIn) => {
       const mountain = relationValue(checkIn.mountains);
       const trail = relationValue(checkIn.trails);
-      const name = mountain?.name ?? trail?.name ?? 'a Lofoten summit';
+      const name = mountain?.name ?? trail?.name ?? t('profile.fallbackSummitLower');
       const slug = mountain?.slug;
 
       return {
         id: `check-in-${checkIn.id}`,
         type: 'check-in',
-        title: `Checked in at ${name}`,
+        title: t('profile.activity.checkedInAt', { name }),
         date: checkIn.checked_in_at,
         detail:
           checkIn.status === 'approved'
-            ? `${Number(checkIn.points) || 0} points earned`
-            : `${formatStatus(checkIn.status)} check-in`,
+            ? t('profile.activity.pointsEarned', { points: formatNumber(Number(checkIn.points) || 0) })
+            : t('profile.activity.checkInStatus', { status: formatStatus(checkIn.status, t) }),
         to: slug ? `/mountains/${slug}` : null,
       };
     });
     const comments = accountData.comments.map((comment) => {
       const mountain = relationValue(comment.mountains);
       const trail = relationValue(comment.trails);
-      const subject = mountain?.name ?? trail?.name ?? 'a hiking guide';
+      const subject = mountain?.name ?? trail?.name ?? t('profile.fallbackGuideLower');
       const slug = mountain?.slug;
 
       return {
         id: `comment-${comment.id}`,
         type: 'comment',
-        title: `Commented on ${subject}`,
+        title: t('profile.activity.commentedOn', { subject }),
         date: comment.created_at,
-        detail: `${formatStatus(comment.status)} comment`,
+        detail: t('profile.activity.commentStatus', { status: formatStatus(comment.status, t) }),
         to: slug ? `/mountains/${slug}` : null,
       };
     });
     const recommendations = accountData.hikes.map((hike) => ({
       id: `recommendation-${hike.id}`,
       type: 'recommendation',
-      title: `Recommended ${hike.title}`,
+      title: t('profile.activity.recommended', { title: hike.title }),
       date: hike.created_at,
-      detail: `${formatStatus(hike.status)} recommendation`,
+      detail: t('profile.activity.recommendationStatus', { status: formatStatus(hike.status, t) }),
       to: '/account?section=contribute',
     }));
     const communityPosts = accountData.communityActivity.map((activity) => ({
@@ -1383,13 +1370,13 @@ export function ProfileDashboard() {
       type: `community-${activity.activityType}`,
       title:
         activity.activityType === 'discussion'
-          ? `Started discussion: ${activity.title}`
-          : `Replied to: ${activity.title}`,
+          ? t('profile.activity.startedDiscussion', { title: activity.title })
+          : t('profile.activity.repliedTo', { title: activity.title }),
       date: activity.createdAt,
       detail:
         activity.activityType === 'discussion'
-          ? `${formatStatus(activity.status)} Community discussion`
-          : `${formatStatus(activity.status)} Community reply`,
+          ? t('profile.activity.discussionStatus', { status: formatStatus(activity.status, t) })
+          : t('profile.activity.replyStatus', { status: formatStatus(activity.status, t) }),
       to: activity.discussionId ? `/community/discussions/${activity.discussionId}` : '/community',
     }));
 
@@ -1397,35 +1384,35 @@ export function ProfileDashboard() {
       .filter((activity) => activity.date)
       .sort((a, b) => new Date(b.date) - new Date(a.date))
       .slice(0, 8);
-  }, [accountData.checkIns, accountData.comments, accountData.communityActivity, accountData.hikes]);
+  }, [accountData.checkIns, accountData.comments, accountData.communityActivity, accountData.hikes, formatNumber, t]);
 
   const contributionPreview = useMemo(() => {
     const comments = accountData.comments.map((comment) => {
       const mountain = relationValue(comment.mountains);
       const trail = relationValue(comment.trails);
-      const subject = mountain?.name ?? trail?.name ?? 'a hiking guide';
+      const subject = mountain?.name ?? trail?.name ?? t('profile.fallbackGuideLower');
 
       return {
         id: `comment-${comment.id}`,
-        title: `Commented on ${subject}`,
+        title: t('profile.activity.commentedOn', { subject }),
         date: comment.created_at,
         status: comment.status,
-        label: `${formatStatus(comment.status)} comment`,
+        label: t('profile.activity.commentStatus', { status: formatStatus(comment.status, t) }),
       };
     });
     const recommendations = accountData.hikes.map((hike) => ({
       id: `recommendation-${hike.id}`,
-      title: `Recommended ${hike.title}`,
+      title: t('profile.activity.recommended', { title: hike.title }),
       date: hike.created_at,
       status: hike.status,
-      label: `${formatStatus(hike.status)} recommendation`,
+      label: t('profile.activity.recommendationStatus', { status: formatStatus(hike.status, t) }),
     }));
 
     return [...comments, ...recommendations]
       .filter((activity) => activity.date)
       .sort((a, b) => new Date(b.date) - new Date(a.date))
       .slice(0, 3);
-  }, [accountData.comments, accountData.hikes]);
+  }, [accountData.comments, accountData.hikes, t]);
 
   const exploreGuides = useMemo(() => {
     const completedMountainIds = new Set(approvedCheckIns.map((checkIn) => checkIn.mountain_id));
@@ -1459,7 +1446,7 @@ export function ProfileDashboard() {
     if (
       ((accountSection === 'profile' && profileHasChanges) ||
         (accountSection === 'contribute' && hikeHasChanges)) &&
-      !window.confirm('Discard your unsaved changes and open another account section?')
+      !window.confirm(t('profile.confirmDiscard'))
     ) {
       return;
     }
@@ -1481,7 +1468,7 @@ export function ProfileDashboard() {
     setProfileTouched({ displayName: true, bio: true });
 
     if (Object.keys(profileValidation).length > 0) {
-      setProfileStatus({ type: 'error', message: 'Review the highlighted profile fields.' });
+      setProfileStatus({ type: 'error', message: t('profile.validation.reviewFields') });
       return;
     }
 
@@ -1498,11 +1485,11 @@ export function ProfileDashboard() {
         ...current,
         profile: updatedProfile,
       }));
-      setProfileStatus({ type: 'success', message: 'Your profile has been updated.' });
+      setProfileStatus({ type: 'success', message: t('profile.messages.profileUpdated') });
     } catch (error) {
       setProfileStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not save your profile. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.saveProfile'), t),
       });
     }
   }
@@ -1512,7 +1499,7 @@ export function ProfileDashboard() {
     const title = hikeForm.title.trim();
 
     if (title.length < 4) {
-      setHikeStatus({ type: 'error', message: 'Use a clear title with at least 4 characters.' });
+      setHikeStatus({ type: 'error', message: t('profile.validation.recommendationTitle') });
       return;
     }
 
@@ -1528,12 +1515,12 @@ export function ProfileDashboard() {
       setHikeForm(initialHikeForm);
       setHikeStatus({
         type: 'success',
-        message: 'Your hike recommendation has been sent for review.',
+        message: t('profile.messages.recommendationSent'),
       });
     } catch (error) {
       setHikeStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not send your recommendation. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.sendRecommendation'), t),
       });
     }
   }
@@ -1544,17 +1531,17 @@ export function ProfileDashboard() {
     try {
       const nextStatus = await acceptCurrentLegalDocuments();
       setAccountData((current) => ({ ...current, legalStatus: nextStatus, errors: { ...current.errors, legal: null } }));
-      setLegalStatus({ type: 'success', message: 'Your acceptance has been recorded.' });
+      setLegalStatus({ type: 'success', message: t('profile.messages.legalRecorded') });
     } catch (error) {
       setLegalStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not record your acceptance. Reload and try again.'),
+        message: friendlyMutationError(error, t('profile.errors.recordLegal'), t),
       });
     }
   }
 
   async function handleDeleteComment(comment) {
-    if (!window.confirm('Delete this comment from the public hike page?')) {
+    if (!window.confirm(t('profile.confirmDeleteComment'))) {
       return;
     }
 
@@ -1566,14 +1553,16 @@ export function ProfileDashboard() {
         ...current,
         comments: current.comments.filter((item) => item.id !== comment.id),
       }));
-      setManagementStatus({ type: 'success', message: 'Comment deleted.' });
+      setManagementStatus({ type: 'success', message: t('profile.messages.commentDeleted') });
     } catch (error) {
-      setManagementStatus({ type: 'error', message: 'We could not delete that comment. Please try again.' });
+      setManagementStatus({ type: 'error', message: t('profile.errors.deleteComment') });
     }
   }
 
   async function handleWithdrawHike(hike) {
-    const wording = hike.status === 'approved' ? 'Remove this published recommendation?' : 'Delete this recommendation?';
+    const wording = hike.status === 'approved'
+      ? t('profile.confirmRemovePublishedRecommendation')
+      : t('profile.confirmDeleteRecommendation');
 
     if (!window.confirm(wording)) {
       return;
@@ -1584,9 +1573,9 @@ export function ProfileDashboard() {
     try {
       await withdrawHikeRecommendation(hike.id);
       setAccountData((current) => ({ ...current, hikes: current.hikes.filter((item) => item.id !== hike.id) }));
-      setHikeStatus({ type: 'success', message: 'Recommendation removed.' });
+      setHikeStatus({ type: 'success', message: t('profile.messages.recommendationRemoved') });
     } catch (error) {
-      setHikeStatus({ type: 'error', message: 'We could not remove that recommendation. Please try again.' });
+      setHikeStatus({ type: 'error', message: t('profile.errors.removeRecommendation') });
     }
   }
 
@@ -1594,11 +1583,11 @@ export function ProfileDashboard() {
     event.preventDefault();
 
     if (deleteConfirmation !== 'DELETE') {
-      setSessionStatus({ type: 'error', message: 'Type DELETE exactly to confirm permanent account deletion.' });
+      setSessionStatus({ type: 'error', message: t('profile.validation.deleteConfirmation') });
       return;
     }
 
-    if (!window.confirm('Permanently delete your account and associated profile, check-ins, comments, and recommendations?')) {
+    if (!window.confirm(t('profile.confirmDeleteAccount'))) {
       return;
     }
 
@@ -1617,14 +1606,14 @@ export function ProfileDashboard() {
       setSessionStatus({
         type: 'error',
         message: recentSignInRequired
-          ? 'For security, sign out and sign in again, then retry deletion within 15 minutes.'
-          : 'We could not delete your account. Please try again or email contact@lofotenpeaks.no.',
+          ? t('profile.errors.recentSignIn')
+          : t('profile.errors.deleteAccount'),
       });
     }
   }
 
   async function handleSignOut() {
-    if ((profileHasChanges || hikeHasChanges) && !window.confirm('Sign out and discard your unsaved changes?')) {
+    if ((profileHasChanges || hikeHasChanges) && !window.confirm(t('profile.confirmSignOut'))) {
       return;
     }
 
@@ -1635,7 +1624,7 @@ export function ProfileDashboard() {
     } catch (error) {
       setSessionStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not sign you out. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.signOut'), t),
       });
     }
   }
@@ -1654,13 +1643,13 @@ export function ProfileDashboard() {
     } catch (error) {
       setStravaStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not start the Strava connection. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.startStrava'), t),
       });
     }
   }
 
   async function handleSyncStrava() {
-    setStravaStatus({ type: 'loading', message: 'Synchronizing your recent Strava activities...' });
+    setStravaStatus({ type: 'loading', message: t('profile.strava.syncing') });
 
     try {
       const result = await syncStravaActivities();
@@ -1668,36 +1657,38 @@ export function ProfileDashboard() {
       setStravaStatus({
         type: 'success',
         message: summary?.newSuggestions
-          ? `${summary.newSuggestions} new summit ${summary.newSuggestions === 1 ? 'suggestion is' : 'suggestions are'} ready to review.`
-          : 'Synchronization finished. No new summit suggestions were found.',
+          ? t(summary.newSuggestions === 1 ? 'profile.strava.newSuggestionOne' : 'profile.strava.newSuggestionMany', {
+              count: formatNumber(summary.newSuggestions),
+            })
+          : t('profile.strava.noNewSuggestions'),
       });
       setReloadKey((current) => current + 1);
     } catch (error) {
       setStravaStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not synchronize Strava activities. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.syncStrava'), t),
       });
     }
   }
 
   async function handleDisconnectStrava() {
-    if (!window.confirm('Disconnect Strava and remove synchronized activity data and pending suggestions?')) {
+    if (!window.confirm(t('profile.strava.disconnectConfirm'))) {
       return;
     }
 
-    setStravaStatus({ type: 'loading', message: 'Disconnecting Strava...' });
+    setStravaStatus({ type: 'loading', message: t('profile.strava.disconnecting') });
 
     try {
       const result = await disconnectStrava();
       setStravaData({ connection: { connected: false }, suggestions: [], isLoading: false, error: '' });
       setStravaStatus({
         type: result?.warning ? 'error' : 'success',
-        message: result?.warning || 'Strava has been disconnected and synchronized activity data was removed.',
+        message: result?.warning || t('profile.strava.disconnected'),
       });
     } catch (error) {
       setStravaStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not disconnect Strava. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.disconnectStrava'), t),
       });
     }
   }
@@ -1716,14 +1707,16 @@ export function ProfileDashboard() {
         type: result?.status === 'already_checked_in' ? 'idle' : 'success',
         message:
           result?.status === 'already_checked_in'
-            ? 'You already have a check-in for this summit on the activity date.'
-            : `Check-in confirmed for ${suggestion.mountain?.name ?? 'the summit'}.`,
+            ? t('profile.strava.alreadyCheckedIn')
+            : t('profile.strava.checkInConfirmed', {
+                name: suggestion.mountain?.name ?? t('profile.fallbackSummitLower'),
+              }),
       });
       setReloadKey((current) => current + 1);
     } catch (error) {
       setStravaStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not confirm that summit suggestion. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.confirmSuggestion'), t),
       });
     } finally {
       setActiveSuggestionId(null);
@@ -1740,11 +1733,11 @@ export function ProfileDashboard() {
         ...current,
         suggestions: current.suggestions.filter((item) => item.id !== suggestion.id),
       }));
-      setStravaStatus({ type: 'success', message: 'The summit suggestion was dismissed.' });
+      setStravaStatus({ type: 'success', message: t('profile.strava.suggestionDismissed') });
     } catch (error) {
       setStravaStatus({
         type: 'error',
-        message: friendlyMutationError(error, 'We could not dismiss that suggestion. Please try again.'),
+        message: friendlyMutationError(error, t('profile.errors.dismissSuggestion'), t),
       });
     } finally {
       setActiveSuggestionId(null);
@@ -1768,14 +1761,14 @@ export function ProfileDashboard() {
   return (
     <Page>
       <Seo
-        title="Your Lofoten adventures"
-        description="Review your private Lofoten Peaks hiking progress and manage your account."
+        title={t('profile.seoTitle')}
+        description={t('profile.seoDescription')}
         canonicalPath="/account"
         noIndex
       />
       <PageIntro>
-        <h1>{firstName ? `Welcome back, ${firstName}` : 'Your Lofoten adventures'}</h1>
-        <p>Track your summits, revisit your hikes, and continue exploring Lofoten.</p>
+        <h1>{firstName ? t('profile.welcomeBack', { name: firstName }) : t('profile.pageTitle')}</h1>
+        <p>{t('profile.intro')}</p>
       </PageIntro>
 
       <Dashboard>
@@ -1788,27 +1781,27 @@ export function ProfileDashboard() {
               <IdentityMeta>
                 {accountData.profile?.created_at && (
                   <span>
-                    <CalendarDays size={15} aria-hidden="true" /> Member since{' '}
+                    <CalendarDays size={15} aria-hidden="true" /> {t('profile.memberSince')}{' '}
                     {formatDate(accountData.profile.created_at)}
                   </span>
                 )}
                 <span>
-                  <ShieldCheck size={15} aria-hidden="true" /> Signed-in account dashboard
+                  <ShieldCheck size={15} aria-hidden="true" /> {t('profile.privateDashboard')}
                 </span>
               </IdentityMeta>
             </IdentityCopy>
           </ProfileIdentity>
           <HeaderActions>
             <PrimaryButton type="button" onClick={() => selectSection('profile')}>
-              <UserCircle size={18} aria-hidden="true" /> Edit profile
+              <UserCircle size={18} aria-hidden="true" /> {t('profile.editProfile')}
             </PrimaryButton>
             <SecondaryButton
               type="button"
               disabled={accountData.isLoading || profileHasChanges || hikeHasChanges}
-              title={profileHasChanges || hikeHasChanges ? 'Save or discard changes before refreshing.' : undefined}
+              title={profileHasChanges || hikeHasChanges ? t('profile.refreshBlocked') : undefined}
               onClick={reloadAccount}
             >
-              <RefreshCw size={18} aria-hidden="true" /> Refresh
+              <RefreshCw size={18} aria-hidden="true" /> {t('profile.refresh')}
             </SecondaryButton>
           </HeaderActions>
         </ProfileHeader>
@@ -1819,7 +1812,7 @@ export function ProfileDashboard() {
           </Message>
         )}
 
-        <AccountNav role="tablist" aria-label="Account sections">
+        <AccountNav role="tablist" aria-label={t('profile.accountSections')}>
           <AccountNavButton
             id="account-tab-overview"
             role="tab"
@@ -1829,7 +1822,7 @@ export function ProfileDashboard() {
             aria-controls="account-panel-overview"
             onClick={() => selectSection('overview')}
           >
-            Overview
+            {t('profile.tabs.overview')}
           </AccountNavButton>
           <AccountNavButton
             id="account-tab-profile"
@@ -1840,7 +1833,7 @@ export function ProfileDashboard() {
             aria-controls="account-panel-profile"
             onClick={() => selectSection('profile')}
           >
-            Settings
+            {t('profile.tabs.settings')}
           </AccountNavButton>
           <AccountNavButton
             id="account-tab-contribute"
@@ -1851,7 +1844,7 @@ export function ProfileDashboard() {
             aria-controls="account-panel-contribute"
             onClick={() => selectSection('contribute')}
           >
-            Recommend
+            {t('profile.tabs.recommend')}
           </AccountNavButton>
         </AccountNav>
 
@@ -1865,28 +1858,28 @@ export function ProfileDashboard() {
             <Section aria-labelledby="progress-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="progress-heading">Your progress</h2>
-                  <p>A concise view of your approved summit visits and community activity.</p>
+                  <h2 id="progress-heading">{t('profile.progress.title')}</h2>
+                  <p>{t('profile.progress.intro')}</p>
                 </div>
               </SectionHeader>
               <Stats>
                 <div>
-                  <dt>Summits reached</dt>
-                  <dd>{accountData.isLoading ? '-' : accountStats.summits}</dd>
+                  <dt>{t('profile.progress.summitsReached')}</dt>
+                  <dd>{accountData.isLoading ? '-' : formatNumber(accountStats.summits)}</dd>
                 </div>
                 <div>
-                  <dt>Total check-ins</dt>
-                  <dd>{accountData.isLoading ? '-' : accountStats.checkIns}</dd>
+                  <dt>{t('profile.progress.totalCheckIns')}</dt>
+                  <dd>{accountData.isLoading ? '-' : formatNumber(accountStats.checkIns)}</dd>
                 </div>
                 <div>
-                  <dt>Points</dt>
-                  <dd>{accountData.isLoading ? '-' : accountStats.points}</dd>
-                  <small>Earned from approved summit check-ins.</small>
+                  <dt>{t('common.points')}</dt>
+                  <dd>{accountData.isLoading ? '-' : formatNumber(accountStats.points)}</dd>
+                  <small>{t('profile.progress.pointsHint')}</small>
                 </div>
                 <div>
-                  <dt>Recommendations</dt>
-                  <dd>{accountData.isLoading ? '-' : accountStats.recommendations}</dd>
-                  <small>Hike recommendations sent for review.</small>
+                  <dt>{t('profile.progress.recommendations')}</dt>
+                  <dd>{accountData.isLoading ? '-' : formatNumber(accountStats.recommendations)}</dd>
+                  <small>{t('profile.progress.recommendationsHint')}</small>
                 </div>
               </Stats>
             </Section>
@@ -1894,12 +1887,12 @@ export function ProfileDashboard() {
             <Section aria-labelledby="summits-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="summits-heading">Your summit collection</h2>
-                  <p>Mountains where you have completed an approved summit check-in.</p>
+                  <h2 id="summits-heading">{t('profile.summitCollection.title')}</h2>
+                  <p>{t('profile.summitCollection.intro')}</p>
                 </div>
               </SectionHeader>
               {accountData.isLoading && (
-                <LoadingGrid aria-label="Loading your summit collection" role="status">
+                <LoadingGrid aria-label={t('profile.summitCollection.loading')} role="status">
                   <LoadingBlock aria-hidden="true" />
                   <LoadingBlock aria-hidden="true" />
                   <LoadingBlock aria-hidden="true" />
@@ -1907,18 +1900,18 @@ export function ProfileDashboard() {
               )}
               {!accountData.isLoading && accountData.errors.checkIns && (
                 <LoadError $error role="alert">
-                  <span>{accountData.errors.checkIns} Please try again.</span>
+                  <span>{accountData.errors.checkIns}</span>
                   <SecondaryButton type="button" onClick={reloadAccount}>
-                    <RefreshCw size={17} aria-hidden="true" /> Retry
+                    <RefreshCw size={17} aria-hidden="true" /> {t('common.retry')}
                   </SecondaryButton>
                 </LoadError>
               )}
               {!accountData.isLoading && !accountData.errors.checkIns && summitCollection.length === 0 && (
                 <EmptyState>
-                  <h3>Your first summit is waiting</h3>
-                  <p>Explore a hiking guide and check in when you reach the summit.</p>
+                  <h3>{t('profile.summitCollection.emptyTitle')}</h3>
+                  <p>{t('profile.summitCollection.emptyText')}</p>
                   <PrimaryButton as={Link} to="/mountains">
-                    <Compass size={18} aria-hidden="true" /> Find a hike
+                    <Compass size={18} aria-hidden="true" /> {t('profile.findHike')}
                   </PrimaryButton>
                 </EmptyState>
               )}
@@ -1931,7 +1924,7 @@ export function ProfileDashboard() {
                   </SummitGrid>
                   {summitCollection.length > 6 && (
                     <SecondaryButton type="button" onClick={() => setShowAllSummits((current) => !current)}>
-                      {showAllSummits ? 'Show fewer summits' : 'View all summits'}
+                      {showAllSummits ? t('profile.summitCollection.showFewer') : t('profile.summitCollection.viewAll')}
                     </SecondaryButton>
                   )}
                 </>
@@ -1941,8 +1934,8 @@ export function ProfileDashboard() {
             <Section aria-labelledby="achievements-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="achievements-heading">Achievements</h2>
-                  <p>Milestones from approved summits and contributions, designed around steady and responsible exploration.</p>
+                  <h2 id="achievements-heading">{t('profile.achievementsTitle')}</h2>
+                  <p>{t('profile.achievementsIntro')}</p>
                 </div>
               </SectionHeader>
               <AchievementsPanel currentUserId={userId} />
@@ -1951,23 +1944,23 @@ export function ProfileDashboard() {
             <Section aria-labelledby="activity-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="activity-heading">Recent activity</h2>
-                  <p>Your latest check-ins, hike comments, recommendations, and Community posts.</p>
+                  <h2 id="activity-heading">{t('profile.recent.title')}</h2>
+                  <p>{t('profile.recent.intro')}</p>
                 </div>
               </SectionHeader>
               <TwoColumnLayout>
                 <ActivityPanel>
-                  <h3>Latest updates</h3>
-                  {accountData.isLoading && <p role="status">Loading recent activity...</p>}
+                  <h3>{t('profile.recent.latest')}</h3>
+                  {accountData.isLoading && <p role="status">{t('profile.recent.loading')}</p>}
                   {!accountData.isLoading && activityErrors && (
-                    <Message $error role="alert">Some recent activity could not be loaded.</Message>
+                    <Message $error role="alert">{t('profile.recent.loadError')}</Message>
                   )}
                   {!accountData.isLoading && recentActivity.length === 0 && (
                     <EmptyState>
-                      <h3>Build your hiking history</h3>
-                      <p>Your check-ins and contributions will appear here as you explore Lofoten.</p>
+                      <h3>{t('profile.recent.emptyTitle')}</h3>
+                      <p>{t('profile.recent.emptyText')}</p>
                       <TextAction to="/mountains">
-                        Explore hikes <ArrowRight size={17} aria-hidden="true" />
+                        {t('profile.exploreHikes')} <ArrowRight size={17} aria-hidden="true" />
                       </TextAction>
                     </EmptyState>
                   )}
@@ -2002,26 +1995,26 @@ export function ProfileDashboard() {
             <Section aria-labelledby="contributions-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="contributions-heading">Your contributions</h2>
-                  <p>Comments and route ideas you have shared with Lofoten Peaks.</p>
+                  <h2 id="contributions-heading">{t('profile.contributions.title')}</h2>
+                  <p>{t('profile.contributions.intro')}</p>
                 </div>
                 {accountData.hikes.length > 0 && (
                   <SecondaryButton type="button" onClick={() => selectSection('contribute')}>
-                    View recommendations
+                    {t('profile.contributions.viewRecommendations')}
                   </SecondaryButton>
                 )}
               </SectionHeader>
               {!accountData.isLoading && (accountData.errors.comments || accountData.errors.hikes) && (
                 <Message $error role="alert">
-                  Some contributions could not be loaded. Refresh the page to try again.
+                  {t('profile.contributions.loadError')}
                 </Message>
               )}
               {!accountData.isLoading && !accountData.errors.comments && !accountData.errors.hikes && contributionPreview.length === 0 && (
                 <EmptyState>
-                  <h3>Share local hiking knowledge</h3>
-                  <p>Recommend a hike for review or add a useful comment to an existing guide.</p>
+                  <h3>{t('profile.contributions.emptyTitle')}</h3>
+                  <p>{t('profile.contributions.emptyText')}</p>
                   <PrimaryButton type="button" onClick={() => selectSection('contribute')}>
-                    <MapIcon size={18} aria-hidden="true" /> Recommend a hike
+                    <MapIcon size={18} aria-hidden="true" /> {t('profile.recommendHike')}
                   </PrimaryButton>
                 </EmptyState>
               )}
@@ -2043,15 +2036,15 @@ export function ProfileDashboard() {
             <Section aria-labelledby="explore-heading">
               <SectionHeader>
                 <div>
-                  <h2 id="explore-heading">Continue exploring</h2>
-                  <p>Published Lofoten hiking guides not yet in your summit collection.</p>
+                  <h2 id="explore-heading">{t('profile.explore.title')}</h2>
+                  <p>{t('profile.explore.intro')}</p>
                 </div>
                 <TextAction to="/mountains">
-                  Explore more hikes <ArrowRight size={17} aria-hidden="true" />
+                  {t('profile.explore.more')} <ArrowRight size={17} aria-hidden="true" />
                 </TextAction>
               </SectionHeader>
               {accountData.errors.guides ? (
-                <Message $error role="alert">{accountData.errors.guides} Please try again.</Message>
+                <Message $error role="alert">{accountData.errors.guides}</Message>
               ) : exploreGuides.length > 0 ? (
                 <ExploreGrid>
                   {exploreGuides.map(({ mountain, trail }) => (
@@ -2060,10 +2053,10 @@ export function ProfileDashboard() {
                 </ExploreGrid>
               ) : (
                 <EmptyState>
-                  <h3>Choose your next Lofoten hike</h3>
-                  <p>Browse all published guides and find a route that suits today&apos;s conditions.</p>
+                  <h3>{t('profile.explore.emptyTitle')}</h3>
+                  <p>{t('profile.explore.emptyText')}</p>
                   <PrimaryButton as={Link} to="/mountains">
-                    <Compass size={18} aria-hidden="true" /> Explore hikes
+                    <Compass size={18} aria-hidden="true" /> {t('profile.exploreHikes')}
                   </PrimaryButton>
                 </EmptyState>
               )}
@@ -2082,16 +2075,16 @@ export function ProfileDashboard() {
               <ProfileColumn>
                 <ProfileEditCard>
                 <ToolIntro>
-                  <h2>Edit profile</h2>
-                  <p>Your display name and biography are stored as public profile details.</p>
+                  <h2>{t('profile.settings.editTitle')}</h2>
+                  <p>{t('profile.settings.editIntro')}</p>
                 </ToolIntro>
                 {!accountData.isLoading && accountData.errors.profile && (
-                  <Message $error role="alert">{accountData.errors.profile} Refresh before editing.</Message>
+                  <Message $error role="alert">{accountData.errors.profile} {t('profile.settings.refreshBeforeEditing')}</Message>
                 )}
                 <Form onSubmit={handleProfileUpdate} noValidate>
                   <FormFields>
                     <FullField $invalid={profileTouched.displayName && profileValidation.displayName}>
-                      <label htmlFor="profile-display-name">Display name</label>
+                      <label htmlFor="profile-display-name">{t('profile.settings.displayName')}</label>
                       <input
                         id="profile-display-name"
                         type="text"
@@ -2108,13 +2101,13 @@ export function ProfileDashboard() {
                         onBlur={() => setProfileTouched((current) => ({ ...current, displayName: true }))}
                         onChange={(event) => updateProfileForm('displayName', event.target.value)}
                       />
-                      <small id="profile-display-name-help">Shown on comments and the leaderboard. Do not use your email.</small>
+                      <small id="profile-display-name-help">{t('profile.settings.displayNameHint')}</small>
                       {profileTouched.displayName && profileValidation.displayName && (
                         <FieldError id="profile-display-name-error">{profileValidation.displayName}</FieldError>
                       )}
                     </FullField>
                     <FullField>
-                      <label htmlFor="profile-bio">Biography</label>
+                      <label htmlFor="profile-bio">{t('profile.settings.biography')}</label>
                       <textarea
                         id="profile-bio"
                         maxLength="280"
@@ -2125,7 +2118,9 @@ export function ProfileDashboard() {
                         aria-describedby="profile-bio-help"
                         onChange={(event) => updateProfileForm('bio', event.target.value)}
                       />
-                      <small id="profile-bio-help">A short public introduction about your hiking interests. {profileForm.bio.length}/280 characters.</small>
+                      <small id="profile-bio-help">
+                        {t('profile.settings.biographyHint', { count: formatNumber(profileForm.bio.length) })}
+                      </small>
                     </FullField>
                   </FormFields>
                   <ButtonRow>
@@ -2139,7 +2134,7 @@ export function ProfileDashboard() {
                       }
                     >
                       <Save size={18} aria-hidden="true" />
-                      {profileStatus.type === 'loading' ? 'Saving...' : 'Save profile'}
+                      {profileStatus.type === 'loading' ? t('profile.settings.saving') : t('profile.settings.saveProfile')}
                     </PrimaryButton>
                     <SecondaryButton
                       type="button"
@@ -2150,7 +2145,7 @@ export function ProfileDashboard() {
                         setProfileStatus({ type: 'idle', message: '' });
                       }}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </SecondaryButton>
                   </ButtonRow>
                   {profileStatus.message && (
@@ -2165,13 +2160,16 @@ export function ProfileDashboard() {
                 </Form>
                 </ProfileEditCard>
 
-                <ProfileCommentsCard aria-label="Manage your comments">
+                <ProfileCommentsCard aria-label={t('profile.settings.manageComments')}>
                   <ToolIntro>
-                    <h2>Manage comments</h2>
-                    <p>Deleted comments disappear from public hiking guides.</p>
+                    <h2>{t('profile.settings.manageComments')}</h2>
+                    <p>{t('profile.settings.commentsIntro')}</p>
                   </ToolIntro>
                   {accountData.comments.length === 0 ? (
-                    <EmptyState><h3>No comments to manage</h3><p>Your route comments will appear here.</p></EmptyState>
+                    <EmptyState>
+                      <h3>{t('profile.settings.noComments')}</h3>
+                      <p>{t('profile.settings.noCommentsText')}</p>
+                    </EmptyState>
                   ) : (
                     <ManagementList>
                       {accountData.comments.map((comment) => {
@@ -2180,11 +2178,11 @@ export function ProfileDashboard() {
                         return (
                           <li key={comment.id}>
                             <div>
-                              <strong>{mountain?.name ?? trail?.name ?? 'Hiking guide'}</strong>
+                              <strong>{mountain?.name ?? trail?.name ?? t('profile.fallbackGuide')}</strong>
                               <span>{formatDate(comment.created_at)} | {comment.body}</span>
                             </div>
                             <DangerButton type="button" onClick={() => handleDeleteComment(comment)}>
-                              <Trash2 size={16} aria-hidden="true" /> Delete
+                              <Trash2 size={16} aria-hidden="true" /> {t('common.delete')}
                             </DangerButton>
                           </li>
                         );
@@ -2197,21 +2195,21 @@ export function ProfileDashboard() {
               <ProfileColumn>
                 <ProfileAccountCard>
                   <ToolIntro>
-                    <h2>Account settings</h2>
-                    <p>Private details used to access your account.</p>
+                    <h2>{t('profile.settings.accountTitle')}</h2>
+                    <p>{t('profile.settings.accountIntro')}</p>
                   </ToolIntro>
                   <AccountDetails>
                     <div>
-                      <dt>Email address</dt>
+                      <dt>{t('profile.settings.emailAddress')}</dt>
                       <dd>{user.email}</dd>
                     </div>
                     <div>
-                      <dt>Email status</dt>
-                      <dd>{user.email_confirmed_at ? 'Verified' : 'Confirmation pending'}</dd>
+                      <dt>{t('profile.settings.emailStatus')}</dt>
+                      <dd>{user.email_confirmed_at ? t('profile.settings.verified') : t('profile.settings.confirmationPending')}</dd>
                     </div>
                   </AccountDetails>
                   <Message>
-                    <ShieldCheck size={18} aria-hidden="true" /> Your email is private and is not shown on public community features.
+                    <ShieldCheck size={18} aria-hidden="true" /> {t('profile.settings.emailPrivate')}
                   </Message>
                   <SecondaryButton
                     type="button"
@@ -2219,7 +2217,7 @@ export function ProfileDashboard() {
                     onClick={handleSignOut}
                   >
                     <LogOut size={18} aria-hidden="true" />
-                    {sessionStatus.type === 'loading' ? 'Signing out...' : 'Sign out'}
+                    {sessionStatus.type === 'loading' ? t('profile.settings.signingOut') : t('profile.settings.signOut')}
                   </SecondaryButton>
                 </ProfileAccountCard>
 
@@ -2227,13 +2225,12 @@ export function ProfileDashboard() {
                   <ToolIntro>
                     <h2 id="strava-settings-heading">Strava</h2>
                     <p>
-                      Optionally compare activity routes from the previous {STRAVA_SYNC_WINDOW_DAYS} days with
-                      published summits. Every match requires your confirmation before it becomes a check-in.
+                      {t('profile.strava.intro', { days: STRAVA_SYNC_WINDOW_DAYS })}
                     </p>
-                    <p><strong>An active Strava subscription is required to connect and synchronize activities.</strong></p>
+                    <p><strong>{t('profile.strava.subscription')}</strong></p>
                   </ToolIntro>
 
-                  {stravaData.isLoading && <p role="status">Loading Strava connection...</p>}
+                  {stravaData.isLoading && <p role="status">{t('profile.strava.loading')}</p>}
                   {!stravaData.isLoading && stravaData.error && (
                     <Message $error role="alert">
                       {stravaData.error}
@@ -2244,7 +2241,7 @@ export function ProfileDashboard() {
                     <StravaConnectButton
                       type="button"
                       aria-busy={stravaStatus.type === 'loading'}
-                      aria-label={stravaStatus.type === 'loading' ? 'Connecting with Strava' : 'Connect with Strava'}
+                      aria-label={stravaStatus.type === 'loading' ? t('profile.strava.connecting') : t('profile.strava.connect')}
                       disabled={stravaStatus.type === 'loading'}
                       onClick={handleConnectStrava}
                     >
@@ -2262,11 +2259,11 @@ export function ProfileDashboard() {
                       <StravaIdentity>
                         <span aria-hidden="true"><Activity size={21} /></span>
                         <div>
-                          <strong>{stravaData.connection.athleteName || 'Connected Strava athlete'}</strong>
+                          <strong>{stravaData.connection.athleteName || t('profile.strava.connectedAthlete')}</strong>
                           <small>
                             {stravaData.connection.lastSyncedAt
-                              ? `Last synchronized ${formatDate(stravaData.connection.lastSyncedAt)}`
-                              : 'No activities synchronized yet'}
+                              ? t('profile.strava.lastSynced', { date: formatDate(stravaData.connection.lastSyncedAt) })
+                              : t('profile.strava.notSynced')}
                           </small>
                         </div>
                       </StravaIdentity>
@@ -2276,14 +2273,14 @@ export function ProfileDashboard() {
                           disabled={stravaStatus.type === 'loading'}
                           onClick={handleSyncStrava}
                         >
-                          <RefreshCw size={18} aria-hidden="true" /> Sync recent activities
+                          <RefreshCw size={18} aria-hidden="true" /> {t('profile.strava.sync')}
                         </PrimaryButton>
                         <SecondaryButton
                           type="button"
                           disabled={stravaStatus.type === 'loading'}
                           onClick={handleDisconnectStrava}
                         >
-                          <Unlink size={18} aria-hidden="true" /> Disconnect
+                          <Unlink size={18} aria-hidden="true" /> {t('profile.strava.disconnect')}
                         </SecondaryButton>
                       </ButtonRow>
                     </>
@@ -2302,18 +2299,20 @@ export function ProfileDashboard() {
                   {stravaData.connection?.connected && stravaData.suggestions.length > 0 && (
                     <div>
                       <ToolIntro>
-                        <h3>Suggested check-ins</h3>
-                        <p>Review each GPS route match before adding it to your summit history.</p>
+                        <h3>{t('profile.strava.suggestionsTitle')}</h3>
+                        <p>{t('profile.strava.suggestionsIntro')}</p>
                       </ToolIntro>
                       <SuggestionList>
                         {stravaData.suggestions.map((suggestion) => (
                           <li key={suggestion.id}>
                             <div>
-                              <h3>{suggestion.mountain?.name ?? 'Lofoten summit'}</h3>
+                              <h3>{suggestion.mountain?.name ?? t('profile.fallbackSummit')}</h3>
                               <p>
-                                Your {suggestion.activity?.activityName ?? 'Strava activity'} on{' '}
-                                {formatDate(suggestion.activityStartedAt)} passed within{' '}
-                                {Math.round(suggestion.minimumDistanceMeters)} metres of the summit.
+                                {t('profile.strava.suggestionDetail', {
+                                  activity: suggestion.activity?.activityName ?? t('profile.strava.activity'),
+                                  date: formatDate(suggestion.activityStartedAt),
+                                  distance: formatNumber(Math.round(suggestion.minimumDistanceMeters)),
+                                })}
                               </p>
                             </div>
                             <SuggestionActions>
@@ -2323,14 +2322,14 @@ export function ProfileDashboard() {
                                 onClick={() => handleConfirmStravaSuggestion(suggestion)}
                               >
                                 <CheckCircle2 size={17} aria-hidden="true" />
-                                {activeSuggestionId === suggestion.id ? 'Confirming...' : 'Confirm check-in'}
+                                {activeSuggestionId === suggestion.id ? t('profile.strava.confirming') : t('profile.strava.confirmCheckIn')}
                               </PrimaryButton>
                               <SecondaryButton
                                 type="button"
                                 disabled={Boolean(activeSuggestionId)}
                                 onClick={() => handleDismissStravaSuggestion(suggestion)}
                               >
-                                Dismiss
+                                {t('profile.strava.dismiss')}
                               </SecondaryButton>
                             </SuggestionActions>
                           </li>
@@ -2342,21 +2341,21 @@ export function ProfileDashboard() {
 
                 <ProfileLegalCard>
                   <ToolIntro>
-                    <h2>Terms and privacy</h2>
-                    <p>Community actions require current Terms acceptance and a recorded policy acknowledgement.</p>
+                    <h2>{t('profile.legal.title')}</h2>
+                    <p>{t('profile.legal.intro')}</p>
                   </ToolIntro>
                   {accountData.errors.legal && <Message $error role="alert">{accountData.errors.legal}</Message>}
                   {!accountData.errors.legal && isCurrentLegalAcceptance(accountData.legalStatus) ? (
                     <Message>
-                      <ShieldCheck size={18} aria-hidden="true" /> Current documents recorded on{' '}
-                      {formatDate(accountData.legalStatus.termsAcceptedAt)}.
+                      <ShieldCheck size={18} aria-hidden="true" />{' '}
+                      {t('profile.legal.recordedOn', { date: formatDate(accountData.legalStatus.termsAcceptedAt) })}
                     </Message>
                   ) : (
                     <>
                       <p>
-                        Review the <Link to="/terms">Terms of Service</Link> and{' '}
-                        <Link to="/privacy">Privacy Policy</Link>. Continuing with the button below records the document
-                        versions and server time.
+                        {t('profile.legal.reviewBefore')}{' '}
+                        <Link to="/terms">{t('navigation.terms')}</Link> {t('profile.legal.and')}{' '}
+                        <Link to="/privacy">{t('navigation.privacy')}</Link>. {t('profile.legal.reviewAfter')}
                       </p>
                       <PrimaryButton
                         type="button"
@@ -2364,7 +2363,7 @@ export function ProfileDashboard() {
                         onClick={handleAcceptLegal}
                       >
                         <ShieldCheck size={18} aria-hidden="true" />
-                        {legalStatus.type === 'loading' ? 'Recording...' : 'Record current documents'}
+                        {legalStatus.type === 'loading' ? t('profile.legal.recording') : t('profile.legal.record')}
                       </PrimaryButton>
                     </>
                   )}
@@ -2377,15 +2376,12 @@ export function ProfileDashboard() {
 
                 <ProfileDangerCard>
                   <ToolIntro>
-                    <h3>Delete your account</h3>
-                    <p>
-                      This permanently deletes your account, profile, check-ins and location evidence, comments, and hike
-                      recommendations. Limited security or moderation records may be retained where necessary.
-                    </p>
+                    <h3>{t('profile.danger.title')}</h3>
+                    <p>{t('profile.danger.intro')}</p>
                   </ToolIntro>
                   <Form onSubmit={handleDeleteAccount}>
                     <ConfirmationField>
-                      <label htmlFor="delete-account-confirmation">Type DELETE to confirm</label>
+                      <label htmlFor="delete-account-confirmation">{t('profile.danger.confirmLabel')}</label>
                       <input
                         id="delete-account-confirmation"
                         value={deleteConfirmation}
@@ -2398,7 +2394,7 @@ export function ProfileDashboard() {
                       type="submit"
                       disabled={deleteConfirmation !== 'DELETE' || sessionStatus.type === 'loading'}
                     >
-                      <Trash2 size={18} aria-hidden="true" /> Permanently delete account
+                      <Trash2 size={18} aria-hidden="true" /> {t('profile.danger.deleteAction')}
                     </DangerButton>
                   </Form>
                 </ProfileDangerCard>
@@ -2426,12 +2422,12 @@ export function ProfileDashboard() {
             <ToolGrid>
               <ToolCard>
                 <ToolIntro>
-                  <h2>Recommend a hike</h2>
-                  <p>Share a route idea for review. It will not appear publicly unless an administrator approves it.</p>
+                  <h2>{t('profile.recommend.title')}</h2>
+                  <p>{t('profile.recommend.intro')}</p>
                 </ToolIntro>
                 <Form onSubmit={handleHikeSubmit}>
                   <Field>
-                    <label htmlFor="hike-title">Hike title</label>
+                    <label htmlFor="hike-title">{t('profile.recommend.hikeTitle')}</label>
                     <input
                       id="hike-title"
                       type="text"
@@ -2443,24 +2439,24 @@ export function ProfileDashboard() {
                       aria-describedby="hike-title-help"
                       onChange={(event) => updateHikeForm('title', event.target.value)}
                     />
-                    <small id="hike-title-help">Use a clear mountain, route, or viewpoint name.</small>
+                    <small id="hike-title-help">{t('profile.recommend.titleHint')}</small>
                   </Field>
                   <Field>
-                    <label htmlFor="hike-difficulty">Suggested difficulty</label>
+                    <label htmlFor="hike-difficulty">{t('profile.recommend.difficulty')}</label>
                     <select
                       id="hike-difficulty"
                       value={hikeForm.difficulty}
                       disabled={accountData.isLoading || hikeStatus.type === 'loading'}
                       onChange={(event) => updateHikeForm('difficulty', event.target.value)}
                     >
-                      <option value="easy">Easy</option>
-                      <option value="moderate">Moderate</option>
-                      <option value="hard">Hard</option>
-                      <option value="expert">Expert</option>
+                      <option value="easy">{t('difficulty.easy.label')}</option>
+                      <option value="moderate">{t('difficulty.moderate.label')}</option>
+                      <option value="hard">{t('difficulty.hard.label')}</option>
+                      <option value="expert">{t('difficulty.expert.label')}</option>
                     </select>
                   </Field>
                   <Field>
-                    <label htmlFor="hike-description">What should hikers know?</label>
+                    <label htmlFor="hike-description">{t('profile.recommend.description')}</label>
                     <textarea
                       id="hike-description"
                       maxLength="1200"
@@ -2469,14 +2465,16 @@ export function ProfileDashboard() {
                       aria-describedby="hike-description-help"
                       onChange={(event) => updateHikeForm('body', event.target.value)}
                     />
-                    <small id="hike-description-help">Optional route conditions, access, season, or safety context. {hikeForm.body.length}/1200 characters.</small>
+                    <small id="hike-description-help">
+                      {t('profile.recommend.descriptionHint', { count: formatNumber(hikeForm.body.length) })}
+                    </small>
                   </Field>
                   <PrimaryButton
                     type="submit"
                     disabled={accountData.isLoading || hikeStatus.type === 'loading'}
                   >
                     <Send size={18} aria-hidden="true" />
-                    {hikeStatus.type === 'loading' ? 'Sending...' : 'Send recommendation'}
+                    {hikeStatus.type === 'loading' ? t('profile.recommend.sending') : t('profile.recommend.send')}
                   </PrimaryButton>
                   {hikeStatus.message && (
                     <Message
@@ -2492,17 +2490,17 @@ export function ProfileDashboard() {
 
               <ToolCard>
                 <ToolIntro>
-                  <h2>Your recommendations</h2>
-                  <p>Review status for the hike ideas you have submitted.</p>
+                  <h2>{t('profile.recommend.yoursTitle')}</h2>
+                  <p>{t('profile.recommend.yoursIntro')}</p>
                 </ToolIntro>
-                {accountData.isLoading && <p role="status">Loading recommendations...</p>}
+                {accountData.isLoading && <p role="status">{t('profile.recommend.loading')}</p>}
                 {!accountData.isLoading && accountData.errors.hikes && (
                   <Message $error role="alert">{accountData.errors.hikes}</Message>
                 )}
                 {!accountData.isLoading && !accountData.errors.hikes && accountData.hikes.length === 0 && (
                   <EmptyState>
-                    <h3>No recommendations yet</h3>
-                    <p>Your submitted hike ideas will appear here with their review status.</p>
+                    <h3>{t('profile.recommend.emptyTitle')}</h3>
+                    <p>{t('profile.recommend.emptyText')}</p>
                   </EmptyState>
                 )}
                 {!accountData.isLoading && accountData.hikes.length > 0 && (
@@ -2511,13 +2509,13 @@ export function ProfileDashboard() {
                       <li key={hike.id}>
                         <strong>{hike.title}</strong>
                         <SubmissionMeta>
-                          <span>{formatStatus(hike.difficulty)} | {formatDate(hike.created_at)}</span>
-                          <StatusBadge $status={hike.status}>{formatStatus(hike.status)}</StatusBadge>
+                          <span>{t(`difficulty.${hike.difficulty}.label`, { defaultValue: formatStatus(hike.difficulty, t) })} | {formatDate(hike.created_at)}</span>
+                          <StatusBadge $status={hike.status}>{formatStatus(hike.status, t)}</StatusBadge>
                         </SubmissionMeta>
                         {hike.body && <p>{hike.body}</p>}
                         <DangerButton type="button" onClick={() => handleWithdrawHike(hike)}>
                           <Trash2 size={16} aria-hidden="true" />
-                          {hike.status === 'approved' ? 'Remove' : 'Delete'}
+                          {hike.status === 'approved' ? t('profile.recommend.remove') : t('common.delete')}
                         </DangerButton>
                       </li>
                     ))}

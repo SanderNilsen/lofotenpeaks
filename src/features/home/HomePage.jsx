@@ -604,10 +604,29 @@ export function HomePage() {
         canonicalPath="/"
         structuredData={{
           '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'Lofoten Peaks',
-          url: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
-          description: pageDescription,
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': 'https://lofotenpeaks.no/#website',
+              name: 'Lofoten Peaks',
+              url: 'https://lofotenpeaks.no/',
+              inLanguage: ['nb-NO', 'en-US'],
+            },
+            {
+              '@type': 'WebPage',
+              '@id': `https://lofotenpeaks.no${getLocalizedPath('/', locale)}#webpage`,
+              url: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
+              name: `${t('homepage.seoTitle')} | Lofoten Peaks`,
+              description: pageDescription,
+              inLanguage: locale === 'nb' ? 'nb-NO' : 'en-US',
+              isPartOf: { '@id': 'https://lofotenpeaks.no/#website' },
+              primaryImageOfPage: {
+                '@type': 'ImageObject',
+                url: 'https://lofotenpeaks.no/images/homebanner.jpg',
+                caption: t('seo.defaultImageAlt'),
+              },
+            },
+          ],
         }}
       />
 

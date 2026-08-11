@@ -989,11 +989,13 @@ export function TrailDetailPage() {
     })}`;
   const canonicalPath = `/mountains/${trail.slug}`;
   const localizedCanonicalPath = getLocalizedPath(canonicalPath, locale);
+  const seoTitle = trail.seoTitle ?? mountain?.seoTitle ?? t('trail.seoTitle', { name: trail.name });
+  const seoImageUrl = new URL(heroImage?.src ?? '/images/homebanner.jpg', 'https://lofotenpeaks.no').href;
 
   return (
     <Page>
       <Seo
-        title={trail.seoTitle ?? mountain?.seoTitle ?? t('trail.seoTitle', { name: trail.name })}
+        title={seoTitle}
         description={seoDescription}
         image={heroImage?.src}
         imageAlt={heroImage?.alt}
@@ -1001,25 +1003,43 @@ export function TrailDetailPage() {
         canonicalPath={canonicalPath}
         structuredData={{
           '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
+          '@graph': [
             {
-              '@type': 'ListItem',
-              position: 1,
-              name: t('trail.home'),
-              item: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
+              '@type': 'WebPage',
+              '@id': `https://lofotenpeaks.no${localizedCanonicalPath}#webpage`,
+              url: `https://lofotenpeaks.no${localizedCanonicalPath}`,
+              name: `${seoTitle} | Lofoten Peaks`,
+              description: seoDescription,
+              inLanguage: locale === 'nb' ? 'nb-NO' : 'en-US',
+              isPartOf: { '@id': 'https://lofotenpeaks.no/#website' },
+              primaryImageOfPage: {
+                '@type': 'ImageObject',
+                url: seoImageUrl,
+                caption: heroImage?.alt ?? trail.name,
+              },
             },
             {
-              '@type': 'ListItem',
-              position: 2,
-              name: t('navigation.hikes'),
-              item: `https://lofotenpeaks.no${getLocalizedPath('/mountains', locale)}`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: trail.name,
-              item: `https://lofotenpeaks.no${localizedCanonicalPath}`,
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: t('trail.home'),
+                  item: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: t('navigation.hikes'),
+                  item: `https://lofotenpeaks.no${getLocalizedPath('/mountains', locale)}`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: trail.name,
+                  item: `https://lofotenpeaks.no${localizedCanonicalPath}`,
+                },
+              ],
             },
           ],
         }}

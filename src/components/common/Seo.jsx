@@ -106,7 +106,7 @@ export function Seo({
     setMeta('meta[name="description"]', { name: 'description', content: resolvedDescription });
     setMeta('meta[name="robots"]', {
       name: 'robots',
-      content: noIndex ? 'noindex, nofollow' : 'index, follow',
+      content: noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
     });
     setMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: siteName });
     setMeta('meta[property="og:type"]', { property: 'og:type', content: type });
@@ -114,6 +114,7 @@ export function Seo({
     setMeta('meta[property="og:title"]', { property: 'og:title', content: fullTitle });
     setMeta('meta[property="og:description"]', { property: 'og:description', content: resolvedDescription });
     setMeta('meta[property="og:image"]', { property: 'og:image', content: absoluteImage });
+    setMeta('meta[property="og:image:secure_url"]', { property: 'og:image:secure_url', content: absoluteImage });
     setMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: resolvedImageAlt });
     setMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
     setMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });

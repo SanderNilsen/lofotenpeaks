@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # Refresh sitemap and static route metadata after guides are published in the admin panel.
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -78,4 +81,3 @@ jobs:
         continue-on-error: true
         run: |
           ssh -p 22 "$SSH_USERNAME@$SSH_HOST" 'command -v cache-purge >/dev/null 2>&1 && cache-purge || true'
- 

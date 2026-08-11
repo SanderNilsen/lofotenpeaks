@@ -3,6 +3,12 @@
   RewriteBase /
 
   RewriteRule ^index\.html$ - [L]
+
+  # Serve build-generated SEO shells at clean client-side routes.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]

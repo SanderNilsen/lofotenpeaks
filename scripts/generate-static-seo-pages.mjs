@@ -374,7 +374,7 @@ function outputPathFor(pagePath, locale) {
     return resolve('dist/en/index.html');
   }
 
-  return resolve(`dist/${path.replace(/^\//, '').replace(/\/$/, '')}.html`);
+  return resolve(`dist/_seo/${path.replace(/^\//, '').replace(/\/$/, '')}.html`);
 }
 
 async function writePage(template, page, locale) {

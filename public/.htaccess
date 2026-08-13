@@ -4,10 +4,9 @@
 
   RewriteRule ^index\.html$ - [L]
 
-  # Serve build-generated SEO shells at clean client-side routes.
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.+?)/?$ $1.html [L]
+  # Serve build-generated SEO shells without creating public route directories.
+  RewriteCond %{DOCUMENT_ROOT}/_seo/$1.html -f
+  RewriteRule ^(.+?)/?$ _seo/$1.html [L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

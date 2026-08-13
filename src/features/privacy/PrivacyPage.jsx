@@ -396,7 +396,6 @@ const tocItems = [
   ['location-gpx', 'Location and GPX data'],
   ['cookies', 'Cookies and storage'],
   ['providers', 'Service providers'],
-  ['transfers', 'International transfers'],
   ['retention', 'Retention'],
   ['deletion', 'Account deletion'],
   ['security', 'Security'],
@@ -416,7 +415,6 @@ const norwegianTocItems = [
   ['location-gpx', 'Posisjon og GPX-data'],
   ['cookies', 'Informasjonskapsler og lagring'],
   ['providers', 'Tjenesteleverandører'],
-  ['transfers', 'Overføring utenfor EØS'],
   ['retention', 'Lagringstid'],
   ['deletion', 'Sletting av konto'],
   ['security', 'Sikkerhet'],
@@ -1064,25 +1062,8 @@ export function PrivacyPage() {
             </p>
           </Section>
 
-          <Section id="transfers">
-            <h2>9. International data transfers</h2>
-            <p>
-              Some providers may process or permit remote access to personal data outside Norway or the European
-              Economic Area. The repository alone cannot establish the production project region, contractual entity,
-              support-access locations, subprocessors, or the controller&apos;s signed data-processing agreements.
-            </p>
-            <p>
-              Before publication, the controller must verify and document each relevant transfer. Depending on the
-              destination and provider, an appropriate safeguard may be an adequacy decision, the EU–US Data Privacy
-              Framework for an eligible certified recipient, the European Commission&apos;s Standard Contractual
-              Clauses, and any necessary additional safeguards and transfer assessment. No safeguard is asserted here
-              until the owner verifies the production contracts and settings. This verification now also includes the
-              Strava developer account, contracting entity, and API data-processing terms.
-            </p>
-          </Section>
-
           <Section id="retention">
-            <h2>10. Data retention</h2>
+            <h2>9. Data retention</h2>
             <p>
               The current application and SQL files do not implement automated retention jobs for user records. Until
               the owner sets and applies a retention schedule, the following criteria describe current behavior:
@@ -1200,7 +1181,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="deletion">
-            <h2>11. Account deletion and removing contributions</h2>
+            <h2>10. Account deletion and removing contributions</h2>
             <p>
               The account page lets you remove your own comments and withdraw your hike recommendations. Community pages
               let you edit or delete your own discussions and replies. Deleted Community content is anonymised and may
@@ -1234,7 +1215,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="security">
-            <h2>12. Data security</h2>
+            <h2>11. Data security</h2>
             <p>
               The application uses Supabase authentication, row-level database policies, role-restricted admin
               functions, structural separation of precise check-in evidence, versioned server-side Terms records, a
@@ -1252,7 +1233,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="rights">
-            <h2>13. Your GDPR rights</h2>
+            <h2>12. Your GDPR rights</h2>
             <p>Depending on the circumstances and applicable exceptions, you may have the right to:</p>
             <ul>
               <li>access personal data held about you and receive a copy;</li>
@@ -1280,7 +1261,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="complaints">
-            <h2>14. Complaints</h2>
+            <h2>13. Complaints</h2>
             <p>
               Please contact the controller first so the concern can be investigated. You also have the right to lodge
               a complaint with the Norwegian Data Protection Authority, Datatilsynet.
@@ -1295,7 +1276,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="children">
-            <h2>15. Children</h2>
+            <h2>14. Children</h2>
             <p>
               The public hiking guide is intended for a general audience. The account and community features have not
               been designed specifically for children, and the current registration flow has no age check or parental
@@ -1315,7 +1296,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="external-content">
-            <h2>16. External links and content</h2>
+            <h2>15. External links and content</h2>
             <p>
               Route maps use OpenStreetMap tiles and weather panels call Open-Meteo from your browser. Following an
               image-credit, provider-policy, Strava authorization, or other external link takes you to a service that
@@ -1324,7 +1305,7 @@ export function PrivacyPage() {
           </Section>
 
           <Section id="changes">
-            <h2>17. Changes to this policy</h2>
+            <h2>16. Changes to this policy</h2>
             <p>
               This policy may be updated when features, providers, legal requirements, or data practices change. The
               “Last updated” date will be revised. Material changes affecting account users should be communicated
@@ -1760,23 +1741,8 @@ function NorwegianPrivacyPage() {
             <p>Eksterne bildekrediteringslenker, blant annet til Unsplash, sender bare data når du selv åpner lenken.</p>
           </Section>
 
-          <Section id="transfers">
-            <h2>9. Overføring utenfor Norge og EØS</h2>
-            <p>
-              Noen leverandører kan behandle eller gi fjernaksess til personopplysninger utenfor Norge eller EØS.
-              Koden alene viser ikke produksjonsregion, avtalepart, supportsteder, underleverandører eller inngåtte
-              databehandleravtaler.
-            </p>
-            <p>
-              Eieren må bekrefte og dokumentere hver relevant overføring. Aktuelle garantier kan være en
-              adekvansbeslutning, EU-US Data Privacy Framework for en kvalifisert sertifisert mottaker,
-              EU-kommisjonens standard personvernbestemmelser og nødvendige tilleggstiltak. Ingen bestemt garanti
-              hevdes her før produksjonsavtaler og innstillinger er verifisert.
-            </p>
-          </Section>
-
           <Section id="retention">
-            <h2>10. Lagringstid</h2>
+            <h2>9. Lagringstid</h2>
             <p>
               Applikasjonen har ikke automatiske sletterutiner for alle brukerposter. Inntil eieren fastsetter og
               gjennomfører en full lagringsplan, gjelder følgende kriterier:
@@ -1804,7 +1770,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="deletion">
-            <h2>11. Sletting av konto og bidrag</h2>
+            <h2>10. Sletting av konto og bidrag</h2>
             <p>
               Kontosiden lar deg slette egne kommentarer og trekke egne turforslag. I Community kan du redigere eller
               slette egne diskusjoner og svar. Slettet Community-innhold anonymiseres, og en nøytral plassholder kan
@@ -1827,7 +1793,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="security">
-            <h2>12. Informasjonssikkerhet</h2>
+            <h2>11. Informasjonssikkerhet</h2>
             <p>
               Løsningen bruker Supabase-autentisering, radbaserte tilgangsregler, rollebeskyttede
               administratorfunksjoner, separat lagring av nøyaktig posisjonsbevis, privat GPX-lager, filtype- og
@@ -1842,7 +1808,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="rights">
-            <h2>13. Rettighetene dine etter GDPR</h2>
+            <h2>12. Rettighetene dine etter GDPR</h2>
             <p>Avhengig av situasjonen og gjeldende unntak kan du ha rett til å:</p>
             <ul>
               <li>få innsyn i og kopi av personopplysningene dine;</li>
@@ -1861,7 +1827,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="complaints">
-            <h2>14. Klager</h2>
+            <h2>13. Klager</h2>
             <p>
               Kontakt gjerne Lofoten Peaks først slik at saken kan undersøkes. Du har også rett til å klage til
               Datatilsynet.
@@ -1876,7 +1842,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="children">
-            <h2>15. Barn</h2>
+            <h2>14. Barn</h2>
             <p>
               Den offentlige turguiden er laget for et allment publikum. Konto- og fellesskapsfunksjonene er ikke
               utviklet spesielt for barn, og registreringen har ingen alderskontroll eller prosess for
@@ -1891,7 +1857,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="external-content">
-            <h2>16. Eksterne lenker og innhold</h2>
+            <h2>15. Eksterne lenker og innhold</h2>
             <p>
               Kart bruker OpenStreetMap-fliser, og værpanelet henter data fra Open-Meteo. Når du åpner en
               bildekreditering, leverandørpolicy, Strava-godkjenning eller annen ekstern lenke, besøker du en tjeneste
@@ -1900,7 +1866,7 @@ function NorwegianPrivacyPage() {
           </Section>
 
           <Section id="changes">
-            <h2>17. Endringer i erklæringen</h2>
+            <h2>16. Endringer i erklæringen</h2>
             <p>
               Erklæringen kan oppdateres ved endringer i funksjoner, leverandører, lovkrav eller behandlingspraksis.
               Datoen for siste oppdatering endres. Vesentlige endringer for kontobrukere bør varsles tydelig på

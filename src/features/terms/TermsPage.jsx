@@ -234,7 +234,6 @@ const tocItems = [
   ['external-services', 'External services'],
   ['termination', 'Suspension and termination'],
   ['changes', 'Changes'],
-  ['governing-law', 'Governing law'],
   ['contact', 'Contact'],
 ];
 
@@ -251,7 +250,6 @@ const norwegianTocItems = [
   ['external-services', 'Eksterne tjenester'],
   ['termination', 'Begrensning og avslutning'],
   ['changes', 'Endringer'],
-  ['governing-law', 'Lovvalg'],
   ['contact', 'Kontakt'],
 ];
 
@@ -365,7 +363,7 @@ export function TermsPage() {
               Accounts are personal and must not be sold or transferred. The current website does not provide
               a self-service password-reset interface. You can delete your account from Account settings after a recent
               sign-in and deliberate confirmation. Account assistance can be requested through the contact address in
-              section 14. Personal data is handled as described in the <Link to="/privacy">Privacy Policy</Link>.
+              section 13. Personal data is handled as described in the <Link to="/privacy">Privacy Policy</Link>.
             </p>
           </Section>
 
@@ -523,7 +521,7 @@ export function TermsPage() {
               You may stop using the service at any time. Account settings provide controls to delete comments, withdraw
               hike recommendations, and delete the account after recent authentication. Community pages let authors edit
               or delete their own discussions and replies. A deleted discussion is removed from public listings while a
-              neutral placeholder may remain so existing replies retain their context. Contact the address in section 14
+              neutral placeholder may remain so existing replies retain their context. Contact the address in section 13
               to request deletion of an individual check-in or if a self-service action fails. Handling and retention of
               personal data after termination are described in the <Link to="/privacy">Privacy Policy</Link>.
             </p>
@@ -549,18 +547,8 @@ export function TermsPage() {
             </p>
           </Section>
 
-          <Section id="governing-law">
-            <h2>13. Governing Law</h2>
-            <p>
-              These Terms are governed by Norwegian law. Mandatory consumer protections and rights to bring a claim in
-              another competent forum remain unaffected. The parties should first try to resolve a dispute by
-              contacting each other in writing. If it cannot be resolved, it may be brought before the competent courts
-              under applicable procedural law.
-            </p>
-          </Section>
-
           <Section id="contact">
-            <h2>14. Contact Information</h2>
+            <h2>13. Contact Information</h2>
             <p>Questions, content reports, and account-related requests can be sent to:</p>
             <ContactDetails>
               <strong>Lofoten Peaks</strong>
@@ -663,7 +651,7 @@ function NorwegianTermsPage() {
             <p>
               Kontoer er personlige og kan ikke selges eller overføres. Nettstedet har foreløpig ingen egen
               selvbetjent funksjon for glemt passord. Kontoen kan slettes fra Innstillinger etter nylig innlogging og
-              tydelig bekreftelse. Du kan be om hjelp via kontaktadressen i punkt 14. Personopplysninger behandles som
+              tydelig bekreftelse. Du kan be om hjelp via kontaktadressen i punkt 13. Personopplysninger behandles som
               forklart i <Link to="/privacy">personvernerklæringen</Link>.
             </p>
           </Section>
@@ -813,7 +801,7 @@ function NorwegianTermsPage() {
               Du kan slutte å bruke tjenesten når som helst. Innstillinger lar deg slette kommentarer, trekke
               turforslag og slette kontoen etter nylig autentisering. Community-forfattere kan redigere og slette egne
               diskusjoner og svar. En nøytral plassholder kan beholdes etter sletting når andre brukeres svar ellers
-              mister sammenhengen. Kontakt adressen i punkt 14 for å slette en enkelt innsjekking eller få hjelp hvis en
+              mister sammenhengen. Kontakt adressen i punkt 13 for å slette en enkelt innsjekking eller få hjelp hvis en
               selvbetjent handling mislykkes. Videre behandling følger{' '}
               <Link to="/privacy">personvernerklæringen</Link>.
             </p>
@@ -838,17 +826,8 @@ function NorwegianTermsPage() {
             </p>
           </Section>
 
-          <Section id="governing-law">
-            <h2>13. Lovvalg</h2>
-            <p>
-              Vilkårene reguleres av norsk rett. Ufravikelige forbrukerrettigheter og retten til å reise sak i et annet
-              kompetent verneting påvirkes ikke. Partene bør først forsøke å løse en tvist skriftlig. Hvis den ikke
-              løses, kan saken bringes inn for kompetent domstol etter gjeldende prosessregler.
-            </p>
-          </Section>
-
           <Section id="contact">
-            <h2>14. Kontakt</h2>
+            <h2>13. Kontakt</h2>
             <p>Spørsmål, innholdsrapporter og kontoforespørsler kan sendes til:</p>
             <ContactDetails>
               <strong>Lofoten Peaks</strong>

@@ -9,6 +9,7 @@ import {
   reviewAdminRouteCorrection,
 } from '../../lib/supabase/api.js';
 import { getAdminCommunityReports, moderateAdminCommunityContent } from '../../lib/supabase/communityApi.js';
+import { getGuidePath, getSafeHttpUrl } from '../../lib/urlSafety.js';
 import { theme } from '../../styles/theme.js';
 
 const Workspace = styled.section`
@@ -473,7 +474,7 @@ export function AdminModerationPanel() {
                 )}
                 <NoteField>
                   Private moderator note (required for a final action)
-                  <textarea value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
+                  <textarea maxLength={2000} value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
                 </NoteField>
                 <Actions>
                   {report.report_status === 'open' && (
@@ -545,13 +546,13 @@ export function AdminModerationPanel() {
                 {report.details && <p><strong>Report details:</strong> {report.details}</p>}
                 {report.resolution_note && <p><strong>Previous decision note:</strong> {report.resolution_note}</p>}
                 {report.trail_slug && (
-                  <TrailLink to={`/mountains/${report.trail_slug}`} target="_blank" rel="noreferrer">
+                  <TrailLink to={getGuidePath(report.trail_slug)} target="_blank" rel="noopener noreferrer">
                     Open {report.trail_name ?? 'hike'} <ExternalLink size={15} aria-hidden="true" />
                   </TrailLink>
                 )}
                 <NoteField>
                   Decision note (required for a final action)
-                  <textarea value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
+                  <textarea maxLength={2000} value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
                 </NoteField>
                 <Actions>
                   {report.report_status === 'open' && (
@@ -629,7 +630,7 @@ export function AdminModerationPanel() {
                 {hike.body && <p>{hike.body}</p>}
                 <NoteField>
                   Decision note (required)
-                  <textarea value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
+                  <textarea maxLength={2000} value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
                 </NoteField>
                 <Actions>
                   {!removalRequested && (
@@ -683,17 +684,21 @@ export function AdminModerationPanel() {
                   </ItemMeta>
                 </div>
                 <p>{correction.details}</p>
-                {correction.source_url && (
-                  <SourceLink href={correction.source_url} target="_blank" rel="noreferrer">
+                {getSafeHttpUrl(correction.source_url, 500) && (
+                  <SourceLink
+                    href={getSafeHttpUrl(correction.source_url, 500)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Review submitted source <ExternalLink size={15} aria-hidden="true" />
                   </SourceLink>
                 )}
-                <TrailLink to={`/mountains/${correction.trail_slug}`} target="_blank" rel="noreferrer">
+                <TrailLink to={getGuidePath(correction.trail_slug)} target="_blank" rel="noopener noreferrer">
                   Open guide <ExternalLink size={15} aria-hidden="true" />
                 </TrailLink>
                 <NoteField>
                   Resolution note (required to accept or reject)
-                  <textarea value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
+                  <textarea maxLength={2000} value={notes[key] ?? ''} onChange={(event) => updateNote(key, event.target.value)} />
                 </NoteField>
                 <Actions>
                   <ActionButton

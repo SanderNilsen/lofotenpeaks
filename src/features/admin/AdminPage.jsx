@@ -39,6 +39,7 @@ import {
   uploadAdminTrailGpx,
 } from '../../lib/supabase/api.js';
 import { getRoutePointCount, parseGpxToLineString } from '../../lib/gpx.js';
+import { getGuidePath } from '../../lib/urlSafety.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { AdminModerationPanel } from './AdminModerationPanel.jsx';
@@ -1049,6 +1050,7 @@ const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_GPX_SIZE_BYTES = 2 * 1024 * 1024;
 const MIN_CHECK_IN_RADIUS_METERS = 25;
 const MAX_CHECK_IN_RADIUS_METERS = 200;
+const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const initialForm = {
   mountainId: '',
@@ -1258,8 +1260,8 @@ function isValidCoordinate(value, min, max) {
 }
 
 function validateGuidePayload(payload) {
-  if (!payload.slug) {
-    throw new Error('Add a valid slug before saving.');
+  if (!GUIDE_SLUG_PATTERN.test(payload.slug) || payload.slug.length > 80) {
+    throw new Error('Use a slug of up to 80 lowercase letters, numbers, and single hyphens.');
   }
 
   if (!payload.heroImagePath) {
@@ -2140,7 +2142,7 @@ export function AdminPage() {
 
       {!isConfigured && (
         <Panel>
-          <Message>Supabase is not connected. Add the Vite Supabase environment variables first.</Message>
+          <Message>The administration service is temporarily unavailable.</Message>
         </Panel>
       )}
 
@@ -2226,6 +2228,7 @@ export function AdminPage() {
                 <Search size={17} aria-hidden="true" />
                 <input
                   type="search"
+                  maxLength="100"
                   value={guideQuery}
                   placeholder="Search name, region, or slug"
                   aria-label="Search mountain guides"
@@ -2317,7 +2320,7 @@ export function AdminPage() {
               {mode === 'edit' && (
                 <SecondaryButton
                   as={Link}
-                  to={`/mountains/${previewSlug}`}
+                  to={getGuidePath(previewSlug)}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -2384,6 +2387,8 @@ export function AdminPage() {
                     <span>Slug</span>
                     <input
                       required
+                      maxLength="80"
+                      pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                       value={previewSlug}
                       onChange={(event) => updateField('slug', slugify(event.target.value))}
                     />
@@ -2844,6 +2849,7 @@ export function AdminPage() {
                                 <Field>
                                   <span>Alt text</span>
                                   <input
+                                    maxLength="500"
                                     value={image.alt}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'alt', event.target.value)
@@ -2853,6 +2859,7 @@ export function AdminPage() {
                                 <Field>
                                   <span>Alt text (Norsk)</span>
                                   <input
+                                    maxLength="500"
                                     value={image.nbAlt}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'nbAlt', event.target.value)
@@ -2862,6 +2869,7 @@ export function AdminPage() {
                                 <Field>
                                   <span>Source</span>
                                   <input
+                                    maxLength="500"
                                     value={image.source}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'source', event.target.value)
@@ -2871,6 +2879,7 @@ export function AdminPage() {
                                 <Field>
                                   <span>License</span>
                                   <input
+                                    maxLength="200"
                                     value={image.license}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'license', event.target.value)
@@ -2881,6 +2890,7 @@ export function AdminPage() {
                                   <span>Credit URL</span>
                                   <input
                                     type="url"
+                                    maxLength="1000"
                                     value={image.creditUrl}
                                     onChange={(event) =>
                                       updateExistingGalleryImage(image.id, 'creditUrl', event.target.value)
@@ -2996,6 +3006,7 @@ export function AdminPage() {
                       <Field>
                         <span>Image alt text</span>
                         <input
+                          maxLength="500"
                           value={galleryMeta.alt}
                           onChange={(event) => updateGalleryMeta('alt', event.target.value)}
                         />
@@ -3004,6 +3015,7 @@ export function AdminPage() {
                       <Field>
                         <span>Image alt text (Norsk)</span>
                         <input
+                          maxLength="500"
                           value={galleryMeta.nbAlt}
                           onChange={(event) => updateGalleryMeta('nbAlt', event.target.value)}
                         />
@@ -3012,6 +3024,7 @@ export function AdminPage() {
                       <Field>
                         <span>Source</span>
                         <input
+                          maxLength="500"
                           placeholder="Your name, photographer, or Unsplash"
                           value={galleryMeta.source}
                           onChange={(event) => updateGalleryMeta('source', event.target.value)}
@@ -3020,6 +3033,7 @@ export function AdminPage() {
                       <Field>
                         <span>License</span>
                         <input
+                          maxLength="200"
                           placeholder="Own photo, used with permission, Unsplash"
                           value={galleryMeta.license}
                           onChange={(event) => updateGalleryMeta('license', event.target.value)}
@@ -3029,6 +3043,7 @@ export function AdminPage() {
                         <span>Credit URL</span>
                         <input
                           type="url"
+                          maxLength="1000"
                           value={galleryMeta.creditUrl}
                           onChange={(event) => updateGalleryMeta('creditUrl', event.target.value)}
                         />

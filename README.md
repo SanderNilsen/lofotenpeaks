@@ -32,10 +32,12 @@ See:
 - `docs/backend-auth-plan.md`
 - `docs/admin-cms.md`
 - `docs/database-operations.md`
+- `docs/security-operations.md`
 - `docs/strava-integration.md`
 - `supabase/schema.sql`
 - `supabase/migrations/20260801000000_privacy_safety_moderation.sql`
 - `supabase/migrations/20260801000003_secure_admin_guide_reader.sql`
+- `supabase/migrations/20260826000000_security_hardening.sql`
 
 ## Project Structure
 

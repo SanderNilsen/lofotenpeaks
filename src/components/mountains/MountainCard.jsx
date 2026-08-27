@@ -2,6 +2,7 @@ import { ArrowRight, Clock, MapPin, Mountain, Route } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { formatDistance, formatElevation } from '../../lib/formatters.js';
+import { getGuidePath } from '../../lib/urlSafety.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 import { DifficultyBadge } from '../common/Badge.jsx';
@@ -117,7 +118,7 @@ export function MountainCard({ mountain, trail, headingLevel = 2 }) {
 
   return (
     <CardLink
-      to={`/mountains/${mountain.slug}`}
+      to={getGuidePath(mountain.slug)}
       aria-label={t('hikes.viewGuide', { name: mountain.name })}
     >
       <Card>

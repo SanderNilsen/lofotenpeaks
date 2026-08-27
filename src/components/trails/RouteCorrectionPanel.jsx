@@ -154,6 +154,8 @@ export function RouteCorrectionPanel({ trail }) {
   const [isOpen, setIsOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState({ type: 'idle', message: '' });
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -212,7 +214,12 @@ export function RouteCorrectionPanel({ trail }) {
             </Field>
             <Field>
               {t('corrections.observedOn')}
-              <input type="date" value={form.observedOn} onChange={(event) => updateField('observedOn', event.target.value)} />
+              <input
+                type="date"
+                max={today}
+                value={form.observedOn}
+                onChange={(event) => updateField('observedOn', event.target.value)}
+              />
             </Field>
             <Field>
               {t('corrections.affectedSection')}

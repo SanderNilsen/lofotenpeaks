@@ -43,6 +43,7 @@ export const COMMUNITY_LIMITS = Object.freeze({
   replyMin: 2,
   replyMax: 3000,
   reportMax: 500,
+  searchMax: 100,
 });
 
 /**

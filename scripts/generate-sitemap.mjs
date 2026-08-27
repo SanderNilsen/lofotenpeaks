@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 
 const SITE_URL = 'https://lofotenpeaks.no';
+const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CORE_PATHS = [
   '/',
   '/mountains',
@@ -37,16 +38,29 @@ function localizedUrl(path, locale) {
   return `${SITE_URL}${path}`;
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
+function isSafeGuideSlug(value) {
+  return typeof value === 'string' && value.length <= 80 && GUIDE_SLUG_PATTERN.test(value);
+}
+
 function sitemapEntry(path, locale) {
   const url = localizedUrl(path, locale);
   const norwegianUrl = localizedUrl(path, 'nb');
   const englishUrl = localizedUrl(path, 'en');
 
   return `  <url>
-    <loc>${url}</loc>
-    <xhtml:link rel="alternate" hreflang="nb" href="${norwegianUrl}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${englishUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${norwegianUrl}" />
+    <loc>${escapeXml(url)}</loc>
+    <xhtml:link rel="alternate" hreflang="nb" href="${escapeXml(norwegianUrl)}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(englishUrl)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(norwegianUrl)}" />
   </url>`;
 }
 
@@ -77,7 +91,12 @@ async function getPublishedMountainSlugs() {
     }
 
     const rows = await response.json();
-    const slugs = [...new Set(rows.map((row) => row.mountain_slug).filter(Boolean))].sort();
+    const receivedSlugs = rows.map((row) => row.mountain_slug).filter(Boolean);
+    const slugs = [...new Set(receivedSlugs.filter(isSafeGuideSlug))].sort();
+
+    if (receivedSlugs.some((slug) => !isSafeGuideSlug(slug))) {
+      console.warn('Sitemap: ignored one or more invalid guide slugs returned by the content API.');
+    }
 
     return slugs.length > 0 ? slugs : FALLBACK_MOUNTAIN_SLUGS;
   } catch (error) {

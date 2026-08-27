@@ -668,6 +668,7 @@ export function MountainListPage() {
                 <Search size={17} aria-hidden="true" />
                 <input
                   type="search"
+                  maxLength={100}
                   value={searchTerm}
                   placeholder={t('hikes.searchPlaceholder')}
                   onChange={(event) => setSearchTerm(event.target.value)}

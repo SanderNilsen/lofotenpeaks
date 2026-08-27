@@ -1,4 +1,5 @@
 import { requireSupabaseClient } from './client.js';
+import { isSafeGuideSlug } from '../urlSafety.js';
 
 function mapDiscussion(row) {
   return {
@@ -10,7 +11,7 @@ function mapDiscussion(row) {
     categoryName: row.category_name,
     mountainId: row.mountain_id,
     mountainName: row.mountain_name,
-    mountainSlug: row.mountain_slug,
+    mountainSlug: isSafeGuideSlug(row.mountain_slug) ? row.mountain_slug : null,
     isOwner: Boolean(row.is_owner),
     authorName: row.author_name || 'Hiker',
     authorAvatarUrl: row.author_avatar_url,

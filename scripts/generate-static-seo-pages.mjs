@@ -1,11 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
 import { loadEnv } from 'vite';
 
 const SITE_NAME = 'Lofoten Peaks';
 const SITE_URL = 'https://lofotenpeaks.no';
 const DEFAULT_IMAGE = `${SITE_URL}/images/homebanner.jpg`;
 const SEO_BLOCK_PATTERN = /<!-- SEO_METADATA_START -->[\s\S]*?<!-- SEO_METADATA_END -->/;
+const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DIST_ROOT = resolve('dist');
+const SEO_ROOT = resolve(DIST_ROOT, '_seo');
 
 const FALLBACK_GUIDES = [
   ['festvagtind', 'Festvågtind'],
@@ -131,6 +134,10 @@ const CORE_PAGES = {
     },
   ],
 };
+
+function isSafeGuideSlug(value) {
+  return typeof value === 'string' && value.length <= 80 && GUIDE_SLUG_PATTERN.test(value);
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -312,8 +319,14 @@ async function getPublishedGuides() {
       console.warn(`Static SEO: localized guide metadata is unavailable (${error.message}); using Norwegian fallbacks.`);
     }
 
+    const safeGuides = guides.filter((guide) => isSafeGuideSlug(guide.mountain_slug));
+
+    if (safeGuides.length !== guides.length) {
+      console.warn('Static SEO: ignored one or more invalid guide slugs returned by the content API.');
+    }
+
     return {
-      guides: guides.length > 0 ? guides : FALLBACK_GUIDES,
+      guides: safeGuides.length > 0 ? safeGuides : FALLBACK_GUIDES,
       mountainTranslations,
       trailTranslations,
     };
@@ -367,14 +380,20 @@ function outputPathFor(pagePath, locale) {
   const path = localizedPath(pagePath, locale);
 
   if (path === '/') {
-    return resolve('dist/index.html');
+    return resolve(DIST_ROOT, 'index.html');
   }
 
   if (path === '/en/') {
-    return resolve('dist/en/index.html');
+    return resolve(DIST_ROOT, 'en/index.html');
   }
 
-  return resolve(`dist/_seo/${path.replace(/^\//, '').replace(/\/$/, '')}.html`);
+  const outputPath = resolve(SEO_ROOT, `${path.replace(/^\//, '').replace(/\/$/, '')}.html`);
+
+  if (!outputPath.startsWith(`${SEO_ROOT}${sep}`)) {
+    throw new Error('Static SEO: refused to write outside the SEO output directory.');
+  }
+
+  return outputPath;
 }
 
 async function writePage(template, page, locale) {
@@ -387,7 +406,7 @@ async function writePage(template, page, locale) {
   await writeFile(outputPath, html, 'utf8');
 }
 
-const template = await readFile(resolve('dist/index.html'), 'utf8');
+const template = await readFile(resolve(DIST_ROOT, 'index.html'), 'utf8');
 if (!SEO_BLOCK_PATTERN.test(template)) {
   throw new Error('Static SEO: metadata markers were not found in dist/index.html.');
 }

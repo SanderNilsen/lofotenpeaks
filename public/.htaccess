@@ -2,6 +2,16 @@
   RewriteEngine On
   RewriteBase /
 
+  # The apex HTTPS origin is canonical. Check the forwarded protocol as
+  # Uniweb may terminate TLS in front of Apache.
+  RewriteCond %{HTTP_HOST} !^lofotenpeaks\.no$ [NC]
+  RewriteRule ^ https://lofotenpeaks.no%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{HTTP_HOST} ^lofotenpeaks\.no$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://lofotenpeaks.no%{REQUEST_URI} [R=301,L,NE]
+
   RewriteRule ^index\.html$ - [L]
 
   # Serve build-generated SEO shells without creating public route directories.
@@ -11,4 +21,17 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Summit check-ins need same-origin geolocation; camera and microphone are unused.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+  Header always set X-Frame-Options "DENY"
+
+  # styled-components and Leaflet generate runtime style elements/attributes,
+  # so inline styles are required. Inline scripts and eval remain disallowed.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://pmzruglzirthmimciofj.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://pmzruglzirthmimciofj.supabase.co https://api.open-meteo.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; manifest-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests"
 </IfModule>

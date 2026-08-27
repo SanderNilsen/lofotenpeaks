@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import styled from 'styled-components';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
+import { getSafeHttpUrl } from '../../lib/urlSafety.js';
 import { theme } from '../../styles/theme.js';
 
 const CreditList = styled.ul`
@@ -78,15 +79,17 @@ function formatFileLabel(fileName) {
 }
 
 function isUrl(value) {
-  return /^https?:\/\//i.test(value ?? '');
+  return Boolean(getSafeHttpUrl(value, 1000));
 }
 
 function getCreditHref(credit) {
-  if (credit.creditUrl) {
-    return credit.creditUrl;
+  const creditUrl = getSafeHttpUrl(credit.creditUrl, 1000);
+
+  if (creditUrl) {
+    return creditUrl;
   }
 
-  return isUrl(credit.source) ? credit.source : '';
+  return getSafeHttpUrl(credit.source, 500);
 }
 
 function getCreditLabel(credit, fallback) {
@@ -110,7 +113,7 @@ export function ImageCredits({ credits = [] }) {
         <CreditItem key={credit.fileName || credit.creditUrl || `${credit.source}-${index}`}>
           <CreditLabel>{credit.fileName ? formatFileLabel(credit.fileName) : t('photos.credit')}</CreditLabel>
           {getCreditHref(credit) ? (
-            <CreditLink href={getCreditHref(credit)} target="_blank" rel="noreferrer">
+            <CreditLink href={getCreditHref(credit)} target="_blank" rel="noopener noreferrer">
               {getCreditLabel(credit, t('photos.source'))} <ExternalLink size={14} aria-hidden="true" />
             </CreditLink>
           ) : (

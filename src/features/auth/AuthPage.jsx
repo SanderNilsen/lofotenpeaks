@@ -311,15 +311,6 @@ const Message = styled.p`
   padding: 12px;
 `;
 
-const SetupList = styled.ul`
-  color: ${theme.colors.muted};
-  display: grid;
-  gap: 8px;
-  line-height: 1.55;
-  margin: 0;
-  padding-left: 20px;
-`;
-
 function getFriendlyAuthError(error, t) {
   const message = String(error?.message || '').toLowerCase();
 
@@ -329,10 +320,6 @@ function getFriendlyAuthError(error, t) {
 
   if (message.includes('email not confirmed')) {
     return t('auth.errors.emailNotConfirmed');
-  }
-
-  if (message.includes('already registered')) {
-    return t('auth.errors.alreadyRegistered');
   }
 
   if (message.includes('password')) {
@@ -437,11 +424,6 @@ export function AuthPage() {
       {!isConfigured && (
         <Panel>
           <Message>{t('auth.notConnected')}</Message>
-          <SetupList>
-            <li>{t('auth.setupProject')}</li>
-            <li>{t('auth.setupSql')}</li>
-            <li>{t('auth.setupEnvironment')}</li>
-          </SetupList>
         </Panel>
       )}
 
@@ -534,6 +516,7 @@ export function AuthPage() {
                 <input
                   required
                   type="email"
+                  maxLength={254}
                   value={email}
                   autoComplete="email"
                   disabled={status.type === 'loading'}
@@ -548,7 +531,8 @@ export function AuthPage() {
                     type={passwordVisible ? 'text' : 'password'}
                     value={password}
                     autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                    minLength={6}
+                    minLength={mode === 'register' ? 8 : 6}
+                    maxLength={1024}
                     disabled={status.type === 'loading'}
                     onChange={(event) => setPassword(event.target.value)}
                   />

@@ -9,6 +9,9 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-uniweb
   cancel-in-progress: true
@@ -23,10 +26,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -41,7 +46,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Start SSH agent
-        uses: webfactory/ssh-agent@v0.9.0
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
@@ -49,35 +54,45 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           test -n "$SSH_USERNAME" || { echo "::error::Missing SSH_USERNAME secret"; exit 1; }
           test -n "$SSH_HOST" || { echo "::error::Missing SSH_HOST secret"; exit 1; }
           test -n "$SSH_TARGET_DIR" || { echo "::error::Missing SSH_TARGET_DIR secret"; exit 1; }
           test -n "$VITE_SUPABASE_URL" || { echo "::error::Missing VITE_SUPABASE_URL secret"; exit 1; }
           test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Missing VITE_SUPABASE_ANON_KEY secret"; exit 1; }
+          test -n "$SSH_KNOWN_HOSTS" || { echo "::error::Missing SSH_KNOWN_HOSTS secret"; exit 1; }
           test "$SSH_TARGET_DIR" != "/" || { echo "::error::SSH_TARGET_DIR must not be /"; exit 1; }
           test "$SSH_TARGET_DIR" != "." || { echo "::error::SSH_TARGET_DIR must not be ."; exit 1; }
           test -d dist || { echo "::error::dist directory is missing"; exit 1; }
           test -f dist/index.html || { echo "::error::dist/index.html is missing"; exit 1; }
 
-      - name: Add known host
+      - name: Install verified host key
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
+          umask 077
           mkdir -p ~/.ssh
-          ssh-keyscan -H -p 22 "$SSH_HOST" >> ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh-keygen -F "$SSH_HOST" -f ~/.ssh/known_hosts >/dev/null || {
+            echo "::error::SSH_KNOWN_HOSTS does not contain SSH_HOST"
+            exit 1
+          }
 
       - name: Test SSH login
         run: |
           ssh-add -l
-          ssh -o BatchMode=yes -o ConnectTimeout=20 -p 22 "$SSH_USERNAME@$SSH_HOST" \
+          ssh -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes -p 22 "$SSH_USERNAME@$SSH_HOST" \
             "test -d '$SSH_TARGET_DIR' && test -w '$SSH_TARGET_DIR'"
 
       - name: Deploy dist to Uniweb
         run: |
           rsync -avz --delete \
-            -e "ssh -p 22" \
+            -e "ssh -p 22 -o StrictHostKeyChecking=yes" \
             dist/ "$SSH_USERNAME@$SSH_HOST:$SSH_TARGET_DIR/"
 
       - name: Purge Uniweb cache
         continue-on-error: true
         run: |
-          ssh -p 22 "$SSH_USERNAME@$SSH_HOST" 'command -v cache-purge >/dev/null 2>&1 && cache-purge || true'
+          ssh -o StrictHostKeyChecking=yes -p 22 "$SSH_USERNAME@$SSH_HOST" \
+            'command -v cache-purge >/dev/null 2>&1 && cache-purge || true'

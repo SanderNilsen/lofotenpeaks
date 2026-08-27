@@ -1,5 +1,6 @@
 import { requireSupabaseClient } from './client.js';
 import { LEGAL_DOCUMENT_VERSIONS } from '../legal.js';
+import { isSafeGuideSlug } from '../urlSafety.js';
 
 const DEFAULT_GUIDE_IMAGE = '/images/homebanner-900.jpg';
 
@@ -556,7 +557,9 @@ export async function getRemoteMountainGuides(locale = 'en') {
   }
 
   const translations = await getGuideTranslationRows(client, locale);
-  const localizedRows = applyGuideTranslations(data, translations, locale);
+  const localizedRows = applyGuideTranslations(data, translations, locale).filter(
+    (row) => isSafeGuideSlug(row.mountain_slug) && (!row.trail_id || isSafeGuideSlug(row.trail_slug)),
+  );
   const { mountains, trails } = mergeGuideRows(localizedRows);
 
   return {

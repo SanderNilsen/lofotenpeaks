@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { formatElevation } from '../../lib/formatters.js';
+import { getGuidePath } from '../../lib/urlSafety.js';
 import { theme } from '../../styles/theme.js';
 import { DifficultyBadge } from '../common/Badge.jsx';
 
@@ -130,7 +131,7 @@ export function ProfileSummitCard({ summit }) {
   const checkInLabel = t(summit.checkInCount === 1 ? 'profile.summitCard.checkInOne' : 'profile.summitCard.checkInMany');
 
   return (
-    <CardLink to={`/mountains/${summit.slug}`} aria-label={t('profile.summitCard.openGuide', { name: summit.name })}>
+    <CardLink to={getGuidePath(summit.slug)} aria-label={t('profile.summitCard.openGuide', { name: summit.name })}>
       <Card>
         <ImageFrame>
           <Image

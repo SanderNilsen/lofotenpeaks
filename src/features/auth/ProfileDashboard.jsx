@@ -30,6 +30,7 @@ import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { getSafePublicDisplayName, isEmailLike } from '../../lib/profile.js';
 import { isCurrentLegalAcceptance } from '../../lib/legal.js';
 import { STRAVA_SYNC_WINDOW_DAYS } from '../../lib/strava.js';
+import { getGuidePath, getSafeHttpUrl } from '../../lib/urlSafety.js';
 import { getMyCommunityActivity } from '../../lib/supabase/communityApi.js';
 import {
   acceptCurrentLegalDocuments,
@@ -1339,7 +1340,7 @@ export function ProfileDashboard() {
           checkIn.status === 'approved'
             ? t('profile.activity.pointsEarned', { points: formatNumber(Number(checkIn.points) || 0) })
             : t('profile.activity.checkInStatus', { status: formatStatus(checkIn.status, t) }),
-        to: slug ? `/mountains/${slug}` : null,
+        to: slug ? getGuidePath(slug) : null,
       };
     });
     const comments = accountData.comments.map((comment) => {
@@ -1354,7 +1355,7 @@ export function ProfileDashboard() {
         title: t('profile.activity.commentedOn', { subject }),
         date: comment.created_at,
         detail: t('profile.activity.commentStatus', { status: formatStatus(comment.status, t) }),
-        to: slug ? `/mountains/${slug}` : null,
+        to: slug ? getGuidePath(slug) : null,
       };
     });
     const recommendations = accountData.hikes.map((hike) => ({
@@ -1635,11 +1636,18 @@ export function ProfileDashboard() {
     try {
       const result = await startStravaConnection();
 
-      if (!result?.authorizationUrl) {
+      const authorizationUrl = getSafeHttpUrl(result?.authorizationUrl, 2000);
+      const parsedAuthorizationUrl = authorizationUrl ? new URL(authorizationUrl) : null;
+
+      if (
+        !parsedAuthorizationUrl
+        || parsedAuthorizationUrl.origin !== 'https://www.strava.com'
+        || parsedAuthorizationUrl.pathname !== '/oauth/authorize'
+      ) {
         throw new Error('Missing Strava authorization URL.');
       }
 
-      window.location.assign(result.authorizationUrl);
+      window.location.assign(parsedAuthorizationUrl.href);
     } catch (error) {
       setStravaStatus({
         type: 'error',
@@ -2384,6 +2392,7 @@ export function ProfileDashboard() {
                       <label htmlFor="delete-account-confirmation">{t('profile.danger.confirmLabel')}</label>
                       <input
                         id="delete-account-confirmation"
+                        maxLength="6"
                         value={deleteConfirmation}
                         autoComplete="off"
                         disabled={sessionStatus.type === 'loading'}

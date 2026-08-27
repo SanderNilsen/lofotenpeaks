@@ -49,6 +49,7 @@ import {
   updateOwnCommunityReply,
 } from '../../lib/supabase/communityApi.js';
 import { getRemoteMountainGuides } from '../../lib/supabase/api.js';
+import { getGuidePath } from '../../lib/urlSafety.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
@@ -447,7 +448,7 @@ export default function CommunityDiscussionPage() {
                 <Mountain size={21} aria-hidden="true" />
                 <h2>{t('community.discussion.aboutHike', { name: discussion.mountainName })}</h2>
                 <p>{t('community.discussion.aboutHikeText')}</p>
-                <SecondaryAction to={`/mountains/${discussion.mountainSlug}`}>{t('community.discussion.viewGuide')}</SecondaryAction>
+                <SecondaryAction to={getGuidePath(discussion.mountainSlug)}>{t('community.discussion.viewGuide')}</SecondaryAction>
               </RelatedHike>
             ) : (
               <RelatedHike>

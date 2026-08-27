@@ -10,6 +10,7 @@ export const supabase = isSupabaseConfigured
       auth: {
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        flowType: 'pkce',
         persistSession: true,
       },
     })
@@ -17,7 +18,7 @@ export const supabase = isSupabaseConfigured
 
 export function requireSupabaseClient() {
   if (!supabase) {
-    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+    throw new Error('This service is temporarily unavailable.');
   }
 
   return supabase;

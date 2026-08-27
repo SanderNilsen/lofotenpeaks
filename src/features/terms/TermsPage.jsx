@@ -360,10 +360,10 @@ export function TermsPage() {
               </li>
             </ul>
             <p>
-              Accounts are personal and must not be sold or transferred. The current website does not provide
-              a self-service password-reset interface. You can delete your account from Account settings after a recent
-              sign-in and deliberate confirmation. Account assistance can be requested through the contact address in
-              section 13. Personal data is handled as described in the <Link to="/privacy">Privacy Policy</Link>.
+              Accounts are personal and must not be sold or transferred. You can delete your account from Account
+              settings after a recent sign-in and deliberate confirmation. Account assistance can be requested through
+              the contact address in section 13. Personal data is handled as described in the{' '}
+              <Link to="/privacy">Privacy Policy</Link>.
             </p>
           </Section>
 
@@ -371,7 +371,7 @@ export function TermsPage() {
             <h2>4. User Content</h2>
             <p>
               User content currently includes profile names and biographies, comments, public Community discussions and
-              replies, hike recommendations, and any summit check-in notes submitted before that option was removed.
+              replies, hike recommendations, and any legacy summit check-in notes.
               Route corrections and content reports are also user submissions, but are not public. You remain
               responsible for content you submit and confirm that you have the rights and permissions needed to provide
               it.
@@ -649,10 +649,9 @@ function NorwegianTermsPage() {
               </li>
             </ul>
             <p>
-              Kontoer er personlige og kan ikke selges eller overføres. Nettstedet har foreløpig ingen egen
-              selvbetjent funksjon for glemt passord. Kontoen kan slettes fra Innstillinger etter nylig innlogging og
-              tydelig bekreftelse. Du kan be om hjelp via kontaktadressen i punkt 13. Personopplysninger behandles som
-              forklart i <Link to="/privacy">personvernerklæringen</Link>.
+              Kontoer er personlige og kan ikke selges eller overføres. Kontoen kan slettes fra Innstillinger etter
+              nylig innlogging og tydelig bekreftelse. Du kan be om hjelp via kontaktadressen i punkt 13.
+              Personopplysninger behandles som forklart i <Link to="/privacy">personvernerklæringen</Link>.
             </p>
           </Section>
 
@@ -660,7 +659,7 @@ function NorwegianTermsPage() {
             <h2>4. Brukerinnhold</h2>
             <p>
               Brukerinnhold omfatter profilnavn og biografi, kommentarer, offentlige Community-diskusjoner og svar,
-              turforslag og eventuelle notater fra toppinnsjekkinger som ble sendt inn før notatfunksjonen ble fjernet.
+              turforslag og eventuelle eldre notater fra toppinnsjekkinger.
               Rutekorrigeringer og innholdsrapporter er også brukerinnsendt, men ikke offentlig. Du beholder ansvaret for
               innholdet og bekrefter at du har nødvendige rettigheter og tillatelser til å sende det inn.
             </p>

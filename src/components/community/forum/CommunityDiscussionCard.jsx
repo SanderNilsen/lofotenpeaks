@@ -2,6 +2,7 @@ import { ArrowRight, Heart, MessageCircle, Mountain } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { formatCommunityDate, localizeCommunityCategory } from '../../../lib/communityForum.js';
+import { getGuidePath } from '../../../lib/urlSafety.js';
 import { useI18n } from '../../../i18n/I18nProvider.jsx';
 import { theme } from '../../../styles/theme.js';
 import { ProfileAvatar } from '../../profile/ProfileAvatar.jsx';
@@ -157,7 +158,7 @@ export function CommunityDiscussionCard({ discussion, compact = false }) {
         <span><MessageCircle size={15} aria-hidden="true" /> {replyLabel}</span>
         <span><Heart size={15} aria-hidden="true" /> {t('community.card.helpful', { count: discussion.helpfulCount })}</span>
         {discussion.mountainSlug && (
-          <Link to={`/mountains/${discussion.mountainSlug}`}>
+          <Link to={getGuidePath(discussion.mountainSlug)}>
             <Mountain size={15} aria-hidden="true" /> {discussion.mountainName}
           </Link>
         )}

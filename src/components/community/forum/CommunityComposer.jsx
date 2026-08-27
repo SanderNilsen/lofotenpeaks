@@ -137,6 +137,7 @@ export function CommunityComposer({
             <Search size={17} aria-hidden="true" />
             <input
               type="search"
+              maxLength={100}
               value={hikeSearch}
               placeholder={t('community.composer.searchHikes')}
               aria-label={t('community.composer.searchHikesLabel')}

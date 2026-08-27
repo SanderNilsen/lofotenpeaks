@@ -23,6 +23,7 @@ import {
 import { Seo } from '../../components/common/Seo.jsx';
 import {
   COMMUNITY_CATEGORIES,
+  COMMUNITY_LIMITS,
   COMMUNITY_SORT_OPTIONS,
   localizeCommunityCategory,
 } from '../../lib/communityForum.js';
@@ -137,7 +138,7 @@ export default function CommunityPage() {
   const categoryId = searchParams.get('category') ?? '';
   const mountainId = searchParams.get('hike') ?? '';
   const sort = searchParams.get('sort') ?? 'recent';
-  const search = searchParams.get('q') ?? '';
+  const search = (searchParams.get('q') ?? '').trim().slice(0, COMMUNITY_LIMITS.searchMax);
   const [searchInput, setSearchInput] = useState(search);
   const [categories, setCategories] = useState(COMMUNITY_CATEGORIES);
   const [hikes, setHikes] = useState([]);
@@ -218,7 +219,7 @@ export default function CommunityPage() {
 
   function submitSearch(event) {
     event.preventDefault();
-    updateParam('q', searchInput.trim());
+    updateParam('q', searchInput.trim().slice(0, COMMUNITY_LIMITS.searchMax));
   }
 
   return (
@@ -253,7 +254,7 @@ export default function CommunityPage() {
             {localizedCategories.map((category) => {
               const Icon = categoryIcons[category.id] ?? Compass;
               return (
-                <CategoryCard key={category.id} to={`/community?category=${category.id}#discussions`}>
+                <CategoryCard key={category.id} to={`/community?category=${encodeURIComponent(category.id)}#discussions`}>
                   <Icon size={25} aria-hidden="true" />
                   <h3>{category.name}</h3>
                   <p>{category.description}</p>
@@ -299,6 +300,7 @@ export default function CommunityPage() {
               <span>{t('community.search')}</span>
               <input
                 type="search"
+                maxLength={COMMUNITY_LIMITS.searchMax}
                 value={searchInput}
                 placeholder={t('community.searchPlaceholder')}
                 onChange={(event) => setSearchInput(event.target.value)}

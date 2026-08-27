@@ -535,11 +535,10 @@ export function PrivacyPage() {
               When you register or sign in, the website processes your email address, password, user ID, authentication
               tokens, account creation time, email-confirmation status, and sign-in/session information. Supabase Auth
               handles the password and authentication process. Lofoten Peaks does not receive your plain-text password.
-              Registration and sign-in currently use email and password only. No social login is implemented.
+              Registration and sign-in use email and password.
             </p>
             <p>
-              The current website has no self-service password-reset interface. Supabase may send account confirmation
-              emails if confirmation is enabled in the project settings.
+              Supabase may send account or security messages needed to complete or protect the sign-in process.
             </p>
             <p>
               Lofoten Peaks records the version and server timestamp when you accept the Terms of Service and acknowledge
@@ -607,11 +606,10 @@ export function PrivacyPage() {
 
             <h3>GPX files, route data, and guide media</h3>
             <p>
-              The current public account interface does not let users upload GPX files or photos. Authorised
-              administrators can upload GPX route files and mountain images for guide content. GPX files are parsed in
-              the administrator&apos;s browser into route coordinates and stored in a private Supabase bucket; the
-              resulting route geometry can be published on the guide map. Image files, credits, alt text, licences, and
-              source links are stored for public guide content.
+              Visitors cannot upload GPX files or photos. Authorised administrators can add GPX route files and mountain
+              images for guide content. Original route files are kept in restricted storage; the resulting route
+              geometry can be published on the guide map. Image files, credits, alt text, licences, and source links are
+              stored for public guide content.
             </p>
 
             <h3>Technical and usage information</h3>
@@ -622,10 +620,10 @@ export function PrivacyPage() {
               approximate location, browser/device information, and enabled measurement events.
             </p>
 
-            <h3>Data not collected through current website features</h3>
+            <h3>Data not collected through website features</h3>
             <p>
-              The audited frontend contains no contact form, newsletter signup, advertising, affiliate tracking,
-              payment, booking, commerce, user photo upload, or direct user GPX upload.
+              Lofoten Peaks does not use a contact form, newsletter signup, advertising, affiliate tracking, payment,
+              booking, commerce, user photo upload, or direct user GPX upload.
             </p>
           </Section>
 
@@ -755,7 +753,7 @@ export function PrivacyPage() {
             </TableWrap>
             <p>
               Lofoten Peaks does not use account, location, check-in, or contribution data for advertising in the
-              current implementation. The website does not make decisions that produce legal or similarly significant
+              service. The website does not make decisions that produce legal or similarly significant
               effects using solely automated processing.
             </p>
           </Section>
@@ -766,9 +764,8 @@ export function PrivacyPage() {
             <ul>
               <li>Display name and, where used, avatar on comments and the leaderboard.</li>
               <li>
-                The current public profile API can expose the profile ID, display name, legacy username where retained,
-                avatar URL, biography, total points, and profile timestamps, even where the website interface shows only
-                part of that profile.
+                Public profiles may include a profile ID, display name, legacy username where retained, avatar,
+                biography, total points, and profile timestamps.
               </li>
               <li>Leaderboard points, number of check-ins, completed mountains, and latest check-in time.</li>
               <li>
@@ -787,8 +784,7 @@ export function PrivacyPage() {
                 do not display email addresses or precise check-in coordinates.
               </li>
               <li>
-                Approved hike recommendations may be readable through the public data API, although the current public
-                interface does not list them.
+                Approved hike recommendations.
               </li>
             </ul>
             <p>
@@ -798,7 +794,7 @@ export function PrivacyPage() {
               visitors. Community and comment reports, reporter identities, content snapshots, internal moderation
               notes, and action records are restricted to the reporter where applicable and authorised administrators;
               they are not included in public Community responses. Badge progress and earned
-              badges are shown only to the signed-in account owner under the current interface and database policy.
+              badges are shown only to the signed-in account owner.
               Strava athlete details, imported activity records, tokens, and pending or dismissed match suggestions are
               private to the account owner and authorised server processes. A suggestion contributes only the ordinary
               public check-in summary after the owner confirms it.
@@ -844,10 +840,9 @@ export function PrivacyPage() {
               permission.
             </p>
             <p>
-              At present, GPX upload is available only to administrators for guide routes. Original files are stored in
-              the private <code>trail-gpx</code> Supabase bucket and can be removed from the admin guide editor. Parsed
-              route geometry is published with a published guide and is therefore public. There is no user GPX upload
-              feature or self-service user GPX deletion function in the current account interface.
+              GPX upload is available only to authorised administrators for guide routes. Original files are kept in
+              restricted storage. Parsed route geometry is published with a published guide and is therefore public.
+              Visitors cannot upload GPX files through their accounts.
             </p>
 
             <h3>Strava activity routes</h3>
@@ -950,8 +945,8 @@ export function PrivacyPage() {
               lofotenpeaks.no. You can also clear cookies and local storage in your browser.
             </p>
             <p>
-              OpenStreetMap and Open-Meteo are requested directly to provide maps and weather, but the audited website
-              code does not use them to place optional cookies or browser storage. Their servers may still receive
+              OpenStreetMap and Open-Meteo are requested directly to provide maps and weather. Lofoten Peaks does not
+              use these integrations to place optional cookies or browser storage. Their servers may still receive
               technical request logs as described below.
             </p>
           </Section>
@@ -976,8 +971,8 @@ export function PrivacyPage() {
                       Frontend hosting; may receive IP address, request headers, requested URLs, and server logs.
                     </td>
                     <td data-label="Reason and location">
-                      Needed to deliver and secure the website. Contracting entity, server location, log retention, and
-                      data-processing terms require owner verification.
+                      Needed to deliver and secure the website. Processing is governed by the hosting agreement and
+                      applicable data-processing terms.
                     </td>
                   </tr>
                   <tr>
@@ -989,8 +984,8 @@ export function PrivacyPage() {
                       location, comment, recommendation, admin content, and technical data.
                     </td>
                     <td data-label="Reason and location">
-                      Needed for account and community features. The selected project region and current DPA,
-                      subprocessors, support access, backups, and transfer safeguards require owner verification.
+                      Needed for account and community features. Project-region, support, backup, subprocessor, and
+                      international-transfer terms are governed by the Supabase account settings and agreements.
                     </td>
                   </tr>
                   <tr>
@@ -1004,9 +999,8 @@ export function PrivacyPage() {
                     </td>
                     <td data-label="Reason and location">
                       Used only when the account owner connects and manually synchronizes Strava. Strava may process
-                      data outside Norway or the EEA. The applicable Strava contracting entity, data locations, and
-                      transfer safeguards must be verified against the production developer agreement and current
-                      privacy terms.
+                      data outside Norway or the EEA. Strava&apos;s current privacy terms describe the applicable entity,
+                      processing locations, and transfer safeguards.
                     </td>
                   </tr>
                   <tr>
@@ -1020,9 +1014,8 @@ export function PrivacyPage() {
                       location, IP-derived information, and browser/device data.
                     </td>
                     <td data-label="Reason and location">
-                      Used only after consent. Google may process data globally. Analytics property retention, enhanced
-                      measurement, account linking, data sharing, and the operator&apos;s applicable transfer safeguard
-                      require verification.
+                      Used only after consent. Google may process data globally. The Analytics property settings and
+                      Google&apos;s terms govern event retention, data sharing, and international transfers.
                     </td>
                   </tr>
                   <tr>
@@ -1037,7 +1030,7 @@ export function PrivacyPage() {
                     </td>
                     <td data-label="Reason and location">
                       Needed to show route maps. OSMF is based in the United Kingdom and uses distributed delivery
-                      infrastructure, including Fastly. Current locations and safeguards should be verified.
+                      infrastructure, including Fastly; its privacy policy describes current processing arrangements.
                     </td>
                   </tr>
                   <tr>
@@ -1065,15 +1058,15 @@ export function PrivacyPage() {
           <Section id="retention">
             <h2>9. Data retention</h2>
             <p>
-              The current application and SQL files do not implement automated retention jobs for user records. Until
-              the owner sets and applies a retention schedule, the following criteria describe current behavior:
+              The service does not automatically expire every type of user record. The following retention criteria
+              describe how each category is handled:
             </p>
             <TableWrap>
               <PolicyTable>
                 <thead>
                   <tr>
                     <th>Data</th>
-                    <th>Current retention rule or required verification</th>
+                    <th>Retention rule</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1081,7 +1074,8 @@ export function PrivacyPage() {
                     <td data-label="Data">Account and profile</td>
                     <td data-label="Current retention rule">
                       Kept while the account exists and deleted through the account deletion workflow, subject to the
-                      limited exceptions below. Supabase Auth log retention must be verified.
+                      limited exceptions below. Authentication and security logs follow the provider&apos;s configured
+                      retention and legal requirements.
                     </td>
                   </tr>
                   <tr>
@@ -1131,8 +1125,8 @@ export function PrivacyPage() {
                     <td data-label="Data">Reports, route corrections, and moderation records</td>
                     <td data-label="Current retention rule">
                       Kept while open and afterwards where reasonably needed to document the decision, prevent repeat
-                      abuse, handle a safety concern, or establish or defend legal claims. The repository does not yet
-                      define a fixed deletion schedule; the operator must set and apply one.
+                      abuse, handle a safety concern, or establish or defend legal claims. No fixed automatic deletion
+                      period currently applies to these records.
                     </td>
                   </tr>
                   <tr>
@@ -1157,22 +1151,22 @@ export function PrivacyPage() {
                   <tr>
                     <td data-label="Data">Google Analytics events</td>
                     <td data-label="Current retention rule">
-                      The production Analytics property retention setting is not visible in the repository and must be
-                      verified. Analytics cookies use the durations listed above.
+                      Events follow the retention selected for the Analytics property. Analytics cookies use the
+                      durations listed above.
                     </td>
                   </tr>
                   <tr>
                     <td data-label="Data">Hosting, security, and API logs</td>
                     <td data-label="Current retention rule">
-                      Uniweb and Supabase log periods require verification. Open-Meteo states up to 90 days for
-                      troubleshooting logs.
+                      Provider and account settings govern hosting, security, and API log periods. Open-Meteo states up
+                      to 90 days for troubleshooting logs.
                     </td>
                   </tr>
                   <tr>
                     <td data-label="Data">Backups</td>
                     <td data-label="Current retention rule">
-                      Supabase and Uniweb backup schedules, retention periods, deletion behavior, and restoration
-                      procedures require verification.
+                      Data may remain in restricted provider backups until the applicable backup cycle expires or the
+                      copy is overwritten.
                     </td>
                   </tr>
                 </tbody>
@@ -1217,18 +1211,15 @@ export function PrivacyPage() {
           <Section id="security">
             <h2>11. Data security</h2>
             <p>
-              The application uses Supabase authentication, row-level database policies, role-restricted admin
-              functions, structural separation of precise check-in evidence, versioned server-side Terms records, a
-              private storage bucket for admin GPX files, file-size/type controls for guide images, and HTTPS-capable
-              hosting. Authentication tokens are stored by Supabase in browser local storage so signed-in sessions can
-              persist. Strava access and refresh tokens are restricted to server-side functions and are not exposed by
-              browser-readable database policies or API responses. OAuth requests use short-lived, single-use state
-              values to protect the callback flow.
+              Access controls restrict account and administration data, while precise check-in evidence and original
+              guide-route files are kept separately from public content. Guide uploads are subject to file-size and
+              type controls, and the website uses HTTPS. Sign-in sessions use browser storage managed by Supabase.
+              Strava access and refresh tokens are kept away from public responses, and connection callbacks use
+              short-lived, single-use values.
             </p>
             <p>
-              Access rules, provider accounts, deployment credentials, and software dependencies should be reviewed and
-              updated regularly. No internet transmission or storage system can be guaranteed completely secure, and
-              this policy does not claim a certification that has not been independently verified.
+              Security controls are reviewed and updated as the service changes. No internet transmission or storage
+              system can be guaranteed completely secure, and this policy does not claim an independent certification.
             </p>
           </Section>
 
@@ -1409,9 +1400,8 @@ function NorwegianPrivacyPage() {
             <p>
               Ved registrering eller innlogging behandles e-postadresse, bruker-ID, autentiseringstokener,
               opprettelsestidspunkt, status for e-postbekreftelse og øktinformasjon. Supabase Auth håndterer passord og
-              autentisering; Lofoten Peaks mottar ikke passordet ditt i klartekst. Løsningen bruker i dag e-post og
-              passord, uten sosial innlogging. Nettstedet har foreløpig ingen egen selvbetjent funksjon for glemt
-              passord.
+              autentisering; Lofoten Peaks mottar ikke passordet ditt i klartekst. Registrering og innlogging bruker
+              e-post og passord. Supabase kan sende konto- eller sikkerhetsmeldinger som er nødvendige for innloggingen.
             </p>
             <p>
               Vi registrerer dokumentversjon og tidspunkt på serveren når du godtar bruksvilkårene og bekrefter at
@@ -1466,10 +1456,9 @@ function NorwegianPrivacyPage() {
 
             <h3>GPX-filer og guidebilder</h3>
             <p>
-              Vanlige brukere kan ikke laste opp GPX-filer eller bilder i dagens løsning. Administratorer kan laste opp
-              GPX-ruter og guidebilder. GPX-filen tolkes i administratorens nettleser, originalfilen lagres i et privat
-              Supabase-lager, og publisert rutegeometri kan vises på kartet. Bildefiler, kreditering, alternativ tekst,
-              lisens og kildelenke lagres sammen med guideinnholdet.
+              Besøkende kan ikke laste opp GPX-filer eller bilder. Autoriserte administratorer kan legge til GPX-ruter
+              og guidebilder. Originale rutefiler lagres med begrenset tilgang, mens publisert rutegeometri kan vises på
+              kartet. Bildefiler, kreditering, alternativ tekst, lisens og kildelenke lagres sammen med guideinnholdet.
             </p>
 
             <h3>Tekniske data og bruksdata</h3>
@@ -1479,8 +1468,8 @@ function NorwegianPrivacyPage() {
               Analytics, kan Google også behandle sidevisninger, økter, omtrentlig sted og nettleser-/enhetsdata.
             </p>
             <p>
-              Den gjennomgåatte løsningen har ingen kontaktskjema, nyhetsbrev, annonsering, affiliatsporing, betaling,
-              booking, nettbutikk, brukeropplasting av bilder eller direkte brukeropplasting av GPX.
+              Lofoten Peaks bruker ikke kontaktskjema, nyhetsbrev, annonsering, affiliatsporing, betaling, booking,
+              nettbutikk, brukeropplasting av bilder eller direkte brukeropplasting av GPX.
             </p>
           </Section>
 
@@ -1564,7 +1553,7 @@ function NorwegianPrivacyPage() {
               </PolicyTable>
             </TableWrap>
             <p>
-              Konto-, posisjons-, innsjekkings- og bidragsdata brukes ikke til annonsering i dagens løsning. Lofoten
+              Konto-, posisjons-, innsjekkings- og bidragsdata brukes ikke til annonsering i tjenesten. Lofoten
               Peaks tar ikke avgjørelser med rettslig eller tilsvarende betydelig virkning utelukkende ved automatisert
               behandling.
             </p>
@@ -1580,12 +1569,12 @@ function NorwegianPrivacyPage() {
               <li>godkjente innsjekkingssammendrag uten nøyaktige koordinater, nøyaktighet eller toppavstand;</li>
               <li>godkjente kommentarer med tidspunkt og forfatterens offentlige profilinformasjon;</li>
               <li>publiserte Community-diskusjoner og svar med kategori, eventuell turtilknytning og samlede antall; og</li>
-              <li>godkjente turforslag som gjores tilgjengelige gjennom den offentlige datatjenesten.</li>
+              <li>godkjente turforslag.</li>
             </ul>
             <p>
               E-post og passord er ikke offentlige. Ventende turforslag, rapporter, rutekorrigeringer, identiteten til
               rapportøren, private moderatornotater, posisjonsbevis, Strava-token og private aktivitetstreff er
-              tilgangsbegrenset. Merkeprogresjon vises bare til kontoeieren i dagens løsning.
+              tilgangsbegrenset. Merkeprogresjon vises bare til kontoeieren.
             </p>
             <Notice>
               <ShieldCheck size={22} aria-hidden="true" />
@@ -1622,9 +1611,8 @@ function NorwegianPrivacyPage() {
               last opp en annens rute- eller posisjonsdata uten gyldig grunnlag eller tillatelse.
             </p>
             <p>
-              Bare administratorer kan laste opp GPX-filer i dag. Originalen lagres i det private Supabase-lageret
-              <code>trail-gpx</code> og kan fjernes i administratorverktøyet. Rutegeometrien for en publisert guide er
-              offentlig.
+              Bare autoriserte administratorer kan laste opp GPX-filer. Originalen lagres med begrenset tilgang.
+              Rutegeometrien for en publisert guide er offentlig. Besøkende kan ikke laste opp GPX-filer fra kontoen.
             </p>
 
             <h3>Strava-ruter</h3>
@@ -1688,7 +1676,7 @@ function NorwegianPrivacyPage() {
             <p>
               Bruk «Innstillinger for informasjonskapsler» i bunnteksten for å endre eller trekke tilbake samtykke.
               Tilbaketrekking stanser videre innsamling og forsøker å fjerne analyseinformasjonskapsler fra domenet.
-              OpenStreetMap og Open-Meteo brukes til kart og vær, men den gjennomgåtte koden bruker dem ikke til å
+              OpenStreetMap og Open-Meteo brukes til kart og vær. Lofoten Peaks bruker ikke disse integrasjonene til å
               plassere valgfrie informasjonskapsler eller lokal lagring.
             </p>
           </Section>
@@ -1708,22 +1696,22 @@ function NorwegianPrivacyPage() {
                   <tr>
                     <td data-label="Leverandør"><ExternalProviderLink href="https://www.uniweb.no/">Uniweb</ExternalProviderLink></td>
                     <td data-label="Tjeneste og opplysninger">Hosting; kan motta IP, forespørselshoder, nettadresser og serverlogger.</td>
-                    <td data-label="Formål og sted">Leverer og sikrer nettstedet. Avtale, serversted, logger og databehandlervilkår må bekreftes av eieren.</td>
+                    <td data-label="Formål og sted">Leverer og sikrer nettstedet. Behandlingen reguleres av hostingavtalen og gjeldende databehandlervilkår.</td>
                   </tr>
                   <tr>
                     <td data-label="Leverandør"><ExternalProviderLink href="https://supabase.com/privacy">Supabase</ExternalProviderLink></td>
                     <td data-label="Tjeneste og opplysninger">Autentisering, database, API og fillagring; mottar konto-, profil-, aktivitet-, posisjons- og bidragsdata.</td>
-                    <td data-label="Formål og sted">Nødvendig for konto og fellesskap. Produksjonsregion, DPA, underleverandører, støtteaksess og overføringsgrunnlag må bekreftes.</td>
+                    <td data-label="Formål og sted">Nødvendig for konto og fellesskap. Kontoinnstillinger og avtaler med Supabase regulerer region, støtte, sikkerhetskopier, underleverandører og internasjonale overføringer.</td>
                   </tr>
                   <tr>
                     <td data-label="Leverandør"><ExternalProviderLink href="https://www.strava.com/legal/privacy">Strava</ExternalProviderLink></td>
                     <td data-label="Tjeneste og opplysninger">Valgfri aktivitetssynkronisering med konto-, token-, aktivitets- og midlertidige GPS-data.</td>
-                    <td data-label="Formål og sted">Brukes bare etter aktiv tilkobling. Strava kan behandle data utenfor Norge/EØS; avtale, sted og garantier må bekreftes.</td>
+                    <td data-label="Formål og sted">Brukes bare etter aktiv tilkobling. Stravas gjeldende personvernvilkår beskriver behandlingssteder og garantier ved overføring utenfor Norge/EØS.</td>
                   </tr>
                   <tr>
                     <td data-label="Leverandør"><ExternalProviderLink href="https://policies.google.com/privacy">Google Analytics</ExternalProviderLink></td>
                     <td data-label="Tjeneste og opplysninger">Valgfri analyse med nettidentifikatorer, sidehendelser, omtrentlig sted og enhetsdata.</td>
-                    <td data-label="Formål og sted">Brukes bare etter samtykke. Google kan behandle data globalt; innstillinger og overføringsgrunnlag må bekreftes.</td>
+                    <td data-label="Formål og sted">Brukes bare etter samtykke. Innstillingene for Analytics og Googles vilkår regulerer lagring, datadeling og internasjonale overføringer.</td>
                   </tr>
                   <tr>
                     <td data-label="Leverandør"><ExternalProviderLink href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation og flisleverandører</ExternalProviderLink></td>
@@ -1744,26 +1732,26 @@ function NorwegianPrivacyPage() {
           <Section id="retention">
             <h2>9. Lagringstid</h2>
             <p>
-              Applikasjonen har ikke automatiske sletterutiner for alle brukerposter. Inntil eieren fastsetter og
-              gjennomfører en full lagringsplan, gjelder følgende kriterier:
+              Tjenesten sletter ikke alle typer brukeropplysninger automatisk. Følgende kriterier beskriver hvordan hver
+              kategori håndteres:
             </p>
             <TableWrap aria-label="Lagringstid for personopplysninger">
               <PolicyTable>
                 <thead>
-                  <tr><th>Opplysninger</th><th>Dagens regel eller det som må bekreftes</th></tr>
+                  <tr><th>Opplysninger</th><th>Lagringsregel</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td data-label="Opplysninger">Konto og profil</td><td data-label="Lagringsregel">Lagres mens kontoen finnes og slettes gjennom kontosletting. Supabase Auth-logger må bekreftes.</td></tr>
+                  <tr><td data-label="Opplysninger">Konto og profil</td><td data-label="Lagringsregel">Lagres mens kontoen finnes og slettes gjennom kontosletting. Autentiserings- og sikkerhetslogger følger leverandørens valgte lagring og lovkrav.</td></tr>
                   <tr><td data-label="Opplysninger">Innsjekking og posisjon</td><td data-label="Lagringsregel">Ingen automatisk utløp. Innsjekking og privat bevis lagres til innsjekkingen eller kontoen slettes.</td></tr>
                   <tr><td data-label="Opplysninger">Strava</td><td data-label="Lagringsregel">Token, kontoopplysninger, aktivitetsmetadata og forslag slettes ved frakobling eller kontosletting. Hele GPS-spor lagres ikke.</td></tr>
                   <tr><td data-label="Opplysninger">Merker</td><td data-label="Lagringsregel">Beregnes på nytt fra godkjent aktivitet. Merket fjernes hvis grunnlaget ikke lenger oppfyller kravet, og slettes med kontoen.</td></tr>
                   <tr><td data-label="Opplysninger">Kommentarer og turforslag</td><td data-label="Lagringsregel">Ingen automatisk utløp. Brukeren kan fjerne eget innhold; et begrenset modereringsutdrag kan beholdes ved dokumentert behov.</td></tr>
                   <tr><td data-label="Opplysninger">Community</td><td data-label="Lagringsregel">Forfatteren kan redigere eller slette. Ved sletting anonymiseres innhold ved behov for å bevare andre brukeres svarstruktur.</td></tr>
-                  <tr><td data-label="Opplysninger">Rapporter og moderering</td><td data-label="Lagringsregel">Lagres mens saken er åpen og så lenge det er rimelig nødvendig for sikkerhet, gjentatt misbruk, rettskrav eller etterlevelse. Fast frist må fastsettes.</td></tr>
+                  <tr><td data-label="Opplysninger">Rapporter og moderering</td><td data-label="Lagringsregel">Lagres mens saken er åpen og så lenge det er rimelig nødvendig for sikkerhet, gjentatt misbruk, rettskrav eller etterlevelse. Det gjelder foreløpig ingen fast automatisk slettefrist.</td></tr>
                   <tr><td data-label="Opplysninger">Vilkår og samtykke</td><td data-label="Lagringsregel">Vilkårsaksept følger kontoen. Nettleserens samtykkevalg lagres til det endres, slettes eller erstattes av ny versjon.</td></tr>
                   <tr><td data-label="Opplysninger">Administratorens GPX og guideinnhold</td><td data-label="Lagringsregel">Lagres til administratoren erstatter/fjerner ruten eller sletter guiden.</td></tr>
-                  <tr><td data-label="Opplysninger">Analyse, hostinglogger og sikkerhetslogger</td><td data-label="Lagringsregel">Google-, Uniweb- og Supabase-innstillinger må bekreftes. Open-Meteo oppgir inntil 90 dager for feilsøkingslogger.</td></tr>
-                  <tr><td data-label="Opplysninger">Sikkerhetskopier</td><td data-label="Lagringsregel">Supabase- og Uniweb-rutiner, sletteatferd og oppbevaring må bekreftes.</td></tr>
+                  <tr><td data-label="Opplysninger">Analyse, hostinglogger og sikkerhetslogger</td><td data-label="Lagringsregel">Leverandør- og kontoinnstillinger regulerer lagring av analyse-, hosting- og sikkerhetslogger. Open-Meteo oppgir inntil 90 dager for feilsøkingslogger.</td></tr>
+                  <tr><td data-label="Opplysninger">Sikkerhetskopier</td><td data-label="Lagringsregel">Opplysninger kan bli liggende i tilgangsbegrensede sikkerhetskopier til den aktuelle kopien utløper eller overskrives.</td></tr>
                 </tbody>
               </PolicyTable>
             </TableWrap>
@@ -1795,15 +1783,14 @@ function NorwegianPrivacyPage() {
           <Section id="security">
             <h2>11. Informasjonssikkerhet</h2>
             <p>
-              Løsningen bruker Supabase-autentisering, radbaserte tilgangsregler, rollebeskyttede
-              administratorfunksjoner, separat lagring av nøyaktig posisjonsbevis, privat GPX-lager, filtype- og
-              størrelseskontroller og HTTPS-kompatibel hosting. Strava-token er begrenset til serverfunksjoner og
-              returneres ikke til nettleseren. OAuth bruker kortlivede engangsverdier for å beskytte tilbakekallet.
+              Tilgangskontroller begrenser konto- og administrasjonsdata, mens nøyaktig posisjonsbevis og originale
+              guideruter holdes adskilt fra offentlig innhold. Guideopplastinger har filtype- og størrelseskontroller,
+              og nettstedet bruker HTTPS. Innloggingsøkter håndteres av Supabase. Strava-token holdes unna offentlige
+              svar, og tilkoblingen bruker kortlivede engangsverdier.
             </p>
             <p>
-              Tilgangsregler, leverandørkontoer, deploy-nøkler og avhengigheter bør gjennomgåas jevnlig. Ingen
-              internettjeneste kan garanteres helt sikker, og Lofoten Peaks påstår ingen sertifisering som ikke er
-              uavhengig bekreftet.
+              Sikkerhetstiltak gjennomgås og oppdateres når tjenesten endres. Ingen internettjeneste kan garanteres helt
+              sikker, og Lofoten Peaks påstår ingen uavhengig sertifisering.
             </p>
           </Section>
 

@@ -9,6 +9,7 @@ import {
   getLocalizedDifficultyDefinition,
 } from '../../lib/difficulty.js';
 import { formatDistance } from '../../lib/formatters.js';
+import { getGuidePath } from '../../lib/urlSafety.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
 
@@ -201,7 +202,7 @@ function AccessibleHikeMarker({ item, position, localeTag, t }) {
             {item.trail ? ` · ${formatDistance(item.trail.lengthKm, localeTag)} · ${item.trail.estimatedDuration}` : ''}
           </p>
           <p>{t('map.markerNote')}</p>
-          <Link to={`/mountains/${item.mountain.slug}`}>{t('map.viewGuide')}</Link>
+          <Link to={getGuidePath(item.mountain.slug)}>{t('map.viewGuide')}</Link>
         </PopupContent>
       </Popup>
     </CircleMarker>

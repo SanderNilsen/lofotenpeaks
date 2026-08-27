@@ -5,6 +5,7 @@ import { HomePage } from './features/home/HomePage.jsx';
 import { useI18n } from './i18n/I18nProvider.jsx';
 import { MountainListPage } from './features/mountains/MountainListPage.jsx';
 import { TrailDetailPage } from './features/trails/TrailDetailPage.jsx';
+import { getGuidePath } from './lib/urlSafety.js';
 
 const AuthRoute = lazy(() => import('./features/auth/AuthRoute.jsx'));
 const AdminRoute = lazy(() => import('./features/admin/AdminRoute.jsx'));
@@ -19,8 +20,7 @@ const MapPage = lazy(() => import('./features/map/MapPage.jsx'));
 
 function LegacyTrailRedirect() {
   const { slug } = useParams();
-
-  return <Navigate to={`/mountains/${slug}`} replace />;
+  return <Navigate to={getGuidePath(slug)} replace />;
 }
 
 function RouteFallback() {

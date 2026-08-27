@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run verify:localization && node scripts/generate-sitemap.mjs && vite build && node scripts/generate-static-seo-pages.mjs",
+    "build": "npm run verify:localization && npm run verify:security && node scripts/generate-sitemap.mjs && vite build && node scripts/generate-static-seo-pages.mjs && npm run verify:security -- --dist",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "seo:static": "node scripts/generate-static-seo-pages.mjs",
     "preview": "vite preview",
+    "audit:public-data": "node --env-file=.env.local scripts/audit-public-data.mjs",
     "verify:localization": "node scripts/verify-localization.mjs",
+    "verify:security": "node scripts/verify-security.mjs",
     "verify:public-privacy": "bash scripts/verify-public-privacy.sh"
   },
   "dependencies": {

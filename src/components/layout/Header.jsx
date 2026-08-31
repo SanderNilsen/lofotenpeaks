@@ -1,142 +1,373 @@
 import { Globe2, Map, Menu, ShieldCheck, UserCircle, UsersRound, X } from 'lucide-react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import styled from 'styled-components';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import styled from 'styled-components';
 import { getLanguageSwitchHref } from '../../i18n/config.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { getIsAdmin } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from '../../features/auth/AuthProvider.jsx';
 
+const MOBILE_NAV_BREAKPOINT = 1180;
+
 const HeaderFrame = styled.header`
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(241, 240, 237, 0.96);
-  border-bottom: 1px solid ${theme.colors.line};
-  backdrop-filter: blur(10px);
+  border-bottom: 1px solid
+    ${({ $scrolled }) => ($scrolled ? 'rgba(48, 48, 50, 0.14)' : 'rgba(48, 48, 50, 0.08)')};
+  background: ${({ $scrolled }) =>
+    $scrolled ? 'rgba(241, 240, 237, 0.98)' : 'rgba(241, 240, 237, 0.93)'};
+  box-shadow: ${({ $scrolled }) =>
+    $scrolled ? '0 8px 24px rgba(38, 40, 36, 0.08)' : '0 1px 0 rgba(255, 255, 255, 0.5)'};
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 const HeaderInner = styled.div`
-  align-items: center;
+  position: relative;
+  z-index: 3;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  width: min(100%, ${theme.pageWidth});
+  min-height: 78px;
   margin: 0 auto;
-  max-width: ${theme.pageWidth};
-  min-height: 76px;
   padding: 0 24px;
+  gap: 24px;
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    min-height: 68px;
+    padding: 0 18px;
+  }
 `;
 
 const Brand = styled(NavLink)`
-  align-items: center;
   display: inline-flex;
-  gap: 12px;
-  text-decoration: none;
-`;
-
-const Logo = styled.img`
-  height: 58px;
-  width: 58px;
-  object-fit: contain;
-`;
-
-const BrandText = styled.span`
-  font-size: 1.05rem;
-  font-weight: 800;
-`;
-
-const Nav = styled.nav`
+  flex: 0 0 auto;
   align-items: center;
-  display: flex;
-  gap: 8px;
-
-  a {
-    align-items: center;
-    border-radius: ${theme.radii.small};
-    color: ${theme.colors.ink};
-    display: inline-flex;
-    font-weight: 700;
-    gap: 6px;
-    min-height: 44px;
-    padding: 10px 12px;
-    text-decoration: none;
-  }
-
-  a.active,
-  a:hover {
-    background: ${theme.colors.surface};
-  }
-
-  @media (max-width: 720px) {
-    align-items: stretch;
-    background: ${theme.colors.background};
-    border-bottom: 1px solid ${theme.colors.line};
-    box-shadow: ${theme.shadow};
-    display: ${({ $open }) => ($open ? 'flex' : 'none')};
-    flex-direction: column;
-    left: 0;
-    padding: 12px 24px 20px;
-    position: absolute;
-    right: 0;
-    top: 76px;
-  }
-`;
-
-const NavIcon = styled.img`
-  height: 16px;
-  width: 16px;
-`;
-
-const LanguageSwitcher = styled.div`
-  align-items: center;
-  border-left: 1px solid ${theme.colors.line};
-  display: flex;
-  gap: 2px;
-  margin-left: 4px;
-  padding-left: 12px;
-
-  svg {
-    flex: 0 0 auto;
-    margin-right: 4px;
-  }
-
-  @media (max-width: 720px) {
-    border-left: 0;
-    border-top: 1px solid ${theme.colors.line};
-    margin: 4px 0 0;
-    padding: 12px 0 0;
-  }
-`;
-
-const LanguageOption = styled.a`
-  min-height: 40px !important;
-  padding: 8px 9px !important;
-
-  &[aria-current='true'] {
-    background: ${theme.colors.ink} !important;
-    color: #fff;
-  }
-`;
-
-const MenuButton = styled.button`
-  align-items: center;
-  background: ${theme.colors.surface};
-  border: 1px solid ${theme.colors.line};
+  min-height: 48px;
+  gap: 11px;
   border-radius: ${theme.radii.small};
   color: ${theme.colors.ink};
-  cursor: pointer;
-  display: none;
-  height: 44px;
-  justify-content: center;
-  width: 44px;
+  text-decoration: none;
 
   &:focus-visible {
     outline: 3px solid ${theme.colors.fjord};
     outline-offset: 3px;
   }
+`;
 
-  @media (max-width: 720px) {
+const Logo = styled.img`
+  display: block;
+  width: 76px;
+  height: 44px;
+  object-fit: contain;
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    width: 64px;
+    height: 38px;
+  }
+`;
+
+const BrandText = styled.span`
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+
+  @media (max-width: 420px) {
+    font-size: 0.94rem;
+  }
+`;
+
+const Nav = styled.nav`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 2px;
+
+  > a {
+    position: relative;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 10px;
+    gap: 7px;
+    border-radius: ${theme.radii.small};
+    color: ${theme.colors.ink};
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  > a:not([data-variant='account'])::after {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    left: 10px;
+    height: 2px;
+    border-radius: 999px;
+    background: ${theme.colors.forest};
+    content: '';
+    transform: scaleX(0);
+    transition: transform 160ms ease;
+  }
+
+  > a:hover,
+  > a.active {
+    background: rgba(255, 255, 255, 0.62);
+  }
+
+  > a.active::after {
+    transform: scaleX(1);
+  }
+
+  > a:focus-visible {
+    outline: 3px solid ${theme.colors.fjord};
+    outline-offset: 2px;
+  }
+
+  > a[data-variant='account'] {
+    margin-left: 5px;
+    padding-right: 13px;
+    padding-left: 13px;
+    border: 1px solid rgba(48, 48, 50, 0.24);
+  }
+
+  > a[data-variant='account']:hover,
+  > a[data-variant='account'].active {
+    border-color: ${theme.colors.ink};
+    background: ${theme.colors.ink};
+    color: ${theme.colors.surface};
+  }
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    position: fixed;
+    z-index: 4;
+    top: 68px;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100dvh - 68px);
+    padding: 14px max(20px, calc((100vw - 620px) / 2)) 26px;
+    gap: 0;
+    overflow-y: auto;
+    border-bottom: 1px solid rgba(48, 48, 50, 0.14);
+    background: rgba(241, 240, 237, 0.99);
+    box-shadow: 0 18px 38px rgba(38, 40, 36, 0.14);
+    opacity: ${({ $open }) => ($open ? 1 : 0)};
+    pointer-events: ${({ $open }) => ($open ? 'auto' : 'none')};
+    transform: translateY(${({ $open }) => ($open ? '0' : '-10px')});
+    visibility: ${({ $open }) => ($open ? 'visible' : 'hidden')};
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      visibility 180ms ease;
+
+    > a {
+      justify-content: flex-start;
+      min-height: 52px;
+      padding: 13px 8px;
+      border-bottom: 1px solid rgba(48, 48, 50, 0.1);
+      border-radius: 0;
+      font-size: 1rem;
+    }
+
+    > a:not([data-variant='account'])::after {
+      right: auto;
+      bottom: 0;
+      left: 8px;
+      width: 42px;
+    }
+
+    > a[data-variant='account'] {
+      justify-content: center;
+      margin: 12px 0 2px;
+      border: 1px solid rgba(48, 48, 50, 0.24);
+      border-radius: ${theme.radii.small};
+      background: rgba(255, 255, 255, 0.58);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    > a,
+    > a::after {
+      transition: none;
+    }
+  }
+`;
+
+const NavIcon = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  svg,
+  img {
+    width: 17px;
+    height: 17px;
+  }
+
+  svg {
+    stroke-width: 1.9;
+  }
+`;
+
+const LanguageSwitcher = styled.div`
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding-left: 10px;
+  gap: 3px;
+  border-left: 1px solid rgba(48, 48, 50, 0.14);
+
+  > svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 2px;
+    color: ${theme.colors.muted};
+    stroke-width: 1.9;
+  }
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    justify-content: flex-start;
+    min-height: 55px;
+    margin: 10px 0 0;
+    padding: 13px 8px 0;
+    border-top: 1px solid rgba(48, 48, 50, 0.1);
+    border-left: 0;
+  }
+`;
+
+const LanguageOption = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 36px;
+  padding: 7px 8px;
+  border-radius: ${theme.radii.small};
+  color: ${theme.colors.muted};
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.62);
+    color: ${theme.colors.ink};
+  }
+
+  &[aria-current='true'] {
+    background: ${theme.colors.ink};
+    color: ${theme.colors.surface};
+  }
+
+  &:focus-visible {
+    outline: 3px solid ${theme.colors.fjord};
+    outline-offset: 2px;
+  }
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    min-width: 64px;
+    min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const MenuButton = styled.button`
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(48, 48, 50, 0.18);
+  border-radius: ${theme.radii.small};
+  background: rgba(255, 255, 255, 0.52);
+  color: ${theme.colors.ink};
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover {
+    border-color: rgba(48, 48, 50, 0.34);
+    background: rgba(255, 255, 255, 0.82);
+  }
+
+  &:focus-visible {
+    outline: 3px solid ${theme.colors.fjord};
+    outline-offset: 2px;
+  }
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    display: inline-flex;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const MenuBackdrop = styled.button`
+  position: fixed;
+  z-index: 1;
+  top: 68px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  padding: 0;
+  border: 0;
+  background: rgba(28, 31, 29, 0.22);
+  cursor: default;
+  opacity: ${({ $open }) => ($open ? 1 : 0)};
+  pointer-events: ${({ $open }) => ($open ? 'auto' : 'none')};
+  visibility: ${({ $open }) => ($open ? 'visible' : 'hidden')};
+  transition:
+    opacity 180ms ease,
+    visibility 180ms ease;
+
+  @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 
@@ -146,6 +377,7 @@ export function Header() {
   const { hash, pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef(null);
   const navRef = useRef(null);
 
@@ -154,21 +386,69 @@ export function Header() {
   }, [hash, pathname]);
 
   useEffect(() => {
-    if (!menuOpen) {
-      return undefined;
-    }
+    const updateScrollState = () => setIsScrolled(window.scrollY > 16);
 
-    navRef.current?.querySelector('a')?.focus();
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
 
-    function handleKeyDown(event) {
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const firstLink = navRef.current?.querySelector('a[href]');
+    const focusFrame = window.requestAnimationFrame(() => firstLink?.focus());
+    document.body.style.overflow = 'hidden';
+
+    const closeAndRestoreFocus = () => {
+      setMenuOpen(false);
+      window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+    };
+
+    const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        closeAndRestoreFocus();
+        return;
       }
-    }
+
+      if (event.key !== 'Tab') return;
+
+      const links = Array.from(navRef.current?.querySelectorAll('a[href]') ?? []);
+      if (!links.length || !menuButtonRef.current) return;
+
+      const first = links[0];
+      const last = links[links.length - 1];
+      const activeElement = document.activeElement;
+
+      if (!event.shiftKey && activeElement === menuButtonRef.current) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && activeElement === first) {
+        event.preventDefault();
+        menuButtonRef.current.focus();
+      } else if (!event.shiftKey && activeElement === last) {
+        event.preventDefault();
+        menuButtonRef.current.focus();
+      } else if (event.shiftKey && activeElement === menuButtonRef.current) {
+        event.preventDefault();
+        last.focus();
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth > MOBILE_NAV_BREAKPOINT) setMenuOpen(false);
+    };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -181,14 +461,10 @@ export function Header() {
 
     getIsAdmin()
       .then((value) => {
-        if (isMounted) {
-          setIsAdmin(value);
-        }
+        if (isMounted) setIsAdmin(value);
       })
       .catch(() => {
-        if (isMounted) {
-          setIsAdmin(false);
-        }
+        if (isMounted) setIsAdmin(false);
       });
 
     return () => {
@@ -196,80 +472,62 @@ export function Header() {
     };
   }, [isConfigured, user]);
 
+  const closeMenuAndRestoreFocus = () => {
+    setMenuOpen(false);
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  };
+
   return (
-    <HeaderFrame>
+    <HeaderFrame $scrolled={isScrolled}>
       <HeaderInner>
         <Brand to="/" onClick={() => setMenuOpen(false)}>
-          <Logo
-            src="/images/lofoten-peaks-logo.svg"
-            alt={t('navigation.logoAlt')}
-            width="58"
-            height="58"
-          />
+          <Logo src="/images/lofoten-peaks-logo.svg" alt={t('navigation.logoAlt')} width="76" height="44" />
           <BrandText>Lofoten Peaks</BrandText>
         </Brand>
         <Nav id="main-navigation" ref={navRef} $open={menuOpen} aria-label={t('navigation.main')}>
           <NavLink to="/mountains" onClick={() => setMenuOpen(false)}>
-            <NavIcon
-              src="/images/lofoten-peaks-mountain-icon.svg"
-              alt=""
-              aria-hidden="true"
-              width="16"
-              height="16"
-            />{' '}
+            <NavIcon aria-hidden="true">
+              <img src="/images/lofoten-peaks-mountain-icon.svg" alt="" width="17" height="17" />
+            </NavIcon>
             {t('navigation.hikes')}
           </NavLink>
           <NavLink to="/map" onClick={() => setMenuOpen(false)}>
-            <Map size={16} aria-hidden="true" /> {t('navigation.map')}
+            <NavIcon aria-hidden="true"><Map /></NavIcon>
+            {t('navigation.map')}
           </NavLink>
           <NavLink to="/community" onClick={() => setMenuOpen(false)}>
-            <UsersRound size={16} aria-hidden="true" /> {t('navigation.community')}
+            <NavIcon aria-hidden="true"><UsersRound /></NavIcon>
+            {t('navigation.community')}
           </NavLink>
           <NavLink to="/terms#hiking-safety" onClick={() => setMenuOpen(false)}>
-            <ShieldCheck size={16} aria-hidden="true" /> {t('navigation.safety')}
+            <NavIcon aria-hidden="true"><ShieldCheck /></NavIcon>
+            {t('navigation.safety')}
           </NavLink>
-          <NavLink to="/account" onClick={() => setMenuOpen(false)}>
-            <UserCircle size={16} aria-hidden="true" />
+          <NavLink to="/account" data-variant="account" onClick={() => setMenuOpen(false)}>
+            <NavIcon aria-hidden="true"><UserCircle /></NavIcon>
             {user ? t('navigation.profile') : t('navigation.account')}
           </NavLink>
           {isAdmin && (
             <NavLink to="/admin" onClick={() => setMenuOpen(false)}>
-              <ShieldCheck size={16} aria-hidden="true" /> {t('navigation.admin')}
+              <NavIcon aria-hidden="true"><ShieldCheck /></NavIcon>
+              {t('navigation.admin')}
             </NavLink>
           )}
           <LanguageSwitcher role="group" aria-label={t('language.label')}>
-            <Globe2 size={16} aria-hidden="true" />
-            <LanguageOption
-              href={getLanguageSwitchHref('nb')}
-              lang="nb"
-              hrefLang="nb"
-              aria-current={locale === 'nb' ? 'true' : undefined}
-              onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'nb')}
-            >
+            <Globe2 aria-hidden="true" />
+            <LanguageOption href={getLanguageSwitchHref('nb')} lang="nb" hrefLang="nb" aria-current={locale === 'nb' ? 'true' : undefined} onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'nb')}>
               {t('language.norwegian')}
             </LanguageOption>
-            <LanguageOption
-              href={getLanguageSwitchHref('en')}
-              lang="en"
-              hrefLang="en"
-              aria-current={locale === 'en' ? 'true' : undefined}
-              onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'en')}
-            >
+            <LanguageOption href={getLanguageSwitchHref('en')} lang="en" hrefLang="en" aria-current={locale === 'en' ? 'true' : undefined} onClick={() => window.localStorage.setItem('lofoten-peaks-locale', 'en')}>
               {t('language.english')}
             </LanguageOption>
           </LanguageSwitcher>
         </Nav>
-        <MenuButton
-          ref={menuButtonRef}
-          aria-label={menuOpen ? t('navigation.closeMenu') : t('navigation.openMenu')}
-          aria-controls="main-navigation"
-          aria-expanded={menuOpen}
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+        <MenuButton ref={menuButtonRef} aria-label={menuOpen ? t('navigation.closeMenu') : t('navigation.openMenu')} aria-controls="main-navigation" aria-expanded={menuOpen} type="button" onClick={() => setMenuOpen((open) => !open)}>
+          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </MenuButton>
       </HeaderInner>
+      <MenuBackdrop type="button" $open={menuOpen} aria-label={t('navigation.closeMenu')} aria-hidden={!menuOpen} tabIndex={-1} onClick={closeMenuAndRestoreFocus} />
     </HeaderFrame>
   );
 }

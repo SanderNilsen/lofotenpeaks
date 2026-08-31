@@ -19,12 +19,6 @@ export const DIFFICULTY_DEFINITIONS = Object.freeze({
   }),
 });
 
-export function getDifficultyDefinition(value) {
-  const normalizedValue = String(value ?? '').trim().toLowerCase();
-
-  return DIFFICULTY_DEFINITIONS[normalizedValue] ?? DIFFICULTY_DEFINITIONS.moderate;
-}
-
 export function getLocalizedDifficultyDefinition(value, t) {
   const normalizedValue = String(value ?? '').trim().toLowerCase();
   const level = DIFFICULTY_LEVELS.includes(normalizedValue) ? normalizedValue : 'moderate';

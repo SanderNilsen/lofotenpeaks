@@ -303,17 +303,6 @@ function mergeGuideRows(rows) {
   };
 }
 
-export async function getSession() {
-  const client = requireSupabaseClient();
-  const { data, error } = await client.auth.getSession();
-
-  if (error) {
-    throw error;
-  }
-
-  return data.session;
-}
-
 export async function signUpWithEmail({ email, password, displayName }) {
   const client = requireSupabaseClient();
   const { data, error } = await client.auth.signUp({
@@ -435,7 +424,7 @@ async function invokeStravaFunction(name) {
     try {
       const responseBody = await error.context?.json();
       message = responseBody?.error || message;
-    } catch (_parseError) {
+    } catch {
       // Keep the safe function error when no JSON body is available.
     }
 
@@ -1103,15 +1092,6 @@ export async function getUserHikes(userId) {
   }
 
   return data;
-}
-
-export async function deleteOwnCheckIn(checkInId) {
-  const client = requireSupabaseClient();
-  const { error } = await client.rpc('delete_own_check_in', { p_check_in_id: checkInId });
-
-  if (error) {
-    throw error;
-  }
 }
 
 export async function deleteOwnComment(commentId) {

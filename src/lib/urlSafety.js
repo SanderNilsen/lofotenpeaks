@@ -1,4 +1,4 @@
-export const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isSafeGuideSlug(value) {
   return typeof value === 'string' && value.length <= 80 && GUIDE_SLUG_PATTERN.test(value);

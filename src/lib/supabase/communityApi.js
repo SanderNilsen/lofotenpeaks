@@ -229,21 +229,6 @@ export async function getMyCommunityActivity(limit = 10) {
   }));
 }
 
-export async function getMyCommunitySummary() {
-  const client = requireSupabaseClient();
-  const { data, error } = await client.rpc('get_my_community_summary');
-
-  if (error) {
-    throw error;
-  }
-
-  return {
-    discussions: Number(data?.discussions ?? 0),
-    replies: Number(data?.replies ?? 0),
-    helpfulReceived: Number(data?.helpfulReceived ?? 0),
-  };
-}
-
 export async function getAdminCommunityReports() {
   const client = requireSupabaseClient();
   const { data, error } = await client.rpc('get_admin_community_reports');

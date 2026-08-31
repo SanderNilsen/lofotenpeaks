@@ -5,7 +5,3 @@ export function formatDistance(kilometers, locale = 'en-US') {
 export function formatElevation(meters, locale = 'en-US') {
   return `${meters.toLocaleString(locale)} m`;
 }
-
-export function titleCase(value) {
-  return value.replace(/\b\w/g, (letter) => letter.toUpperCase());
-}

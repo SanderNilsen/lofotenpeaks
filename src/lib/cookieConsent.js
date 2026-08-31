@@ -1,6 +1,6 @@
 export const COOKIE_CONSENT_STORAGE_KEY = 'lofotenpeaks_cookie_consent_v1';
 export const COOKIE_CONSENT_EVENT = 'lofotenpeaks:cookie-settings';
-export const COOKIE_CONSENT_VERSION = 1;
+const COOKIE_CONSENT_VERSION = 1;
 export const GOOGLE_ANALYTICS_ID = 'G-X0J3SHQZHV';
 
 function isValidConsent(value) {
@@ -50,7 +50,7 @@ function createGtag() {
   return window.gtag;
 }
 
-export function enableGoogleAnalytics() {
+function enableGoogleAnalytics() {
   window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
 
   const gtag = createGtag();
@@ -99,7 +99,7 @@ function expireAnalyticsCookies() {
   });
 }
 
-export function disableGoogleAnalytics() {
+function disableGoogleAnalytics() {
   window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = true;
 
   if (window.gtag) {

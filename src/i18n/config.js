@@ -1,6 +1,5 @@
 export const DEFAULT_LOCALE = 'nb';
-export const ENGLISH_LOCALE = 'en';
-export const SUPPORTED_LOCALES = Object.freeze([DEFAULT_LOCALE, ENGLISH_LOCALE]);
+const ENGLISH_LOCALE = 'en';
 
 export const LOCALE_TAGS = Object.freeze({
   nb: 'nb-NO',
@@ -11,7 +10,7 @@ export function getLocaleFromPathname(pathname = '/') {
   return pathname === '/en' || pathname.startsWith('/en/') ? ENGLISH_LOCALE : DEFAULT_LOCALE;
 }
 
-export function stripLocalePrefix(pathname = '/') {
+function stripLocalePrefix(pathname = '/') {
   if (pathname === '/en') {
     return '/';
   }

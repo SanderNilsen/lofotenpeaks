@@ -1,4 +1,4 @@
-export const MAX_GPX_ROUTE_POINTS = 50000;
+const MAX_GPX_ROUTE_POINTS = 50000;
 
 export function parseGpxToLineString(gpxText) {
   const document = new DOMParser().parseFromString(gpxText, 'application/xml');

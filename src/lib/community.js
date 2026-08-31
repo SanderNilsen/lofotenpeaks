@@ -57,11 +57,3 @@ export const BADGE_STATES = Object.freeze({
  * @property {string | null} earned_at
  * @property {boolean} is_new
  */
-
-export function isLeaderboardTimeframe(value) {
-  return LEADERBOARD_TIMEFRAMES.some((option) => option.value === value);
-}
-
-export function isLeaderboardMetric(value) {
-  return LEADERBOARD_METRICS.some((option) => option.value === value);
-}

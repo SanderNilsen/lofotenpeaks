@@ -283,7 +283,7 @@ export function TermsPage() {
           These Terms explain how you may use Lofoten Peaks, contribute to the community, and make informed decisions
           when planning outdoor activities.
         </p>
-        <Updated>Last updated: 9 August 2026</Updated>
+        <Updated>Last updated: 4 September 2026</Updated>
         <Summary>
           <p>
             Lofoten Peaks is a practical planning resource. Route information can help you prepare, but conditions and
@@ -328,7 +328,7 @@ export function TermsPage() {
           <Section id="about">
             <h2>2. About Lofoten Peaks</h2>
             <p>
-              Lofoten Peaks is an online hiking guide operated by a private individual in Norway. It helps visitors
+              Lofoten Peaks is an independent hiking-guide project operated from Norway. It helps visitors
               discover mountain hikes and route information in Lofoten. Guide pages may include descriptions,
               photographs, difficulty ratings, distances, elevation, maps, route lines, planning notes, safety notes,
               and weather information.
@@ -552,7 +552,7 @@ export function TermsPage() {
             <p>Questions, content reports, and account-related requests can be sent to:</p>
             <ContactDetails>
               <strong>Lofoten Peaks</strong>
-              <span>Operated by a private individual in Norway</span>
+              <span>Independent hiking-guide project operated from Norway</span>
               <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>
             </ContactDetails>
           </Section>
@@ -576,7 +576,7 @@ function NorwegianTermsPage() {
           Disse vilkårene forklarer hvordan du kan bruke Lofoten Peaks, bidra i fellesskapet og ta informerte valg når
           du planlegger turer.
         </p>
-        <Updated>Sist oppdatert: 10. august 2026</Updated>
+        <Updated>Sist oppdatert: 4. september 2026</Updated>
         <Summary>
           <p>
             Lofoten Peaks er et praktisk planleggingsverktøy. Turinformasjonen kan hjelpe deg å forberede turen, men
@@ -619,7 +619,7 @@ function NorwegianTermsPage() {
           <Section id="about">
             <h2>2. Om Lofoten Peaks</h2>
             <p>
-              Lofoten Peaks er en nettbasert turguide som drives av en privatperson i Norge. Tjenesten hjelper
+              Lofoten Peaks er et uavhengig turguideprosjekt som drives fra Norge. Tjenesten hjelper
               besøkende med å finne fjellturer og ruteinformasjon i Lofoten. Guidesider kan inneholde beskrivelser,
               bilder, vanskelighetsgrad, distanse, høyde, kart, rutespor, planleggingsinformasjon, sikkerhetsråd og vær.
             </p>
@@ -830,7 +830,7 @@ function NorwegianTermsPage() {
             <p>Spørsmål, innholdsrapporter og kontoforespørsler kan sendes til:</p>
             <ContactDetails>
               <strong>Lofoten Peaks</strong>
-              <span>Drives av en privatperson i Norge</span>
+              <span>Uavhengig turguideprosjekt som drives fra Norge</span>
               <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a>
             </ContactDetails>
           </Section>

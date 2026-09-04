@@ -52,6 +52,8 @@ export const nb = {
     closeMenu: 'Lukk navigasjonsmenyen',
     logoAlt: 'Lofoten Peaks-logo',
     independentGuide: 'Uavhengig turinformasjon for Lofoten.',
+    aiTranslationDisclosure:
+      'Dette nettstedet er oversatt ved hjelp av kunstig intelligens (KI).',
   },
   language: {
     label: 'Velg språk',

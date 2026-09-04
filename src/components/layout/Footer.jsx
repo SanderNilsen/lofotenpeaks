@@ -149,6 +149,16 @@ const FooterCopy = styled.p`
   max-width: 330px;
 `;
 
+const TranslationDisclosure = styled.p`
+  border-left: 2px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  margin: 4px 0 0;
+  max-width: 330px;
+  padding-left: 10px;
+`;
+
 const FooterLinks = styled.nav`
   display: grid;
   gap: 18px;
@@ -281,6 +291,7 @@ export function Footer() {
               <BrandName>Lofoten Peaks</BrandName>
             </BrandLink>
             <FooterCopy>{t('navigation.independentGuide')}</FooterCopy>
+            <TranslationDisclosure>{t('navigation.aiTranslationDisclosure')}</TranslationDisclosure>
           </FooterBrand>
 
           <FooterLinks aria-label={t('navigation.footer')}>

@@ -465,7 +465,7 @@ export function PrivacyPage() {
           external services used to provide maps, weather, hosting, authentication, optional Strava activity sync,
           and optional analytics.
         </p>
-        <Updated>Last updated: 9 August 2026</Updated>
+        <Updated>Last updated: 4 September 2026</Updated>
       </Hero>
 
       <PolicyLayout>
@@ -484,17 +484,13 @@ export function PrivacyPage() {
           <Section id="controller">
             <h2>1. Who is responsible for processing?</h2>
             <p>
-              Lofoten Peaks is operated by a private individual in Norway. The operator determines why and how
+              Lofoten Peaks is an independent hiking-guide project operated from Norway. The operator determines why and how
               personal data is processed through lofotenpeaks.no and is responsible for that processing under the EU
               General Data Protection Regulation (GDPR) and the Norwegian Personal Data Act.
             </p>
             <ControllerDetails>
               <div>
                 <dt>Operator</dt>
-                <dd>Private individual</dd>
-              </div>
-              <div>
-                <dt>Website</dt>
                 <dd>Lofoten Peaks</dd>
               </div>
               <div>
@@ -1331,7 +1327,7 @@ function NorwegianPrivacyPage() {
           beskriver også de eksterne tjenestene som brukes til drift, innlogging, kart, vær, valgfri
           Strava-synkronisering og valgfri analyse.
         </p>
-        <Updated>Sist oppdatert: 10. august 2026</Updated>
+        <Updated>Sist oppdatert: 4. september 2026</Updated>
       </Hero>
 
       <PolicyLayout>
@@ -1350,17 +1346,13 @@ function NorwegianPrivacyPage() {
           <Section id="controller">
             <h2>1. Hvem er ansvarlig for behandlingen?</h2>
             <p>
-              Lofoten Peaks drives av en privatperson i Norge. Den som driver nettstedet bestemmer hvorfor og hvordan
+              Lofoten Peaks er et uavhengig turguideprosjekt som drives fra Norge. Den som driver nettstedet bestemmer hvorfor og hvordan
               personopplysninger behandles på lofotenpeaks.no, og er ansvarlig for behandlingen etter EUs
               personvernforordning (GDPR) og personopplysningsloven.
             </p>
             <ControllerDetails>
               <div>
                 <dt>Driftsansvarlig</dt>
-                <dd>Privatperson</dd>
-              </div>
-              <div>
-                <dt>Nettsted</dt>
                 <dd>Lofoten Peaks</dd>
               </div>
               <div>

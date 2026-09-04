@@ -52,6 +52,8 @@ export const en = {
     closeMenu: 'Close navigation menu',
     logoAlt: 'Lofoten Peaks logo',
     independentGuide: 'Independent hiking information for Lofoten, Norway.',
+    aiTranslationDisclosure:
+      'This site was translated with the assistance of artificial intelligence (AI).',
   },
   language: {
     label: 'Choose language',

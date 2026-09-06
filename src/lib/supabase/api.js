@@ -546,7 +546,12 @@ export async function getRemoteMountainGuides(locale = 'en') {
   }
 
   const translations = await getGuideTranslationRows(client, locale);
-  const localizedRows = applyGuideTranslations(data, translations, locale).filter(
+  return getPublicGuideContent(data, translations, locale);
+}
+
+// Shared by the public reader and the request-time HTML's inert bootstrap data.
+export function getPublicGuideContent(rows, translations, locale) {
+  const localizedRows = applyGuideTranslations(rows, translations, locale).filter(
     (row) => isSafeGuideSlug(row.mountain_slug) && (!row.trail_id || isSafeGuideSlug(row.trail_slug)),
   );
   const { mountains, trails } = mergeGuideRows(localizedRows);

@@ -34,11 +34,17 @@ bucket, signed previews, and a publish-time copy/move workflow.
 Run both `npm audit` and `npm audit --omit=dev` before releases. The non-breaking 2026-08-26 remediation updated the
 React Router 6 patch line and affected build-tool transitives. Two moderate React Router advisories still require a
 breaking move to React Router 7.18 or later. Until that migration is tested, keep every data-derived internal path behind
-the shared slug/URL validation helpers. The SSR-hydration advisory is not exercised by the current client-only Vite SPA,
-but it remains visible in the dependency audit.
+the shared slug/URL validation helpers. Public mountain documents now use a PHP renderer with an inert JSON bootstrap;
+the browser starts the existing React app with `createRoot`, without React Router's SSR hydration APIs. Reassess the
+SSR-hydration advisory if that initialization changes; it remains visible in the dependency audit.
 
 ## Deployment
 
 Follow `docs/deploy-uniweb.md`, including independent SSH host-key verification, cache purge, canonical redirect checks,
 and browser testing with analytics consent both off and on. Do not broaden CSP origins to resolve an error until the
 request has been traced to an expected application feature.
+
+Mountain HTML and the sitemap use only the same anonymous Supabase credentials as the browser, packaged at build time;
+they do not use a service-role key. Keep PHP on a supported release and configure the documented Varnish exclusions so
+unpublished guides are not served from an older cache. Missing guides return `404`, while an unavailable Supabase API
+returns `503` with `Retry-After` and `noindex`.

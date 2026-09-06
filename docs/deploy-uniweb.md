@@ -1,6 +1,19 @@
 # Uniweb Deployment
 
-The production React app can be deployed to Uniweb from GitHub Actions. The workflow builds the Vite app and uploads only `dist/` to the live web root.
+The production React app can be deployed to Uniweb from GitHub Actions. The workflow builds the Vite app, verifies the
+PHP mountain renderer, and uploads only `dist/` to the live web root. No production Node service is needed.
+
+## Hosting requirements
+
+- Enable a supported PHP version, at least 8.1, with the cURL extension in the Uniweb control panel.
+- Allow Apache `.htaccess` rewrites and outbound HTTPS from PHP to the configured Supabase project.
+- Exclude `/mountains/*`, `/en/mountains/*`, `/trails/*`, `/en/trails/*`, and `/sitemap.xml` from Uniweb/Varnish page
+  caching, and purge existing cached responses on the first deployment. These responses send `Cache-Control: no-store`;
+  the proxy must honor it so edits and unpublishing take effect on the next request.
+
+Upload the complete `dist/`, including `.htaccess`, `mountain.php`, and `_server/`. The build packages the public
+Supabase URL and anonymous key into `_server/config.json`; Apache denies direct access to `_server/`. There are no new
+database migrations or admin steps for this rendering change.
 
 ## GitHub Secrets
 
@@ -34,7 +47,16 @@ When `lofotenpeaks.no` points to Uniweb, update Supabase Auth:
 
 ## Routing
 
-`public/.htaccess` is included so Apache serves React routes through `index.html`. This is required for direct refreshes on routes like `/mountains/reinebringen`, `/account`, and `/admin`.
+`public/.htaccess` sends `/mountains/:slug` and `/en/mountains/:slug` to `mountain.php`. PHP queries the existing
+anonymous Supabase public guide view by slug and returns the guide content, title, description, canonical, and language
+alternates in the first response. React then uses the embedded data to start the existing interactive page. Missing or
+unpublished guides return HTTP `404`; API/configuration failures return `503` with `Retry-After` and `noindex`.
+
+Legacy `/trails/:slug` routes (including `/en/trails/:slug`) redirect to a published guide's canonical mountain URL.
+`/sitemap.xml` reads published slugs from Supabase on every request and includes both languages. New guides are
+discoverable immediately after publication without a rebuild, a hardcoded slug list, or a daily deployment.
+
+Other React routes, including `/account` and `/admin`, continue through `index.html` for direct navigation and refreshes.
 
 The same file redirects HTTP and `www` requests to the canonical `https://lofotenpeaks.no` origin and sends HSTS,
 clickjacking, MIME-sniffing, referrer, feature-permission, and Content Security Policy headers. The CSP permits only the
@@ -45,8 +67,8 @@ styles from styled-components and Leaflet require inline CSS; inline JavaScript 
 
 1. Add all GitHub secrets.
 2. Enable HTTPS for `lofotenpeaks.no` and `www.lofotenpeaks.no` in Uniweb.
-3. Push to `main` or run the `Deploy to Uniweb` workflow manually.
-4. Purge the Uniweb/Varnish cache so redirects and headers are not hidden by older responses.
+3. Enable PHP/cURL and configure the Varnish exclusions above.
+4. Push to `main` or run the `Deploy to Uniweb` workflow manually, then purge the Uniweb/Varnish cache.
 5. Test the homepage, mountain detail routes, login, admin, and Supabase data.
 6. With analytics consent disabled and enabled in turn, test maps, weather, account sign-in/PKCE return, check-ins,
    Community, admin image/GPX previews, and analytics collection in the browser console and network panel.
@@ -64,3 +86,15 @@ include `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options
 
 HSTS is intentionally limited to the checked host (no `includeSubDomains` or preload). Do not expand or preload it until
 every subdomain has been inventoried and HTTPS continuity is operationally guaranteed.
+
+## Verify mountain rendering
+
+Before deployment, run `npm run build`, `npm run verify:mountain-seo`, and `npm run preview:server`. The integration
+checks use a mock Supabase API and do not change live records. Both PHP commands support a `PHP_BIN` override.
+The ordinary Vite `dev` and `preview` commands are client-only and do not exercise Apache/PHP responses.
+
+After deployment, request an existing published slug with `curl -i https://lofotenpeaks.no/mountains/YOUR-SLUG` and its
+`/en/` equivalent. Check that the response contains the guide heading and description before running JavaScript, plus
+the correct title and meta description. A nonexistent slug must return `404`; `/sitemap.xml` must return XML listing
+published guides. Check `Cache-Control: no-store` on these responses. Confirm an ordinary Admin edit appears on a fresh
+request and review maps, photos, route controls, and account features in the browser.

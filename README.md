@@ -10,11 +10,13 @@ Lofoten Peaks is being rebuilt as a React information site for mountains and hik
 - React Router
 - React Leaflet + OpenStreetMap tiles
 - Supabase for auth, database, and storage
+- PHP for request-time public mountain HTML and the sitemap on Uniweb
 
 ## Backend Direction
 
-Supabase is the live source of truth for published mountain guides and account features. Static records in `src/data`
-remain as a development fallback when Supabase is not configured.
+Supabase is the live source of truth for published mountain guides and account features. Public mountain documents
+and `/sitemap.xml` read published guides at request time; publishing, editing, or unpublishing a guide in Admin does not
+require a deployment. Supabase tables, policies, and the admin workflow are unchanged.
 
 The current backend includes:
 
@@ -78,14 +80,27 @@ VITE_SUPABASE_URL=your-supabase-project-url
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-The site still builds without these values. Backend calls should only be used after the variables are configured locally
-and in the production deployment secrets.
+The site still builds without these values, but the mountain server and sitemap return `503` until they are configured.
+The build packages these same public credentials into `dist/_server/config.json`; no service-role key or additional
+Supabase secret is required. Rebuild when changing the project URL or anonymous key.
 
 ## Build
 
 ```bash
 npm run build
 ```
+
+To test the production mountain responses locally, install a supported PHP version (at least 8.1) with the cURL
+extension, then run:
+
+```bash
+npm run verify:mountain-seo
+npm run preview:server
+```
+
+The verification uses a mock Supabase API and does not modify live data. Set `PHP_BIN` if PHP is not on `PATH`.
+`npm run dev` and `npm run preview` serve only the Vite client; use `preview:server` to check initial HTML, HTTP status
+codes, and the dynamic sitemap. See [Uniweb deployment](docs/deploy-uniweb.md) for PHP and cache configuration.
 
 After applying database privacy migrations, verify the anonymous API boundary:
 

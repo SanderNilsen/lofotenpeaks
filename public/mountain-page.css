@@ -1,0 +1,163 @@
+/* Initial mountain document; the interactive React page uses its existing styles. */
+.mountain-document {
+  background: #f1f0ed;
+  color: #303032;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  min-width: 320px;
+}
+.mountain-document *, .mountain-document *::before, .mountain-document *::after { box-sizing: border-box; }
+.mountain-document main { flex: 1; }
+.mountain-document img { display: block; max-width: 100%; }
+.mountain-document a { color: inherit; }
+.mountain-document a:focus-visible { border-radius: 4px; outline: 3px solid #245f82; outline-offset: 3px; }
+.mountain-document .md-icon { flex: 0 0 auto; vertical-align: middle; }
+.mountain-document .md-header { background: rgba(241, 240, 237, .97); border-bottom: 1px solid rgba(48, 48, 50, .08); position: sticky; top: 0; z-index: 20; }
+.mountain-document .md-header-inner { align-items: center; display: flex; gap: 24px; justify-content: space-between; margin: 0 auto; max-width: 1180px; min-height: 78px; padding: 0 24px; }
+.mountain-document .md-brand { align-items: center; display: inline-flex; flex-shrink: 0; font-size: 1.04rem; font-weight: 800; gap: 11px; letter-spacing: -.02em; min-height: 48px; text-decoration: none; white-space: nowrap; }
+.mountain-document .md-brand img { height: 44px; object-fit: contain; width: 76px; }
+.mountain-document .md-navigation { align-items: center; display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-end; }
+.mountain-document .md-navigation a { border-radius: 4px; display: inline-flex; font-size: .9rem; font-weight: 750; min-height: 44px; padding: 12px; text-decoration: none; }
+.mountain-document .md-navigation a:hover, .mountain-document .md-navigation .md-current { background: rgba(47, 111, 94, .08); color: #2f6f5e; }
+.mountain-document .md-navigation .md-account { border: 1px solid #d9d5cc; margin-left: 8px; }
+.mountain-document .md-languages { display: inline-flex; gap: 0; margin-left: 10px; }
+.mountain-document .md-languages a { font-size: .8rem; padding: 12px 8px; }
+.mountain-document .md-languages [aria-current] { color: #2f6f5e; text-decoration: underline; text-underline-offset: 4px; }
+.mountain-document .md-hero { background: #303032; color: #fff; min-height: 520px; overflow: hidden; position: relative; }
+.mountain-document .md-hero-image { height: 100%; inset: 0; object-fit: cover; object-position: center; position: absolute; width: 100%; }
+.mountain-document .md-hero-overlay { background: linear-gradient(90deg, rgba(18, 24, 23, .76), rgba(18, 24, 23, .36) 65%, rgba(18, 24, 23, .18)), linear-gradient(0deg, rgba(18, 24, 23, .78), rgba(18, 24, 23, .08) 65%); inset: 0; position: absolute; }
+.mountain-document .md-hero-inner { display: grid; grid-template-rows: auto 1fr auto; margin: 0 auto; max-width: 1180px; min-height: 520px; padding: 28px 24px 58px; position: relative; }
+.mountain-document .md-breadcrumbs ol { align-items: center; display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: 0; padding: 0; }
+.mountain-document .md-breadcrumbs li { color: rgba(255, 255, 255, .84); font-size: .88rem; font-weight: 700; }
+.mountain-document .md-breadcrumbs li + li::before { color: rgba(255, 255, 255, .58); content: '/'; margin-right: 7px; }
+.mountain-document .md-breadcrumbs a { color: #fff; text-underline-offset: 3px; }
+.mountain-document .md-hero-content { align-self: end; display: grid; gap: 15px; max-width: 780px; padding-top: 36px; }
+.mountain-document .md-hero-content h1 { font-size: 4.5rem; line-height: 1.02; margin: 0; overflow-wrap: anywhere; }
+.mountain-document .md-hero-content > p { font-size: 1.12rem; line-height: 1.62; margin: 0; max-width: 680px; }
+.mountain-document .md-badge { border-radius: 999px; font-size: .8rem; font-weight: 850; padding: 6px 10px; width: fit-content; }
+.mountain-document .md-badge-easy { background: #e4efe5; color: #24513b; }
+.mountain-document .md-badge-moderate { background: #e7eef3; color: #245f82; }
+.mountain-document .md-badge-hard { background: #f2e6dc; color: #9b5d2e; }
+.mountain-document .md-badge-expert { background: #ebe4e4; color: #743737; }
+.mountain-document .md-meta, .mountain-document .md-meta span { align-items: center; display: flex; flex-wrap: wrap; gap: 9px 16px; font-weight: 750; }
+.mountain-document .md-meta span { gap: 6px; }
+.mountain-document .md-meta .md-icon { height: 17px; width: 17px; }
+.mountain-document .md-hero-actions { margin-top: 5px; }
+.mountain-document .md-action { align-items: center; background: #fff; border: 1px solid #fff; border-radius: 4px; color: #303032; display: inline-flex; font-weight: 850; gap: 8px; justify-content: center; min-height: 46px; padding: 10px 15px; text-decoration: none; }
+.mountain-document .md-action:hover { background: #f4f4f2; }
+.mountain-document .md-hero a:focus-visible { outline-color: #fff; }
+.mountain-document .md-facts-band { background: #fff; border-bottom: 1px solid #d9d5cc; }
+.mountain-document .md-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; max-width: 1180px; padding: 0 24px; }
+.mountain-document .md-facts > div { align-items: center; display: grid; gap: 2px 12px; grid-template-columns: 24px minmax(0, 1fr); min-height: 108px; padding: 22px 24px; }
+.mountain-document .md-facts > div + div { border-left: 1px solid #d9d5cc; }
+.mountain-document .md-facts svg { color: #2f6f5e; grid-row: 1 / span 2; }
+.mountain-document .md-facts dt { color: #686b65; font-size: .76rem; font-weight: 800; text-transform: uppercase; }
+.mountain-document .md-facts dd { font-size: 1.08rem; font-weight: 850; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.mountain-document .md-guide-nav-band { border-bottom: 1px solid #d9d5cc; }
+.mountain-document .md-guide-nav { display: flex; gap: 3px; margin: 0 auto; max-width: 1180px; overflow-x: auto; padding: 0 24px; }
+.mountain-document .md-guide-nav a { align-items: center; display: inline-flex; flex: 0 0 auto; font-size: .9rem; font-weight: 800; min-height: 54px; padding: 0 13px; text-decoration: none; }
+.mountain-document .md-guide-nav a:hover { color: #2f6f5e; }
+.mountain-document .md-content { margin: 0 auto; max-width: 1180px; padding: 40px 24px 0; }
+.mountain-document .md-notice { background: #e8f2ef; border: 1px solid #afcfc4; border-left: 5px solid #2f6f5e; border-radius: 8px; color: #183f35; display: grid; gap: 12px; margin-bottom: 52px; padding: 20px 22px; }
+.mountain-document .md-notice h2 { align-items: center; display: flex; font-size: 1.25rem; gap: 10px; line-height: 1.25; margin: 0; }
+.mountain-document .md-notice p { line-height: 1.65; margin: 0; }
+.mountain-document .md-notice a { color: #245f82; font-weight: 800; justify-self: start; text-underline-offset: 3px; }
+.mountain-document .md-overview-grid { display: grid; gap: 56px; grid-template-columns: minmax(0, 1fr) minmax(300px, 350px); }
+.mountain-document .md-guide-column { display: grid; gap: 52px; min-width: 0; }
+.mountain-document .md-section { min-width: 0; scroll-margin-top: 104px; }
+.mountain-document .md-section > h2 { align-items: center; display: flex; font-size: 2rem; gap: 10px; line-height: 1.18; margin: 0 0 20px; }
+.mountain-document .md-lead { font-size: 1.08rem; line-height: 1.8; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.mountain-document .md-intro { color: #686b65; line-height: 1.6; margin: -12px 0 20px; max-width: 720px; }
+.mountain-document .md-planning-list { border-bottom: 1px solid #d9d5cc; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mountain-document .md-planning-item { border-top: 1px solid #d9d5cc; display: grid; gap: 4px; padding: 18px 18px 18px 0; }
+.mountain-document .md-planning-item:nth-child(even) { border-left: 1px solid #d9d5cc; padding-left: 18px; }
+.mountain-document .md-planning-item h3 { font-size: .9rem; margin: 0; }
+.mountain-document .md-planning-item p { color: #686b65; line-height: 1.58; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.mountain-document .md-before { background: #e8f2ef; border-left: 4px solid #2f6f5e; margin-top: 22px; padding: 20px 22px; }
+.mountain-document .md-before h3 { align-items: center; display: flex; font-size: 1.08rem; gap: 8px; margin: 0 0 13px; }
+.mountain-document .md-checklist, .mountain-document .md-safety-list { display: grid; gap: 9px; list-style: none; margin: 0; padding: 0; }
+.mountain-document .md-checklist li, .mountain-document .md-safety-list li { line-height: 1.55; padding-left: 18px; position: relative; }
+.mountain-document .md-checklist li::before { background: #2f6f5e; border-radius: 999px; content: ''; height: 6px; left: 0; position: absolute; top: .62em; width: 6px; }
+.mountain-document .md-route-safety { border-top: 1px solid #d9d5cc; padding: 28px 0; }
+.mountain-document .md-route-safety > h2 { font-size: 1.55rem; margin-bottom: 18px; }
+.mountain-document .md-safety-list { gap: 11px 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mountain-document .md-safety-list li::before { color: #9b5d2e; content: '•'; font-size: 1.45rem; left: 2px; line-height: 1; position: absolute; top: .2em; }
+.mountain-document .md-official-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.mountain-document .md-official-links a { align-items: center; border: 1px solid #d9d5cc; border-radius: 4px; color: #2f6f5e; display: inline-flex; font-size: .88rem; font-weight: 850; min-height: 44px; padding: 9px 12px; text-decoration: none; }
+.mountain-document .md-official-links a:hover { background: #fff; }
+.mountain-document .md-full-section { border-top: 1px solid #d9d5cc; margin-top: 10px; padding-top: 54px; }
+.mountain-document .md-route-note { color: #686b65; font-size: .93rem; line-height: 1.55; margin: 0 0 36px; white-space: pre-line; }
+.mountain-document .md-photos { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mountain-document .md-photos figure { margin: 0; min-width: 0; }
+.mountain-document .md-photos img { aspect-ratio: 3 / 2; border-radius: 8px; height: auto; object-fit: cover; width: 100%; }
+.mountain-document .md-photos figcaption { color: #686b65; font-size: .8rem; line-height: 1.5; padding-top: 8px; }
+.mountain-document .md-state { align-content: center; display: grid; justify-items: start; margin: 0 auto; max-width: 1180px; min-height: 58vh; padding: 64px 24px; }
+.mountain-document .md-state h1 { font-size: 2.5rem; margin: 0; }
+.mountain-document .md-state p { color: #686b65; line-height: 1.65; margin: 12px 0 22px; max-width: 560px; }
+.mountain-document .md-state .md-action { background: #2f6f5e; border-color: #2f6f5e; color: #fff; }
+.mountain-document .md-footer { background: #303032; color: #fff; margin-top: clamp(72px, 8vw, 112px); overflow: hidden; }
+.mountain-document .md-mountain-transition { background: linear-gradient(180deg, #f1f0ed, #ebece8 48%, #d8ddda); height: clamp(190px, 13.23vw, 508px); overflow: hidden; position: relative; }
+.mountain-document .md-mountain-transition img { bottom: -1px; height: calc(100% + 1px); object-fit: cover; object-position: 50% top; position: absolute; width: 100%; }
+.mountain-document .md-footer-inner { align-items: center; display: grid; gap: 64px; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.45fr); margin: 0 auto; max-width: 1228px; padding: 56px 24px 36px; }
+.mountain-document .md-footer .md-brand img { filter: brightness(0) invert(1); }
+.mountain-document .md-footer .md-brand span { font-size: 1.15rem; letter-spacing: .13em; text-transform: uppercase; }
+.mountain-document .md-footer-brand p { color: rgba(255, 255, 255, .72); font-size: .9rem; line-height: 1.65; margin: 12px 0 0; max-width: 330px; }
+.mountain-document .md-footer-brand .md-disclosure { border-left: 2px solid rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .62); font-size: .78rem; padding-left: 10px; }
+.mountain-document .md-footer-links { display: grid; gap: 18px; }
+.mountain-document .md-footer-links > div { display: flex; flex-wrap: wrap; gap: 4px 22px; justify-content: flex-end; }
+.mountain-document .md-footer-links a { align-items: center; display: inline-flex; font-size: .96rem; font-weight: 750; min-height: 44px; text-decoration: none; }
+.mountain-document .md-footer-links > div + div a { color: rgba(255, 255, 255, .7); font-size: .87rem; font-weight: 650; }
+.mountain-document .md-footer-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.mountain-document .md-footer a:focus-visible { outline-color: #fff; }
+@media (max-width: 1100px) {
+  .mountain-document .md-header-inner { align-items: flex-start; flex-direction: column; gap: 0; padding: 8px 18px; }
+  .mountain-document .md-navigation { justify-content: flex-start; }
+  .mountain-document .md-header { position: relative; }
+}
+@media (max-width: 920px) {
+  .mountain-document .md-overview-grid { gap: 38px; grid-template-columns: 1fr; }
+  .mountain-document .md-hero-content h1 { font-size: 3.4rem; }
+  .mountain-document .md-footer-inner { align-items: start; gap: 34px; grid-template-columns: 1fr; }
+  .mountain-document .md-footer-links > div { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .mountain-document .md-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px; }
+  .mountain-document .md-facts > div { min-height: 96px; padding: 18px 14px; }
+  .mountain-document .md-facts > div:nth-child(3) { border-left: 0; }
+  .mountain-document .md-facts > div:nth-child(n + 3) { border-top: 1px solid #d9d5cc; }
+  .mountain-document .md-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .mountain-document .md-planning-list, .mountain-document .md-safety-list { grid-template-columns: 1fr; }
+  .mountain-document .md-planning-item { padding: 16px 0; }
+  .mountain-document .md-planning-item:nth-child(even) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 640px) {
+  .mountain-document .md-header-inner { padding: 8px 16px; }
+  .mountain-document .md-navigation a { font-size: .82rem; padding: 10px 8px; }
+  .mountain-document .md-navigation .md-account, .mountain-document .md-languages { margin-left: 0; }
+  .mountain-document .md-brand img { height: 38px; width: 64px; }
+  .mountain-document .md-hero { min-height: 500px; }
+  .mountain-document .md-hero-inner { min-height: 500px; padding: 22px 16px 42px; }
+  .mountain-document .md-hero-content { gap: 12px; }
+  .mountain-document .md-hero-content h1 { font-size: 2.65rem; line-height: 1.07; }
+  .mountain-document .md-hero-content > p { font-size: 1rem; line-height: 1.55; }
+  .mountain-document .md-guide-nav { padding: 0 8px; }
+  .mountain-document .md-guide-nav a { font-size: .84rem; padding: 0 8px; }
+  .mountain-document .md-content { padding: 30px 16px 0; }
+  .mountain-document .md-notice { margin-bottom: 40px; }
+  .mountain-document .md-section > h2 { font-size: 1.7rem; }
+  .mountain-document .md-full-section { margin-top: 48px; padding-top: 40px; }
+  .mountain-document .md-photos { grid-template-columns: 1fr; }
+  .mountain-document .md-state { padding: 48px 16px; }
+  .mountain-document .md-state h1 { font-size: 2rem; }
+  .mountain-document .md-mountain-transition { height: clamp(146px, 38vw, 184px); }
+  .mountain-document .md-mountain-transition img { object-position: 23% top; }
+  .mountain-document .md-footer-inner { padding: 38px 16px 36px; }
+}
+@media (max-width: 420px) {
+  .mountain-document .md-facts > div { gap: 2px 8px; grid-template-columns: 20px minmax(0, 1fr); padding-left: 9px; padding-right: 9px; }
+  .mountain-document .md-facts dd { font-size: .98rem; }
+}

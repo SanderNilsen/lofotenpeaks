@@ -63,21 +63,18 @@ Standalone Community discussion pages use one Norwegian-root canonical identity 
 
 ## SEO and sitemap
 
-`Seo.jsx` creates self-referencing canonicals for localized editorial pages and reciprocal `nb`, `en`, and `x-default` alternate links. Open Graph copy and structured-data labels follow the active locale.
+Public mountain HTML and metadata are rendered by PHP at request time for both `/mountains/:slug` and
+`/en/mountains/:slug`. Norwegian editorial translations overlay the English source using the same fallback rules as
+React. The initial HTML includes self-referencing canonicals and reciprocal `nb`, `en`, and `x-default` alternate links;
+`Seo.jsx` maintains these when navigating in the client. Open Graph copy and structured-data labels follow the locale.
 
-Run:
-
-```bash
-npm run sitemap
-```
-
-or build the site:
-
-```bash
-npm run build
-```
-
-The build generates `public/sitemap.xml` from published Supabase guides. When Supabase is unavailable, it uses the known fallback slugs. Because the sitemap is a deployed static file, publish a new build after publishing or removing a guide in Admin.
+`/sitemap.xml` queries published Supabase guides at request time and lists both language URLs. Admin publication,
+editing, and removal need no rebuild. There are no fallback mountain slugs; an unavailable API returns `503`.
+`npm run sitemap` optionally exports the current XML to standard output using `dist/_server/render.php`. It requires
+an existing build with Supabase configuration and PHP with cURL, and supports `PHP_BIN`. The deployed sitemap is always
+generated on request; there is no static sitemap file. See [deployment configuration](deploy-uniweb.md) for PHP and
+cache requirements, and use `npm run preview:server` to verify these responses locally after building. Ordinary Vite
+`dev` and `preview` do not serve the sitemap.
 
 Private account, admin, moderation, report, draft, and deleted-content URLs are intentionally excluded.
 

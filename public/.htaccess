@@ -14,6 +14,10 @@
 
   RewriteRule ^index\.html$ - [L]
 
+  # Publication and HTTP status are resolved on every request, before static shells/files.
+  RewriteRule ^(?:en/)?(?:mountains|trails)/.+$ mountain.php [END]
+  RewriteRule ^sitemap\.xml$ mountain.php [END]
+
   # Serve build-generated SEO shells without creating public route directories.
   RewriteCond %{DOCUMENT_ROOT}/_seo/$1.html -f
   RewriteRule ^(.+?)/?$ _seo/$1.html [L]

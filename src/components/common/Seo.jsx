@@ -87,7 +87,7 @@ export function Seo({
   const serializedStructuredData = structuredData ? JSON.stringify(structuredData) : '';
 
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${siteName}` : siteName;
+    const fullTitle = title ? (title.includes(siteName) ? title : `${title} | ${siteName}`) : siteName;
     const absoluteImage = getAbsoluteUrl(image);
     const unprefixedCanonicalPath = canonicalPath ?? window.location.pathname;
     const canonicalUrl = getAbsoluteUrl(

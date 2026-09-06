@@ -34,6 +34,7 @@ import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { formatDistance, formatElevation } from '../../lib/formatters.js';
 import { theme } from '../../styles/theme.js';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
+import { getMountainSeo } from '../mountains/mountainSeo.js';
 
 const CheckInPanel = lazy(() => import('../../components/community/CheckInPanel.jsx'));
 const CommentsPanel = lazy(() => import('../../components/community/CommentsPanel.jsx'));
@@ -915,7 +916,7 @@ function LoadingState() {
 export function TrailDetailPage() {
   const { locale, localeTag, t } = useI18n();
   const { slug } = useParams();
-  const content = useMountainGuides();
+  const content = useMountainGuides(slug);
   const mountainBySlug = content.mountains.find((item) => item.slug === slug);
   const trail = content.trails.find(
     (item) => item.slug === slug || (mountainBySlug && item.mountainId === mountainBySlug.id),
@@ -941,6 +942,21 @@ export function TrailDetailPage() {
           </Link>
         </StatePage>
       </>
+    );
+  }
+
+  if (!trail && mountain) {
+    const seo = getMountainSeo(mountain, null, t);
+    return (
+      <Page>
+        <Seo title={seo.title} description={seo.description} canonicalPath={seo.canonicalPath} image={mountain.heroImage?.src} />
+        <StatePage>
+          <h1>{mountain.name}</h1>
+          <p>{mountain.summary}</p>
+          <p>{mountain.description}</p>
+          <Link to="/mountains">{t('trail.exploreHikes')} <ArrowRight size={18} aria-hidden="true" /></Link>
+        </StatePage>
+      </Page>
     );
   }
 
@@ -979,17 +995,8 @@ export function TrailDetailPage() {
     }))
     .filter((item) => item.trail)
     .slice(0, 3);
-  const seoDescription =
-    trail.seoDescription ??
-    mountain?.seoDescription ??
-    `${trail.summary ?? mountain?.summary} ${t('trail.seoRouteFacts', {
-      distance: formatDistance(trail.lengthKm, localeTag),
-      elevation: formatElevation(trail.elevationGainMeters, localeTag),
-      duration: trail.estimatedDuration,
-    })}`;
-  const canonicalPath = `/mountains/${trail.slug}`;
+  const { title: seoTitle, description: seoDescription, canonicalPath } = getMountainSeo(mountain, trail, t);
   const localizedCanonicalPath = getLocalizedPath(canonicalPath, locale);
-  const seoTitle = trail.seoTitle ?? mountain?.seoTitle ?? t('trail.seoTitle', { name: trail.name });
   const seoImageUrl = new URL(heroImage?.src ?? '/images/homebanner.jpg', 'https://lofotenpeaks.no').href;
 
   return (
@@ -1008,7 +1015,7 @@ export function TrailDetailPage() {
               '@type': 'WebPage',
               '@id': `https://lofotenpeaks.no${localizedCanonicalPath}#webpage`,
               url: `https://lofotenpeaks.no${localizedCanonicalPath}`,
-              name: `${seoTitle} | Lofoten Peaks`,
+              name: seoTitle.includes('Lofoten Peaks') ? seoTitle : `${seoTitle} | Lofoten Peaks`,
               description: seoDescription,
               inLanguage: locale === 'nb' ? 'nb-NO' : 'en-US',
               isPartOf: { '@id': 'https://lofotenpeaks.no/#website' },

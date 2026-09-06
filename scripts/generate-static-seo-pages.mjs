@@ -1,30 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
-import { loadEnv } from 'vite';
 
 const SITE_NAME = 'Lofoten Peaks';
 const SITE_URL = 'https://lofotenpeaks.no';
 const DEFAULT_IMAGE = `${SITE_URL}/images/homebanner.jpg`;
 const SEO_BLOCK_PATTERN = /<!-- SEO_METADATA_START -->[\s\S]*?<!-- SEO_METADATA_END -->/;
-const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DIST_ROOT = resolve('dist');
 const SEO_ROOT = resolve(DIST_ROOT, '_seo');
-
-const FALLBACK_GUIDES = [
-  ['festvagtind', 'Festvågtind'],
-  ['floya-djevelporten', 'Fløya / Djevelporten'],
-  ['glomtinden', 'Glomtinden'],
-  ['himmeltindan', 'Himmeltindan'],
-  ['hoven-gimsoya', 'Hoven'],
-  ['justadtinden', 'Justadtinden'],
-  ['mannen', 'Mannen'],
-  ['munken', 'Munken'],
-  ['offersoykammen', 'Offersøykammen'],
-  ['reinebringen', 'Reinebringen'],
-  ['ryten-kvalvika', 'Ryten / Kvalvika'],
-  ['tjeldbergtind', 'Tjeldbergtinden'],
-  ['vagakallen', 'Vågakallen'],
-].map(([mountain_slug, mountain_name]) => ({ mountain_slug, mountain_name }));
 
 const CORE_PAGES = {
   nb: [
@@ -134,10 +116,6 @@ const CORE_PAGES = {
     },
   ],
 };
-
-function isSafeGuideSlug(value) {
-  return typeof value === 'string' && value.length <= 80 && GUIDE_SLUG_PATTERN.test(value);
-}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -267,115 +245,6 @@ function createSeoBlock(page, locale) {
     <!-- SEO_METADATA_END -->`;
 }
 
-async function fetchRestRows(supabaseUrl, anonKey, table, params) {
-  const url = new URL(`/rest/v1/${table}`, supabaseUrl);
-  Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
-  const response = await fetch(url, {
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-    signal: AbortSignal.timeout(8000),
-  });
-
-  if (!response.ok) {
-    throw new Error(`${table} returned ${response.status}`);
-  }
-
-  return response.json();
-}
-
-async function getPublishedGuides() {
-  const env = loadEnv('', process.cwd(), '');
-  const supabaseUrl = env.VITE_SUPABASE_URL;
-  const anonKey = env.VITE_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !anonKey) {
-    console.warn('Static SEO: Supabase environment variables are unavailable; using known guide names.');
-    return { guides: FALLBACK_GUIDES, mountainTranslations: [], trailTranslations: [] };
-  }
-
-  try {
-    const guides = await fetchRestRows(supabaseUrl, anonKey, 'mountain_guides', {
-      select:
-        'mountain_id,mountain_slug,mountain_name,mountain_summary,trail_id,trail_summary,hero_image_path',
-      order: 'mountain_slug.asc',
-    });
-    let mountainTranslations = [];
-    let trailTranslations = [];
-
-    try {
-      [mountainTranslations, trailTranslations] = await Promise.all([
-        fetchRestRows(supabaseUrl, anonKey, 'mountain_translations', {
-          select: 'mountain_id,summary,seo_title,seo_description',
-          locale: 'eq.nb',
-        }),
-        fetchRestRows(supabaseUrl, anonKey, 'trail_translations', {
-          select: 'trail_id,summary,seo_title,seo_description',
-          locale: 'eq.nb',
-        }),
-      ]);
-    } catch (error) {
-      console.warn(`Static SEO: localized guide metadata is unavailable (${error.message}); using Norwegian fallbacks.`);
-    }
-
-    const safeGuides = guides.filter((guide) => isSafeGuideSlug(guide.mountain_slug));
-
-    if (safeGuides.length !== guides.length) {
-      console.warn('Static SEO: ignored one or more invalid guide slugs returned by the content API.');
-    }
-
-    return {
-      guides: safeGuides.length > 0 ? safeGuides : FALLBACK_GUIDES,
-      mountainTranslations,
-      trailTranslations,
-    };
-  } catch (error) {
-    console.warn(`Static SEO: ${error.message}; using known guide names.`);
-    return { guides: FALLBACK_GUIDES, mountainTranslations: [], trailTranslations: [] };
-  }
-}
-
-function createGuidePages(data, locale) {
-  const mountainTranslations = new Map(data.mountainTranslations.map((row) => [row.mountain_id, row]));
-  const trailTranslations = new Map(data.trailTranslations.map((row) => [row.trail_id, row]));
-  const uniqueGuides = new Map();
-
-  data.guides.forEach((guide) => {
-    if (!uniqueGuides.has(guide.mountain_slug)) {
-      uniqueGuides.set(guide.mountain_slug, guide);
-    }
-  });
-
-  return [...uniqueGuides.values()].map((guide) => {
-    const mountainTranslation = mountainTranslations.get(guide.mountain_id);
-    const trailTranslation = trailTranslations.get(guide.trail_id);
-    const name = guide.mountain_name;
-    const norwegianTitle = trailTranslation?.seo_title || mountainTranslation?.seo_title;
-    const norwegianDescription =
-      trailTranslation?.seo_description ||
-      mountainTranslation?.seo_description ||
-      trailTranslation?.summary ||
-      mountainTranslation?.summary;
-    const englishDescription = guide.trail_summary || guide.mountain_summary;
-
-    return {
-      path: `/mountains/${guide.mountain_slug}`,
-      title: locale === 'nb' ? norwegianTitle || `${name}: turguide i Lofoten` : `${name} Hiking Guide`,
-      description:
-        locale === 'nb'
-          ? norwegianDescription ||
-            `Turguide til ${name} i Lofoten med rutekart, bilder, vær, vanskelighetsgrad og praktisk sikkerhetsinformasjon.`
-          : englishDescription ||
-            `Hiking guide to ${name} in Lofoten with a route map, photos, weather, difficulty, and practical safety information.`,
-      image: guide.hero_image_path || DEFAULT_IMAGE,
-      imageAlt: locale === 'nb' ? `${name} i Lofoten` : `${name} hiking route in Lofoten`,
-      type: 'article',
-      guideName: name,
-    };
-  });
-}
-
 function outputPathFor(pagePath, locale) {
   const path = localizedPath(pagePath, locale);
 
@@ -411,11 +280,10 @@ if (!SEO_BLOCK_PATTERN.test(template)) {
   throw new Error('Static SEO: metadata markers were not found in dist/index.html.');
 }
 
-const guideData = await getPublishedGuides();
 let pageCount = 0;
 
 for (const locale of ['nb', 'en']) {
-  const pages = [...CORE_PAGES[locale], ...createGuidePages(guideData, locale)];
+  const pages = CORE_PAGES[locale];
   for (const page of pages) {
     await writePage(template, page, locale);
     pageCount += 1;

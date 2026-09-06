@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-  schedule:
-    # Refresh sitemap and static route metadata after guides are published in the admin panel.
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -39,11 +36,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check PHP runtime
+        run: |
+          command -v php
+          php -r 'exit(PHP_VERSION_ID >= 80100 && extension_loaded("curl") ? 0 : 1);'
+          php --version
+          for php_file in server/*.php public/mountain.php; do
+            php -l "$php_file"
+          done
+
       - name: Build app
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Verify mountain HTML and sitemap
+        run: npm run verify:mountain-seo
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
@@ -66,6 +75,8 @@ jobs:
           test "$SSH_TARGET_DIR" != "." || { echo "::error::SSH_TARGET_DIR must not be ."; exit 1; }
           test -d dist || { echo "::error::dist directory is missing"; exit 1; }
           test -f dist/index.html || { echo "::error::dist/index.html is missing"; exit 1; }
+          test -f dist/mountain.php || { echo "::error::dist/mountain.php is missing"; exit 1; }
+          test -f dist/_server/config.json || { echo "::error::dist/_server/config.json is missing"; exit 1; }
 
       - name: Install verified host key
         env:

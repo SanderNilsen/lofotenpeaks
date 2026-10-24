@@ -1,5 +1,16 @@
 const MAX_GPX_ROUTE_POINTS = 50000;
 
+export function parseGpxCoordinate(value, min, max) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error('The GPX file contains a route point without valid latitude or longitude.');
+  }
+  const coordinate = Number(value);
+  if (!Number.isFinite(coordinate) || coordinate < min || coordinate > max) {
+    throw new Error('The GPX file contains a route point without valid latitude or longitude.');
+  }
+  return coordinate;
+}
+
 export function parseGpxToLineString(gpxText) {
   const document = new DOMParser().parseFromString(gpxText, 'application/xml');
   const parserError = document.querySelector('parsererror');
@@ -21,16 +32,8 @@ export function parseGpxToLineString(gpxText) {
   }
 
   const coordinates = points.map((point) => {
-    if (!point.hasAttribute('lat') || !point.hasAttribute('lon')) {
-      throw new Error('The GPX file contains a route point without valid latitude or longitude.');
-    }
-
-    const lat = Number(point.getAttribute('lat'));
-    const lng = Number(point.getAttribute('lon'));
-
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      throw new Error('The GPX file contains a route point without valid latitude or longitude.');
-    }
+    const lat = parseGpxCoordinate(point.getAttribute('lat'), -90, 90);
+    const lng = parseGpxCoordinate(point.getAttribute('lon'), -180, 180);
 
     return [lng, lat];
   });

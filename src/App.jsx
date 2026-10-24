@@ -4,9 +4,11 @@ import { AppShell } from './components/layout/AppShell.jsx';
 import { HomePage } from './features/home/HomePage.jsx';
 import { useI18n } from './i18n/I18nProvider.jsx';
 import { MountainListPage } from './features/mountains/MountainListPage.jsx';
-import { TrailDetailPage } from './features/trails/TrailDetailPage.jsx';
 import { getGuidePath } from './lib/urlSafety.js';
 
+const TrailDetailPage = lazy(() =>
+  import('./features/trails/TrailDetailPage.jsx').then((module) => ({ default: module.TrailDetailPage })),
+);
 const AuthRoute = lazy(() => import('./features/auth/AuthRoute.jsx'));
 const AdminRoute = lazy(() => import('./features/admin/AdminRoute.jsx'));
 const PrivacyPage = lazy(() => import('./features/privacy/PrivacyPage.jsx'));
@@ -50,7 +52,14 @@ export default function App() {
           }
         />
         <Route path="/mountains" element={<MountainListPage />} />
-        <Route path="/mountains/:slug" element={<TrailDetailPage />} />
+        <Route
+          path="/mountains/:slug"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <TrailDetailPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/map"
           element={

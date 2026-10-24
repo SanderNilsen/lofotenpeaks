@@ -66,6 +66,8 @@ export const en = {
     defaultImageAlt: 'Lofoten mountain landscape',
   },
   errors: {
+    unexpected: 'Something went wrong',
+    reload: 'Reload page',
     routeLoading: 'Loading page...',
     guidesNotConfigured: 'The hiking guides are temporarily unavailable. Please try again later.',
     guidesUnavailable: 'We could not load the latest hiking guides. Please try again.',
@@ -248,6 +250,7 @@ export const en = {
       'The map uses OpenStreetMap tiles. Choose List above for the same hikes in a keyboard-friendly format.',
   },
   weather: {
+    partialUnavailable: 'Weather data is unavailable for some locations.',
     defaultTitle: 'Lofoten weather',
     loading: 'Loading current weather',
     unavailable: 'Weather is unavailable right now',

@@ -14,7 +14,8 @@
     "audit:public-data": "node --env-file=.env.local scripts/audit-public-data.mjs",
     "verify:localization": "node scripts/verify-localization.mjs",
     "verify:security": "node scripts/verify-security.mjs",
-    "verify:public-privacy": "bash scripts/verify-public-privacy.sh"
+    "verify:public-privacy": "bash scripts/verify-public-privacy.sh",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",

@@ -66,6 +66,8 @@ export const nb = {
     defaultImageAlt: 'Fjellandskap i Lofoten',
   },
   errors: {
+    unexpected: 'Noe gikk galt',
+    reload: 'Last siden på nytt',
     routeLoading: 'Laster siden...',
     guidesNotConfigured: 'Turguidene er midlertidig utilgjengelige. Prøv igjen senere.',
     guidesUnavailable: 'Vi kunne ikke laste de nyeste turguidene. Prøv igjen.',
@@ -248,6 +250,7 @@ export const nb = {
       'Kartet bruker kartfliser fra OpenStreetMap. Velg Liste ovenfor for å se de samme turene i et tastaturvennlig format.',
   },
   weather: {
+    partialUnavailable: 'Noen steder mangler værdata akkurat nå.',
     defaultTitle: 'Været i Lofoten',
     loading: 'Laster været nå',
     unavailable: 'Værinformasjonen er ikke tilgjengelig akkurat nå',

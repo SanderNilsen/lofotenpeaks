@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import styled from 'styled-components';
+import { loadLocationWeather } from '../../lib/weather.js';
 import { weatherLocations } from '../../data/weatherLocations.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { theme } from '../../styles/theme.js';
@@ -232,34 +233,6 @@ function getWeatherDescription(code, t) {
   };
 }
 
-function buildWeatherUrl(location) {
-  const params = new URLSearchParams({
-    latitude: String(location.latitude),
-    longitude: String(location.longitude),
-    current: 'temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m',
-    timezone: 'Europe/Oslo',
-    wind_speed_unit: 'ms',
-  });
-
-  return `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
-}
-
-async function fetchLocationWeather(location, signal) {
-  const response = await fetch(buildWeatherUrl(location), { signal });
-
-  if (!response.ok) {
-    throw new Error(`Weather request failed for ${location.name}`);
-  }
-
-  const data = await response.json();
-
-  return {
-    ...location,
-    current: data.current,
-    currentUnits: data.current_units,
-  };
-}
-
 export function MountainWeatherPanel({
   title,
   description,
@@ -272,23 +245,12 @@ export function MountainWeatherPanel({
   const [weather, setWeather] = useState([]);
   const [status, setStatus] = useState('loading');
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [failedCount, setFailedCount] = useState(0);
   const headingId = useId();
-  const locationIdsKey = (locationIds ?? []).join('|');
-  const customLocationsKey = (locations ?? [])
-    .map((location) => `${location.id}:${location.latitude}:${location.longitude}`)
-    .join('|');
-  const selectedLocations = useMemo(() => {
-    if (locations?.length) {
-      return locations;
-    }
-
-    if (!locationIdsKey) {
-      return weatherLocations;
-    }
-
-    const selectedIds = new Set(locationIdsKey.split('|'));
-    return weatherLocations.filter((location) => selectedIds.has(location.id));
-  }, [customLocationsKey, locationIdsKey, locations]);
+  // Depend on values rather than the caller's array identity.
+  const locationsKey = JSON.stringify(locations?.length ? locations :
+    locationIds?.length ? weatherLocations.filter((location) => locationIds.includes(location.id)) : weatherLocations);
+  const selectedLocations = useMemo(() => JSON.parse(locationsKey), [locationsKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -302,17 +264,17 @@ export function MountainWeatherPanel({
       }
 
       setStatus('loading');
+      setFailedCount(0);
 
       try {
-        const weatherData = await Promise.all(
-          selectedLocations.map((location) => fetchLocationWeather(location, controller.signal)),
-        );
-
-        setWeather(weatherData);
-        setUpdatedAt(new Date());
-        setStatus('ready');
+        const result = await loadLocationWeather(selectedLocations, controller.signal);
+        if (controller.signal.aborted) return;
+        setWeather(result.weather);
+        setFailedCount(result.failedCount);
+        setUpdatedAt(result.weather.length ? new Date() : null);
+        setStatus(result.weather.length ? 'ready' : 'error');
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (!controller.signal.aborted) {
           setStatus('error');
         }
       }
@@ -434,6 +396,7 @@ export function MountainWeatherPanel({
               );
             })}
           </Grid>
+          {failedCount > 0 && <Status role="status">{t('weather.partialUnavailable')}</Status>}
           {showNotice && (
             <Notice $compact={compact}>
               <AlertTriangle size={18} aria-hidden="true" /> {t('weather.notice')}

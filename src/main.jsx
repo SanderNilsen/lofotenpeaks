@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { AppErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { AuthProvider } from './features/auth/AuthProvider.jsx';
 import { getLocaleFromPathname } from './i18n/config.js';
 import { I18nProvider } from './i18n/I18nProvider.jsx';
@@ -28,10 +29,12 @@ async function bootstrap() {
     <React.StrictMode>
       <BrowserRouter basename={basename}>
         <I18nProvider dictionary={dictionary} locale={locale}>
-          <AuthProvider>
-            <GlobalStyles />
-            <App />
-          </AuthProvider>
+          <AppErrorBoundary>
+            <AuthProvider>
+              <GlobalStyles />
+              <App />
+            </AuthProvider>
+          </AppErrorBoundary>
         </I18nProvider>
       </BrowserRouter>
     </React.StrictMode>,

@@ -50,6 +50,16 @@ function createGtag() {
   return window.gtag;
 }
 
+export function searchReferrer(referrer) {
+  try {
+    const { hostname } = new URL(referrer);
+    return ['chatgpt.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'bing.com']
+      .find((domain) => hostname === domain || hostname.endsWith('.' + domain));
+  } catch {
+    return undefined;
+  }
+}
+
 function enableGoogleAnalytics() {
   window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
 
@@ -71,6 +81,9 @@ function enableGoogleAnalytics() {
     allow_ad_personalization_signals: false,
     anonymize_ip: true,
   });
+
+  const source = searchReferrer(document.referrer);
+  if (source) gtag('event', 'search_referral', { referral_domain: source });
 
   const script = document.createElement('script');
   script.async = true;

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.jsx';
+import { CollectionPage } from './features/mountains/CollectionPage.jsx';
 import { HomePage } from './features/home/HomePage.jsx';
 import { useI18n } from './i18n/I18nProvider.jsx';
 import { MountainListPage } from './features/mountains/MountainListPage.jsx';
@@ -51,6 +52,8 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route path="/guides/:collection" element={<CollectionPage />} />
+        <Route path="/turer/:collection" element={<CollectionPage />} />
         <Route path="/mountains" element={<MountainListPage />} />
         <Route
           path="/mountains/:slug"

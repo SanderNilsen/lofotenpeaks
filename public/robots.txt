@@ -1,3 +1,5 @@
+# Public search and retrieval crawlers use the wildcard policy.
+# Authentication and noindex are handled by the application and server.
 User-agent: *
 Allow: /
 

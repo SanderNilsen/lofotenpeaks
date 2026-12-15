@@ -505,6 +505,8 @@ export function AdminPage() {
   function createPayload(heroImagePath, gpxStoragePath) {
     const slug = previewSlug;
     const guide = {
+      ...(mode === 'edit' && selectedGuide?.trail?.guide?.editorial
+        ? { editorial: selectedGuide.trail.guide.editorial } : {}),
       parking: form.parking.trim(),
       trailhead: form.trailhead.trim(),
       bestSeason: form.bestSeason.trim(),

@@ -1,0 +1,32 @@
+[
+  {
+    "difficulty": "moderate",
+    "en": ["moderate-hikes-lofoten", "Moderate hikes in Lofoten", "These routes share a moderate grade. Compare elevation gain first, then use the time estimates to see how much of your day each hike might take.", "Do moderate hikes take the same amount of time?", "No. The grade describes difficulty. Use each route’s distance and time estimate to compare outings."],
+    "nb": ["middels-krevende-fjellturer-lofoten", "Middels krevende fjellturer i Lofoten", "Alle turene her har middels vanskelighetsgrad. Sammenlign høydemeter først, og bruk tidsanslagene til å se hvor mye av dagen hver tur kan ta.", "Tar alle middels krevende turer like lang tid?", "Nei. Graden beskriver hvor krevende turen er. Sammenlign lengde og tidsanslag for hver rute."]
+  },
+  {
+    "difficulty": "hard",
+    "en": ["challenging-hikes-lofoten", "Challenging hikes in Lofoten", "This selection covers routes graded hard. Compare the climb with the distance, then read the terrain and access notes in each guide before deciding.", "Are expert routes included?", "Expert is a separate grade. Use the difficulty filter in the full directory to find those routes."],
+    "nb": ["krevende-fjellturer-lofoten", "Krevende fjellturer i Lofoten", "Her finner du turer med graden krevende. Se høydemeter i sammenheng med lengden, og les om terreng og adkomst i hver turguide før du velger.", "Er ekspertturer med i listen?", "Ekspert er en egen grad. Bruk filteret for vanskelighetsgrad i turoversikten for å finne disse turene."]
+  },
+  {
+    "maxKm": 3.5,
+    "en": ["short-hikes-lofoten", "Short hikes in Lofoten", "These hikes have a recorded distance of up to 3.5 km. Check the grade and ascent alongside the distance. A short route can still involve a substantial climb.", "How is a short hike selected?", "The cut-off matches the homepage distance filter. It sets no limit on elevation gain or estimated time."],
+    "nb": ["korte-fjellturer-lofoten", "Korte fjellturer i Lofoten", "Her finner du turer med oppgitt lengde på opptil 3,5 km. Se også på gradering og høydemeter. Selv en kort tur kan ha mye stigning.", "Hvordan velges de korte turene?", "Grensen følger lengdefilteret på forsiden. Det er ingen grense for høydemeter eller anslått tidsbruk."]
+  },
+  {
+    "islands": ["Austvågøya","Austvågøy"],
+    "en": ["hikes-austvagoya", "Hikes on Austvågøya", "Compare routes listed on Austvågøya by grade and ascent. Open the hiking map to compare summit locations, then check the individual guides for access.", "Does this list cover all of Vågan?", "It uses the island recorded in each guide. Routes on other islands in the municipality are excluded."],
+    "nb": ["fjellturer-austvagoya", "Fjellturer på Austvågøya", "Sammenlign turene på Austvågøya etter vanskelighetsgrad og stigning. Finn toppene på turkartet og les om adkomst i den enkelte guiden.", "Dekker listen hele Vågan?", "Utvalget følger øya som er oppgitt i hver guide. Turer på andre øyer i kommunen er utelatt."]
+  },
+  {
+    "islands": ["Vestvågøya","Vestvågøy"],
+    "en": ["hikes-vestvagoya", "Hikes on Vestvågøya", "Planning a day on Vestvågøya? Start with the time estimates, then compare distances and elevation gain. Check parking and trailhead notes before choosing a starting point.", "Are these hikes ordered by distance from Leknes?", "The list covers the island and is alphabetical. Use the map and the access details for each route to plan travel."],
+    "nb": ["fjellturer-vestvagoya", "Fjellturer på Vestvågøya", "Planlegger du en dag på Vestvågøya? Begynn med tidsanslagene og sammenlign deretter lengde og høydemeter. Les om parkering og turstart før du velger rute.", "Er turene sortert etter avstand fra Leknes?", "Listen dekker øya og er alfabetisk. Bruk kartet og informasjonen om adkomst for å planlegge reisen."]
+  },
+  {
+    "difficulty": "easy",
+    "en": ["easy-hikes-lofoten", "Easy hikes in Lofoten", "Compare hikes graded easy by distance, ascent and estimated time. Read the route notes to decide whether a hike fits your plans.", "What does the selection cover?", "Only routes graded easy are listed. The grade alone cannot establish suitability for a particular group."],
+    "nb": ["lette-fjellturer-lofoten", "Lette fjellturer i Lofoten", "Sammenlign turer med lett gradering etter lengde, stigning og tidsbruk. Les turbeskrivelsen før du velger.", "Hvilke turer er med?", "Bare turer med lett gradering vises. Graden alene avgjør ikke om turen passer for en bestemt gruppe."]
+  }
+]

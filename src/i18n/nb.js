@@ -115,7 +115,8 @@ export const nb = {
     },
   },
   homepage: {
-    seoTitle: 'Turguider for Lofoten',
+    method: 'Sammenligningene bygger på publiserte turguider. Tursammendragene lages automatisk fra tallene i hver guide. Kommentarer er skrevet av brukere. Send rettelser til',
+    seoTitle: 'Turguide til Lofoten – Fjellturer og turkart',
     seoDescription:
       'Finn praktiske turguider for Lofoten med rutekart, bilder, fjellvær, tydelig vanskelighetsgrad og sikkerhetsinformasjon.',
     heroAlt: 'Kupert fjellrygg med utsikt over vann, fjell og kysten i Lofoten',
@@ -191,7 +192,7 @@ export const nb = {
     browseHikes: 'Se alle turer',
   },
   hikes: {
-    seoTitle: 'Fjellturer i Lofoten',
+    seoTitle: 'Fjellturer i Lofoten etter vanskelighetsgrad, lengde og område',
     seoDescription:
       'Utforsk praktiske turguider for Lofoten etter område, vanskelighetsgrad og rutelengde, med kart, fjellvær, bilder og sikkerhetsinformasjon.',
     heroAlt: 'Turgåere med utsikt over fjell, øyer og kysten fra Matmora i Lofoten',
@@ -1011,6 +1012,15 @@ export const nb = {
     },
   },
   trail: {
+    author: 'Skrevet av',
+    source: 'Rutekilde',
+    modified: 'Oppdatert',
+    faq: 'Vanlige spørsmål',
+    ascentFact: '{gain} stigning',
+    timeQuestion: 'Hvor lang tid tar turen til {name}?',
+    heightQuestion: 'Hvor høy er toppen på {name}?',
+    startQuestion: 'Hvor starter turen til {name}?',
+    parkingQuestion: 'Hvor kan jeg parkere for turen til {name}?',
     loading: 'Laster turguide...',
     unavailableSeoTitle: 'Turguidene er utilgjengelige',
     unavailableSeoDescription: 'Turguidene for Lofoten er midlertidig utilgjengelige.',
@@ -1021,8 +1031,9 @@ export const nb = {
     notFoundTitle: 'Fant ikke turen',
     notFoundText: 'Guiden kan ha blitt flyttet eller er ikke publisert. Se de tilgjengelige turguidene i stedet.',
     exploreHikes: 'Utforsk turer',
-    seoTitle: 'Turguide for {name}',
-    seoRouteFacts: 'Rute: {distance}, {elevation} høydemeter, {duration}.',
+    seoTitle: '{name} i Lofoten – Turbeskrivelse, kart og vanskelighetsgrad',
+    summitTitle: '{name} i Lofoten, Norge',
+    seoRouteFacts: 'Turen til {name} i Lofoten er {distance} med {elevation} stigning. Beregnet tid er {duration}.',
     breadcrumb: 'Brødsmulesti',
     home: 'Forside',
     highPointInline: '{height} høyeste punkt',

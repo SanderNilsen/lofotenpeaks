@@ -1,0 +1,27 @@
+.directory { margin: auto; max-width: 1180px; padding: 32px clamp(16px, 3vw, 28px) 64px; line-height: 1.6; }
+.directory h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.035em; }
+.directory > p { max-width: 70ch; }
+.directory-banner { position: relative; background: #303032; color: white; }
+.directory-banner img, .directory-banner::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.directory-banner::after { content: ''; background: linear-gradient(90deg, #131918cc, #13191845); }
+.directory-banner > div { position: relative; z-index: 1; display: grid; align-content: center; justify-items: start; margin: auto; max-width: 1180px; padding: 56px 24px; min-height: 430px; }
+.home-banner > div { min-height: 500px; }
+.directory-banner h1 { max-width: 760px; font-size: clamp(2.55rem, 5.5vw, 4.5rem); line-height: 1.04; margin: 0; }
+.directory-banner p { max-width: 650px; font-size: 1.12rem; line-height: 1.65; margin: 20px 0 28px; }
+@media (max-width: 640px) {
+  .directory-banner > div { padding: 50px 20px; }
+  .home-banner > div { min-height: 470px; }
+  .directory-banner p { font-size: 1rem; }
+}
+.directory a, .guide-links a { color: #245e50; font-weight: 700; text-underline-offset: 3px; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 18px 0; line-height: 1.65; }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 24px; margin-block: 32px; }
+.guide-cards > section { border-radius: 8px; background: white; overflow: hidden; }
+.guide-cards > section > img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; }
+.guide-cards > section > :is(h2,h3,p) { margin: 16px; }
+.comparison { overflow: auto; border-radius: 8px; background: white; }
+.comparison table { border-collapse: collapse; text-align: left; width: 100%; }
+.comparison :is(th,td,caption) { padding: 12px 16px; border-bottom: 1px solid #d9d5cc; }
+.comparison caption { font-weight: bold; color: white; background: #2f6f5e; text-align: left; }
+.guide-faq details { padding: 14px 0; border-bottom: 1px solid #d9d5cc; line-height: 1.6; }
+.guide-faq summary { font-weight: 700; cursor: pointer; }

@@ -12,19 +12,29 @@
   RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
   RewriteRule ^ https://lofotenpeaks.no%{REQUEST_URI} [R=301,L,NE]
 
-  RewriteRule ^index\.html$ - [L]
+  RewriteRule ^(?:_seo|_server)(?:/|$) - [R=404,L]
+  RewriteRule ^en/index\.html$ https://lofotenpeaks.no/en/ [R=301,L]
+  RewriteRule ^index\.html$ https://lofotenpeaks.no/ [R=301,L]
+  RewriteRule ^en$ https://lofotenpeaks.no/en/ [R=301,L]
+  RewriteRule ^((?:en/)?(?:map|mountains|community|community/guidelines|terms|privacy|leaderboard)|(?:en/)?mountains/[a-z0-9-]+|(?:turer|en/guides)/[a-z0-9-]+)/$ https://lofotenpeaks.no/$1 [R=301,L]
 
-  # Publication and HTTP status are resolved on every request, before static shells/files.
-  RewriteRule ^(?:en/)?(?:mountains|trails)/.+$ mountain.php [END]
-  RewriteRule ^sitemap\.xml$ mountain.php [END]
-
-  # Serve build-generated SEO shells without creating public route directories.
+  # Request-time directory, collections, guides and feeds.
+  RewriteRule ^(?:|en/|(?:en/)?(?:mountains|map)|(?:en/)?(?:mountains|trails)/.+|(?:turer|en/guides)/.+|sitemap\.xml|llms\.txt)$ mountain.php [END]
   RewriteCond %{DOCUMENT_ROOT}/_seo/$1.html -f
-  RewriteRule ^(.+?)/?$ _seo/$1.html [L]
-
+  RewriteRule ^(.+?)$ _seo/$1.html [END]
+  RewriteRule ^(?:en/)?(?:admin|account|community/new|community/discussions/[^/]+)/?$ index.html [END]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  RewriteRule . - [R=404,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(?:index\.html)$">
+    Header always set X-Robots-Tag "noindex"
+  </FilesMatch>
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_headers.c>

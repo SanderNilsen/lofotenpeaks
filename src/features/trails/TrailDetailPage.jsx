@@ -34,7 +34,8 @@ import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { formatDistance, formatElevation } from '../../lib/formatters.js';
 import { theme } from '../../styles/theme.js';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
-import { getMountainSeo } from '../mountains/mountainSeo.js';
+import { CollectionLinks } from '../mountains/CollectionPage.jsx';
+import { getMountainSeo, guideFacts, mountainEntity } from '../mountains/mountainSeo.js';
 
 const CheckInPanel = lazy(() => import('../../components/community/CheckInPanel.jsx'));
 const CommentsPanel = lazy(() => import('../../components/community/CommentsPanel.jsx'));
@@ -949,7 +950,8 @@ export function TrailDetailPage() {
     const seo = getMountainSeo(mountain, null, t);
     return (
       <Page>
-        <Seo title={seo.title} description={seo.description} canonicalPath={seo.canonicalPath} image={mountain.heroImage?.src} />
+        <Seo title={seo.title} description={seo.description} canonicalPath={seo.canonicalPath} image={mountain.heroImage?.src}
+          structuredData={{ '@context': 'https://schema.org', '@type': 'WebPage', inLanguage: locale, mainEntity: mountainEntity(mountain) }} />
         <StatePage>
           <h1>{mountain.name}</h1>
           <p>{mountain.summary}</p>
@@ -976,18 +978,22 @@ export function TrailDetailPage() {
   }
 
   const region = mountain?.region ?? 'Lofoten';
-  const highPoint = mountain?.heightMeters ?? trail.elevationGainMeters;
+  const highPoint = mountain?.heightMeters;
+  const facts = guideFacts(mountain, trail, t, localeTag);
   const weatherLocationId = trail.weatherLocationId ?? mountain?.weatherLocationId;
   const finishPointWeatherLocation = getFinishPointWeatherLocation(trail);
   const guideItems = getGuideItems(trail.guide, t);
   const lastReviewedDate = formatReviewDate(trail.lastReviewedAt, localeTag);
-  const island = region.split(',')[0];
+  const distance = (item) => mountain.coordinates && item.coordinates
+    ? Math.hypot(mountain.coordinates.lat - item.coordinates.lat,
+      (mountain.coordinates.lng - item.coordinates.lng) * Math.cos(mountain.coordinates.lat * Math.PI / 180))
+    : Infinity;
   const relatedGuides = content.mountains
     .filter((item) => item.id !== mountain?.id)
     .sort((first, second) => {
-      const firstMatchesIsland = first.region?.startsWith(island) ? 1 : 0;
-      const secondMatchesIsland = second.region?.startsWith(island) ? 1 : 0;
-      return secondMatchesIsland - firstMatchesIsland;
+      return Number(second.region === region) - Number(first.region === region)
+        || Number(second.difficulty === trail.difficulty) - Number(first.difficulty === trail.difficulty)
+        || distance(first) - distance(second);
     })
     .map((relatedMountain) => ({
       mountain: relatedMountain,
@@ -995,7 +1001,7 @@ export function TrailDetailPage() {
     }))
     .filter((item) => item.trail)
     .slice(0, 3);
-  const { title: seoTitle, description: seoDescription, canonicalPath } = getMountainSeo(mountain, trail, t);
+  const { title: seoTitle, description: seoDescription, canonicalPath } = getMountainSeo(mountain, trail, t, localeTag);
   const localizedCanonicalPath = getLocalizedPath(canonicalPath, locale);
   const seoImageUrl = new URL(heroImage?.src ?? '/images/homebanner.jpg', 'https://lofotenpeaks.no').href;
 
@@ -1013,6 +1019,9 @@ export function TrailDetailPage() {
           '@graph': [
             {
               '@type': 'WebPage',
+              mainEntity: mountainEntity(mountain),
+              author: trail.editorial?.author ? { '@type': 'Person', name: trail.editorial.author } : undefined,
+              dateModified: trail.editorial?.modified || undefined,
               '@id': `https://lofotenpeaks.no${localizedCanonicalPath}#webpage`,
               url: `https://lofotenpeaks.no${localizedCanonicalPath}`,
               name: seoTitle.includes('Lofoten Peaks') ? seoTitle : `${seoTitle} | Lofoten Peaks`,
@@ -1079,29 +1088,30 @@ export function TrailDetailPage() {
           </Breadcrumbs>
           <div />
           <HeroContent>
-            <DifficultyLine>
+            {trail.difficulty && <DifficultyLine>
               <DifficultyBadge difficulty={trail.difficulty} />
               <span aria-hidden="true">·</span>
               <DifficultyGuideDialog currentDifficulty={trail.difficulty} onDark />
-            </DifficultyLine>
+            </DifficultyLine>}
             <h1>{trail.name}</h1>
             <MetaLine>
               <span>
                 <MapPin size={17} aria-hidden="true" /> {region}
               </span>
-              <span>
+              {highPoint != null && <span>
                 <MountainIcon size={17} aria-hidden="true" />{' '}
                 {t('trail.highPointInline', { height: formatElevation(highPoint, localeTag) })}
-              </span>
+              </span>}
             </MetaLine>
+            {facts.summary && <p>{facts.summary}</p>}
             <p>{trail.summary ?? mountain?.summary}</p>
             <HeroActions>
               <HeroAction href="#route-map">
                 <MapPin size={18} aria-hidden="true" /> {t('trail.viewRouteMap')}
               </HeroAction>
-              <HeroAction href="#planning" $secondary>
+              {trail.guide && <HeroAction href="#planning" $secondary>
                 <ListChecks size={18} aria-hidden="true" /> {t('trail.planThisHike')}
-              </HeroAction>
+              </HeroAction>}
             </HeroActions>
           </HeroContent>
         </HeroInner>
@@ -1109,26 +1119,26 @@ export function TrailDetailPage() {
 
       <FactsBand aria-label={t('trail.routeFacts')}>
         <Facts>
-          <div>
+          {trail.lengthKm != null && <div>
             <RouteIcon size={22} aria-hidden="true" />
             <dt>{t('common.distance')}</dt>
             <dd>{formatDistance(trail.lengthKm, localeTag)}</dd>
-          </div>
-          <div>
+          </div>}
+          {trail.elevationGainMeters != null && <div>
             <TrendingUp size={22} aria-hidden="true" />
             <dt>{t('common.elevationGain')}</dt>
             <dd>{formatElevation(trail.elevationGainMeters, localeTag)}</dd>
-          </div>
-          <div>
+          </div>}
+          {trail.estimatedDuration != null && <div>
             <Clock size={22} aria-hidden="true" />
             <dt>{t('trail.estimatedTime')}</dt>
             <dd>{trail.estimatedDuration}</dd>
-          </div>
-          <div>
+          </div>}
+          {highPoint != null && <div>
             <Flag size={22} aria-hidden="true" />
             <dt>{t('trail.highPoint')}</dt>
             <dd>{formatElevation(highPoint, localeTag)}</dd>
-          </div>
+          </div>}
         </Facts>
       </FactsBand>
 
@@ -1157,7 +1167,9 @@ export function TrailDetailPage() {
                   <RouteIcon size={24} aria-hidden="true" /> {t('trail.routeOverview')}
                 </h2>
               </SectionHeading>
-              <Lead>{trail.description ?? mountain?.description}</Lead>
+              <Lead lang={trail.translationAvailable ? locale : 'en'}>{trail.description ?? mountain?.description}</Lead>
+              {['author', 'source', 'modified'].map((field) => typeof trail.editorial?.[field] === 'string' &&
+                trail.editorial[field].trim() && <p key={field}>{t(`trail.${field}`)} · {trail.editorial[field]}</p>)}
               {lastReviewedDate && (
                 <ReviewDetails aria-label={t('trail.reviewInfo')}>
                   <span>
@@ -1166,6 +1178,14 @@ export function TrailDetailPage() {
                 </ReviewDetails>
               )}
             </Section>
+
+            {facts.faq.length > 0 && <Section className="guide-faq">
+              <h2>{t('trail.faq')}</h2>
+              {facts.faq.map(([question, answer]) => <details key={question}>
+                <summary>{question}</summary><p>{answer}</p>
+              </details>)}
+            </Section>}
+            <CollectionLinks content={content} slug={mountain.slug} />
 
             {trail.guide && (
               <Section id="planning" aria-labelledby="planning-heading">

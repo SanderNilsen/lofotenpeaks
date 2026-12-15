@@ -22,6 +22,7 @@ import { MountainCard } from '../../components/mountains/MountainCard.jsx';
 import { getLocalizedPath } from '../../i18n/config.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
+import { CollectionLinks, itemList } from '../mountains/CollectionPage.jsx';
 import { useMountainGuides } from '../mountains/useMountainGuides.js';
 import { theme } from '../../styles/theme.js';
 
@@ -539,7 +540,7 @@ function matchesQuickFilter(filter, { mountain, trail }) {
   }
 
   if (filter === 'short') {
-    return trail.lengthKm <= 3.5;
+    return trail.lengthKm > 0 && trail.lengthKm <= 3.5;
   }
 
   if (filter === 'half-day') {
@@ -607,13 +608,15 @@ export function HomePage() {
           '@graph': [
             {
               '@type': 'WebSite',
+              publisher: { '@type': 'Organization', name: 'Lofoten Peaks', url: 'https://lofotenpeaks.no/' },
               '@id': 'https://lofotenpeaks.no/#website',
               name: 'Lofoten Peaks',
               url: 'https://lofotenpeaks.no/',
               inLanguage: ['nb-NO', 'en-US'],
             },
             {
-              '@type': 'WebPage',
+              '@type': 'CollectionPage',
+              mainEntity: itemList(visibleItems, locale),
               '@id': `https://lofotenpeaks.no${getLocalizedPath('/', locale)}#webpage`,
               url: `https://lofotenpeaks.no${getLocalizedPath('/', locale)}`,
               name: `${t('homepage.seoTitle')} | Lofoten Peaks`,
@@ -733,6 +736,7 @@ export function HomePage() {
             )}
           </DiscoveryView>
 
+          <CollectionLinks content={content} />
           <DiscoveryFooter>
             <TextLink to="/mountains">
               {t('homepage.allHikes')} <ArrowRight size={17} aria-hidden="true" />
@@ -746,6 +750,7 @@ export function HomePage() {
           <div>
             <h2>{t('homepage.builtTitle')}</h2>
             <p>{t('homepage.builtIntro')}</p>
+            <p>{t('homepage.method')} <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a></p>
           </div>
         </SectionHeader>
         <Benefits>

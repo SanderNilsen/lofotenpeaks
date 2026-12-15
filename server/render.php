@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mountain-content.php';
+require_once __DIR__ . '/catalog.php';
 
 const SITE_URL = 'https://lofotenpeaks.no';
 const SITE_NAME = 'Lofoten Peaks';
@@ -33,7 +34,7 @@ function readServerJson(string $name): array
 }
 
 // No request cookies, user tokens, or privileged credentials enter this public reader.
-function fetchPublicRows(array $config, string $table, array $params, bool $optionalTranslation = false): array
+function fetchPublicRows(array $config, string $table, array $params, bool $optionalTranslation = false, ?int &$total = null): array
 {
     if (empty($config['supabaseUrl']) || empty($config['anonKey'])) {
         throw new RuntimeException('Supabase is not configured');
@@ -45,7 +46,13 @@ function fetchPublicRows(array $config, string $table, array $params, bool $opti
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 3,
         CURLOPT_TIMEOUT => 8,
+        CURLOPT_ENCODING => '',
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $header) use (&$total): int {
+            if (preg_match('~^content-range:.*?/([0-9]+)~i', $header, $match)) $total = (int)$match[1];
+            return strlen($header);
+        },
         CURLOPT_HTTPHEADER => [
+            'Prefer: count=exact',
             'Accept: application/json',
             'apikey: ' . $config['anonKey'],
             'Authorization: Bearer ' . $config['anonKey'],
@@ -53,7 +60,7 @@ function fetchPublicRows(array $config, string $table, array $params, bool $opti
     ]);
     $body = curl_exec($request);
     $status = curl_getinfo($request, CURLINFO_RESPONSE_CODE);
-    curl_close($request);
+    unset($request);
     if ($body === false) {
         throw new RuntimeException('Public content request failed');
     }
@@ -75,12 +82,13 @@ function fetchAllPublicRows(array $config, string $table, array $params, bool $o
 {
     $rows = [];
     $offset = 0;
-    // Continue until empty, even when Supabase's configured row cap is below PAGE_SIZE.
+    // Stop at the reported total. Without Content-Range, continue even under a low row cap.
+    $total = null;
     do {
-        $page = fetchPublicRows($config, $table, $params + ['limit' => PAGE_SIZE, 'offset' => $offset], $optionalTranslation);
+        $page = fetchPublicRows($config, $table, $params + ['limit' => PAGE_SIZE, 'offset' => $offset], $optionalTranslation, $total);
         $rows = array_merge($rows, $page);
         $offset += count($page);
-    } while (count($page) > 0);
+    } while (count($page) > 0 && ($total === null || $offset < $total));
     return $rows;
 }
 
@@ -88,25 +96,29 @@ function fetchMountain(array $config, string $slug, string $locale, string $slug
 {
     // The existing public view enforces publication and excludes private GPX/reviewer fields.
     $rows = fetchAllPublicRows($config, 'mountain_guides', [
-        'select' => '*', $slugColumn => 'eq.' . $slug, 'order' => 'trail_id.asc',
+        'select' => 'mountain_id,mountain_slug,mountain_name,region,height_meters,check_in_radius_meters,check_in_points,'
+            . 'summit_lat,summit_lng,mountain_difficulty,mountain_summary,mountain_description,weather_location_id,hero_image_path,'
+            . 'trail_id,trail_slug,trail_name,trail_summary,trail_description,length_km,elevation_gain_meters,estimated_duration,'
+            . 'trail_difficulty,end_lat,end_lng,route_geojson,route_note,safety_notes,guide,last_reviewed_at,review_status,images',
+        $slugColumn => 'eq.' . $slug, 'order' => 'trail_id.asc',
     ]);
     $translations = ['mountains' => [], 'trails' => [], 'images' => []];
     if (!$rows || $locale === 'en') {
         return ['rows' => $rows, 'translations' => $translations];
     }
     $translations['mountains'] = fetchPublicRows($config, 'mountain_translations', [
-        'select' => '*', 'locale' => 'eq.' . $locale, 'mountain_id' => 'eq.' . $rows[0]['mountain_id'],
+        'select' => 'mountain_id,summary,description,seo_title,seo_description', 'locale' => 'eq.' . $locale, 'mountain_id' => 'eq.' . $rows[0]['mountain_id'],
     ], true);
     foreach ($rows as $row) {
         if (empty($row['trail_id'])) {
             continue;
         }
         $translations['trails'] = array_merge($translations['trails'], fetchPublicRows($config, 'trail_translations', [
-            'select' => '*', 'locale' => 'eq.' . $locale, 'trail_id' => 'eq.' . $row['trail_id'],
+            'select' => 'trail_id,summary,description,seo_title,seo_description,estimated_duration,route_note,safety_notes,guide', 'locale' => 'eq.' . $locale, 'trail_id' => 'eq.' . $row['trail_id'],
         ], true));
         foreach (array_chunk(array_column($row['images'] ?? [], 'id'), 50) as $ids) {
             $translations['images'] = array_merge($translations['images'], fetchAllPublicRows($config, 'trail_image_translations', [
-                'select' => '*', 'locale' => 'eq.' . $locale,
+                'select' => 'trail_image_id,alt', 'locale' => 'eq.' . $locale,
                 'trail_image_id' => 'in.(' . implode(',', $ids) . ')', 'order' => 'trail_image_id.asc',
             ], true));
         }
@@ -129,6 +141,7 @@ function localizeMountain(array $row, array $translations): array
             foreach (['summary', 'description', 'seo_title', 'seo_description'] as $key) {
                 if (nonblank($translation[$key] ?? null)) {
                     $row[$prefix . '_' . $key] = $translation[$key];
+                    if ($key === 'description' && ($prefix === 'trail' || empty($row['trail_id']))) $row['translated_description'] = true;
                 }
             }
             if ($prefix === 'trail') {
@@ -168,21 +181,45 @@ function firstText(array $values): string
     return '';
 }
 
+function localizedDuration($duration, string $locale)
+{
+    if ($locale !== 'nb' || !nonblank($duration)) return $duration;
+    return preg_replace_callback('/^([0-9. –-]+) hours( round trip)?$/iu', static fn($m) =>
+        str_replace('.', ',', $m[1]) . ' timer' . (isset($m[2]) ? ' tur-retur' : ''), $duration);
+}
+
 function metadata(?array $row, string $locale, array $dictionary, int $status): array
 {
     if ($status !== 200) {
         $key = $status === 404 ? 'notFound' : 'unavailable';
         return [$dictionary['trail'][$key . 'SeoTitle'], $dictionary['trail'][$key . 'SeoDescription']];
     }
+    $editorial = $row['guide']['editorial'][$locale] ?? [];
     $title = firstText([
+        $editorial['title'] ?? null,
         $row['trail_seo_title'] ?? null, $row['mountain_seo_title'] ?? null,
-        str_replace('{name}', $row['mountain_name'], $dictionary['trail']['seoTitle']),
+        str_replace('{name}', $row['mountain_name'], $dictionary['trail'][empty($row['trail_id']) ? 'summitTitle' : 'seoTitle']),
     ]);
+    $sentence = '';
+    if (($row['length_km'] ?? 0) > 0 && isset($row['elevation_gain_meters']) && nonblank($row['estimated_duration'] ?? null)) {
+        $distance = rtrim(rtrim(number_format((float)$row['length_km'], 1, '.', ''), '0'), '.');
+        $sentence = strtr($dictionary['trail']['seoRouteFacts'], [
+            '{name}' => $row['mountain_name'],
+            '{distance}' => ($locale === 'nb' ? str_replace('.', ',', $distance) : $distance) . ' km',
+            '{elevation}' => number_format((float)$row['elevation_gain_meters'], 0, '.', $locale === 'nb' ? "\u{00a0}" : ',') . ' m',
+            '{duration}' => rtrim(trim($row['estimated_duration']), '.'),
+        ]);
+    }
     $description = firstText([
-        $row['trail_seo_description'] ?? null, $row['mountain_seo_description'] ?? null,
+        $editorial['description'] ?? null,
+        $row['trail_seo_description'] ?? null, $row['mountain_seo_description'] ?? null, $sentence,
         $row['trail_summary'] ?? null, $row['mountain_summary'] ?? null,
         $row['trail_description'] ?? null, $row['mountain_description'] ?? null, $title,
     ]);
+    if (!firstText([$editorial['description'] ?? '', $row['trail_seo_description'] ?? '', $row['mountain_seo_description'] ?? ''])
+        && !str_contains($description, $row['mountain_name'])) {
+        $description = $row['mountain_name'] . ' – ' . $description;
+    }
     // Keep the full editorial description visible in the body; only shorten metadata.
     $description = preg_replace('/\s+/u', ' ', $description);
     $characters = preg_split('//u', $description, -1, PREG_SPLIT_NO_EMPTY);
@@ -192,12 +229,12 @@ function metadata(?array $row, string $locale, array $dictionary, int $status): 
     return [$title, $description];
 }
 
-function metadataHtml(?array $row, string $path, string $locale, array $dictionary, int $status): string
+function metadataHtml(?array $row, string $path, string $locale, array $dictionary, int $status, ?array $page = null): string
 {
-    [$title, $description] = metadata($row, $locale, $dictionary, $status);
+    [$title, $description] = $page ? [$page['title'], $page['description']] : metadata($row, $locale, $dictionary, $status);
     $title = str_contains($title, SITE_NAME) ? $title : $title . ' | ' . SITE_NAME;
-    $canonical = SITE_URL . localizedPath($path, $locale);
-    $image = $row['hero_image_path'] ?? '/images/homebanner-900.jpg';
+    $canonical = SITE_URL . ($page['paths'][$locale] ?? localizedPath($path, $locale));
+    $image = $page['image'] ?? $row['hero_image_path'] ?? '/images/homebanner-900.jpg';
     if (!preg_match('~^https?://~i', $image)) {
         $image = SITE_URL . (str_starts_with($image, '/') && !str_starts_with($image, '//') ? $image : '/images/homebanner-900.jpg');
     }
@@ -207,11 +244,11 @@ function metadataHtml(?array $row, string $path, string $locale, array $dictiona
     $tags .= '<link rel="canonical" href="' . htmlEscape($canonical) . '">';
     if ($status === 200) {
         foreach (['nb' => 'nb', 'en' => 'en', 'x-default' => 'nb'] as $language => $target) {
-            $tags .= '<link rel="alternate" hreflang="' . $language . '" href="' . htmlEscape(SITE_URL . localizedPath($path, $target)) . '">';
+            $tags .= '<link rel="alternate" hreflang="' . $language . '" href="' . htmlEscape(SITE_URL . ($page['paths'][$target] ?? localizedPath($path, $target))) . '">';
         }
     }
     foreach ([
-        'og:site_name' => SITE_NAME, 'og:type' => 'article', 'og:title' => $title,
+        'og:site_name' => SITE_NAME, 'og:type' => $page ? 'website' : 'article', 'og:title' => $title,
         'og:description' => $description, 'og:url' => $canonical, 'og:image' => $image,
         'og:image:secure_url' => $image, 'og:image:alt' => $row['mountain_name'] ?? SITE_NAME,
         'og:locale' => $locale === 'nb' ? 'nb_NO' : 'en_US',
@@ -228,6 +265,21 @@ function metadataHtml(?array $row, string $path, string $locale, array $dictiona
             'isPartOf' => ['@id' => SITE_URL . '/#website'],
             'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => $image],
         ];
+        if ($page) {
+            $data = ['@context' => 'https://schema.org'] + directorySchema($page, $locale, $dictionary);
+        } else {
+            $mountain = ['@type' => 'Mountain', 'name' => $row['mountain_name'], 'url' => $canonical];
+            if (!empty($row['hero_image_path'])) $mountain['image'] = $image;
+            if (isset($row['summit_lat'], $row['summit_lng'])) {
+                $mountain['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float)$row['summit_lat'], 'longitude' => (float)$row['summit_lng']];
+                if (isset($row['height_meters'])) $mountain['geo']['elevation'] = (float)$row['height_meters'];
+            }
+            $data['mainEntity'] = $mountain;
+            $editorial = $row['guide']['editorial'][$locale] ?? [];
+            if (nonblank($editorial['author'] ?? null)) $data['author'] = ['@type' => 'Person', 'name' => $editorial['author']];
+            if ($date = modificationDate($editorial['modified'] ?? null)) $data['dateModified'] = $date;
+            $data['breadcrumb'] = breadcrumbs($locale, $dictionary, $row['mountain_name'], $canonical);
+        }
         $tags .= '<script id="lofoten-peaks-structured-data" type="application/ld+json">' . safeJson($data) . '</script>';
     }
     return '<!-- SEO_METADATA_START -->' . $tags . '<!-- SEO_METADATA_END -->';
@@ -238,43 +290,30 @@ function safeJson(array $data): string
     return json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
 }
 
-function renderDocument(array $payload, string $slug, string $locale, int $status): string
+function renderDocument(array $payload, string $slug, string $locale, int $status, ?array $page = null, string $related = ''): string
 {
     $dictionary = readServerJson('dictionaries')[$locale];
     $template = (string) file_get_contents(dirname(__DIR__) . '/index.html');
-    $row = empty($payload['rows']) ? null : localizeMountain($payload['rows'][0], $payload['translations']);
-    $html = preg_replace_callback(SEO_PATTERN, fn() => metadataHtml($row, '/mountains/' . $slug, $locale, $dictionary, $status), $template, 1, $count);
+    $row = $page || empty($payload['rows']) ? null : localizeMountain($payload['rows'][0], $payload['translations']);
+    if (isset($row['estimated_duration'])) $row['estimated_duration'] = localizedDuration($row['estimated_duration'], $locale);
+    $html = preg_replace_callback(SEO_PATTERN, fn() => metadataHtml($row, '/mountains/' . $slug, $locale, $dictionary, $status, $page), $template, 1, $count);
     if ($count !== 1 || !str_contains($html, '<div id="root"></div>')) {
         throw new RuntimeException('Invalid HTML template');
     }
     $html = str_replace('<html lang="nb">', '<html lang="' . $locale . '">', $html);
     $html = str_replace('</head>', '<link rel="stylesheet" href="/mountain-page.css"><style>body{margin:0}</style></head>', $html);
-    $bootstrap = $payload + ['slug' => $slug, 'locale' => $locale, 'status' => $status];
-    $content = renderMountainContent($row, $locale, $dictionary, $status);
+    $bootstrap = $payload + ['slug' => $page ? null : $slug, 'locale' => $locale, 'status' => $status];
+    $content = renderMountainContent($row, $locale, $dictionary, $status, $page, $related);
+    if ($status !== 200 && !preg_match('~^/(?:en/)?mountains/[^/]+/?$~', $_SERVER['REQUEST_URI'] ?? '')) {
+        $html = preg_replace('~<script[^>]*type="module"[^>]*></script>~', '', $html);
+    }
     // Inert JSON is compatible with the existing CSP; no executable inline script.
     return str_replace('<div id="root"></div>', '<div id="root">' . $content . '</div><script id="mountain-page-data" type="application/json">' . safeJson($bootstrap) . '</script>', $html);
 }
 
 function renderSitemap(array $config): string
 {
-    $paths = ['/', '/mountains', '/map', '/leaderboard', '/community', '/community/guidelines', '/privacy', '/terms'];
-    $rows = fetchAllPublicRows($config, 'mountain_guides', ['select' => 'mountain_slug', 'order' => 'mountain_slug.asc,trail_id.asc']);
-    foreach ($rows as $row) {
-        if (safeGuideSlug($row['mountain_slug'] ?? null)) {
-            $paths[] = '/mountains/' . $row['mountain_slug'];
-        }
-    }
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
-    foreach (array_unique($paths) as $path) {
-        foreach (['nb', 'en'] as $locale) {
-            $xml .= '<url><loc>' . htmlEscape(SITE_URL . localizedPath($path, $locale)) . '</loc>';
-            foreach (['nb' => 'nb', 'en' => 'en', 'x-default' => 'nb'] as $language => $target) {
-                $xml .= '<xhtml:link rel="alternate" hreflang="' . $language . '" href="' . htmlEscape(SITE_URL . localizedPath($path, $target)) . '"/>';
-            }
-            $xml .= '</url>';
-        }
-    }
-    return $xml . '</urlset>';
+    return discovery($config, false);
 }
 
 function handleRequest(): void
@@ -293,18 +332,29 @@ function handleRequest(): void
     $path = is_string($path) ? rawurldecode($path) : '';
     $locale = str_starts_with($path, '/en/') ? 'en' : 'nb';
     $slug = '';
+    $page = null;
+    $related = '';
     $status = 404;
     $payload = ['rows' => [], 'translations' => ['mountains' => [], 'trails' => [], 'images' => []]];
     try {
-        if ($path === '/sitemap.xml') {
-            $body = renderSitemap(readServerJson('config'));
-            header('Content-Type: application/xml; charset=utf-8');
+        $config = readServerJson('config');
+        if ($path === '/sitemap.xml' || $path === '/llms.txt') {
+            $text = $path === '/llms.txt';
+            $body = discovery($config, $text);
+            header('Content-Type: ' . ($text ? 'text/plain' : 'application/xml') . '; charset=utf-8');
             if ($method !== 'HEAD') {
                 echo $body;
             }
             return;
         }
-        if (preg_match('~^/(?:en/)?(mountains|trails)/([^/]+)/?$~D', $path, $matches)) {
+        if (in_array($path, ['/', '/en/', '/mountains', '/en/mountains', '/map', '/en/map'], true)
+            || preg_match('~^/(?:en/guides|turer)/[a-z0-9-]+$~D', $path)) {
+            $page = directoryPage($path, $locale, $config);
+            if ($page) {
+                $status = 200;
+                $payload['rows'] = array_values($page['catalog'] ?? $page['rows']);
+            }
+        } elseif (preg_match('~^/(?:en/)?(mountains|trails)/([^/]+)/?$~D', $path, $matches)) {
             $slug = $matches[2];
             if (safeGuideSlug($slug)) {
                 $payload = fetchMountain(readServerJson('config'), $slug, $locale);
@@ -312,6 +362,16 @@ function handleRequest(): void
                     $payload = fetchMountain(readServerJson('config'), $slug, $locale, 'trail_slug');
                 }
                 $status = count($payload['rows']) ? 200 : 404;
+                if ($status === 200 && $matches[1] === 'mountains') {
+                    try {
+                        $directory = catalog($config, true, $locale);
+                        $related = relatedLinks($payload['rows'][0], $directory, $locale);
+                        unset($directory[$slug]);
+                        $payload['directory'] = array_values($directory);
+                    } catch (Throwable $error) {
+                        error_log('Related hikes unavailable');
+                    }
+                }
                 if ($status === 200 && $matches[1] === 'trails') {
                     http_response_code(301);
                     header('Location: ' . localizedPath('/mountains/' . $payload['rows'][0]['mountain_slug'], $locale));
@@ -332,7 +392,7 @@ function handleRequest(): void
         header('Retry-After: 60');
     }
     try {
-        $body = renderDocument($payload, $slug, $locale, $status);
+        $body = renderDocument($payload, $slug, $locale, $status, $page, $related);
     } catch (Throwable $error) {
         error_log('Mountain renderer template unavailable');
         http_response_code(503);

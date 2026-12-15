@@ -138,7 +138,7 @@ export function MountainCard({ mountain, trail, headingLevel = 2 }) {
             <MapPin size={15} aria-hidden="true" /> {mountain.region}
           </Region>
           <RouteMeta aria-label={t('hikes.routeSummary', { name: mountain.name })}>
-            <DifficultyBadge difficulty={trail?.difficulty ?? mountain.difficulty} />
+            {(trail?.difficulty ?? mountain.difficulty) && <DifficultyBadge difficulty={trail?.difficulty ?? mountain.difficulty} />}
             {trail && (
               <>
                 <span>

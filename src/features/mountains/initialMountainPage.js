@@ -10,9 +10,10 @@ try {
 element?.remove();
 
 export function getInitialMountainPage(slug, locale, t) {
-  if (!slug || initialPage?.slug !== slug || initialPage.locale !== locale) return null;
+  if (!initialPage || (initialPage.slug ?? undefined) !== slug || initialPage.locale !== locale) return null;
   return {
-    ...getPublicGuideContent(initialPage.rows, initialPage.translations, locale),
+    hasDirectory: Array.isArray(initialPage.directory),
+    ...getPublicGuideContent([...initialPage.rows, ...(initialPage.directory ?? [])], initialPage.translations, locale),
     isLoading: false,
     error: initialPage.status === 503 ? t('errors.guidesUnavailable') : null,
     status: initialPage.status,

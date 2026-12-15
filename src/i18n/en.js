@@ -115,7 +115,8 @@ export const en = {
     },
   },
   homepage: {
-    seoTitle: 'Lofoten Hiking Guides',
+    method: 'The comparisons use published guide data. Route summaries are generated from the figures in each guide. Comments are contributed by hikers. Send corrections to',
+    seoTitle: 'Hiking in Lofoten, Norway – Trail Guides & Maps',
     seoDescription:
       'Find practical Lofoten hiking guides with route maps, photos, mountain weather, clear difficulty information, and safety notes.',
     heroAlt: 'Rocky mountain ridge overlooking lakes, peaks, and the Lofoten coast',
@@ -191,7 +192,7 @@ export const en = {
     browseHikes: 'Browse all hikes',
   },
   hikes: {
-    seoTitle: 'Lofoten Hikes',
+    seoTitle: 'Lofoten Hikes by Difficulty, Distance & Area',
     seoDescription:
       'Browse practical Lofoten hiking guides by area, difficulty, and route length, with maps, mountain weather, photos, and safety information.',
     heroAlt: 'Hikers overlooking mountains, islands, and the coast from Matmora in Lofoten',
@@ -1013,6 +1014,15 @@ export const en = {
     },
   },
   trail: {
+    author: 'Written by',
+    source: 'Route source',
+    modified: 'Updated',
+    faq: 'Frequently asked questions',
+    ascentFact: '{gain} of ascent',
+    timeQuestion: 'How long does the hike to {name} take?',
+    heightQuestion: 'How high is {name}?',
+    startQuestion: 'Where does the hike to {name} start?',
+    parkingQuestion: 'Where can I park for {name}?',
     loading: 'Loading hiking guide...',
     unavailableSeoTitle: 'Hiking guides unavailable',
     unavailableSeoDescription: 'The Lofoten hiking guides are temporarily unavailable.',
@@ -1023,8 +1033,9 @@ export const en = {
     notFoundTitle: 'Hike not found',
     notFoundText: 'The guide may have moved or is not published. Browse the current hiking guides instead.',
     exploreHikes: 'Explore hikes',
-    seoTitle: '{name} Hiking Guide',
-    seoRouteFacts: 'Route: {distance}, {elevation} elevation gain, {duration}.',
+    seoTitle: '{name} Hike in Lofoten – Route, Map & Difficulty',
+    summitTitle: '{name} in Lofoten, Norway',
+    seoRouteFacts: 'The {name} route in Lofoten covers {distance} with {elevation} of ascent. Estimated time is {duration}.',
     breadcrumb: 'Breadcrumb',
     home: 'Home',
     highPointInline: '{height} high point',

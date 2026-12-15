@@ -1,3 +1,6 @@
+import { createServer } from 'vite';
+import { nb } from '../src/i18n/nb.js';
+import { en } from '../src/i18n/en.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 
@@ -10,27 +13,6 @@ const SEO_ROOT = resolve(DIST_ROOT, '_seo');
 
 const CORE_PAGES = {
   nb: [
-    {
-      path: '/',
-      title: 'Turguider for Lofoten',
-      description:
-        'Finn praktiske turguider for Lofoten med rutekart, bilder, fjellvær, tydelig vanskelighetsgrad og sikkerhetsinformasjon.',
-      imageAlt: 'Fjellpanorama i Lofoten',
-      imageWidth: 1512,
-      imageHeight: 509,
-    },
-    {
-      path: '/mountains',
-      title: 'Fjellturer i Lofoten',
-      description: 'Finn og sammenlign fjellturer i Lofoten etter vanskelighetsgrad, område, lengde og høydemeter.',
-      imageAlt: 'Fjellturer i Lofoten',
-    },
-    {
-      path: '/map',
-      title: 'Kart over fjellturer i Lofoten',
-      description: 'Utforsk turguider fra Lofoten Peaks på kart og åpne praktisk ruteinformasjon for hvert fjell.',
-      imageAlt: 'Kart over fjellturer i Lofoten',
-    },
     {
       path: '/leaderboard',
       title: 'Toppliste for fjellturer',
@@ -63,27 +45,6 @@ const CORE_PAGES = {
     },
   ],
   en: [
-    {
-      path: '/',
-      title: 'Lofoten Hiking Guides',
-      description:
-        'Find practical Lofoten hiking guides with route maps, photos, mountain weather, clear difficulty information, and safety notes.',
-      imageAlt: 'Lofoten mountain panorama',
-      imageWidth: 1512,
-      imageHeight: 509,
-    },
-    {
-      path: '/mountains',
-      title: 'Lofoten Hikes',
-      description: 'Find and compare Lofoten hikes by difficulty, area, distance, and elevation gain.',
-      imageAlt: 'Mountain hikes in Lofoten',
-    },
-    {
-      path: '/map',
-      title: 'Map of Lofoten Hikes',
-      description: 'Explore Lofoten Peaks hiking guides on a map and open practical route information for each mountain.',
-      imageAlt: 'Map of Lofoten hikes',
-    },
     {
       path: '/leaderboard',
       title: 'Hiking leaderboard',
@@ -178,32 +139,6 @@ function createStructuredData(page, locale) {
     },
   ];
 
-  if (page.guideName) {
-    graph.push({
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: locale === 'nb' ? 'Forside' : 'Home',
-          item: `${SITE_URL}${localizedPath('/', locale)}`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: locale === 'nb' ? 'Turer' : 'Hikes',
-          item: `${SITE_URL}${localizedPath('/mountains', locale)}`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: page.guideName,
-          item: canonicalUrl,
-        },
-      ],
-    });
-  }
-
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
@@ -265,11 +200,16 @@ function outputPathFor(pagePath, locale) {
   return outputPath;
 }
 
-async function writePage(template, page, locale) {
+async function writePage(template, page, locale, render) {
+  const { markup, styles } = render(page.path, locale, locale === 'nb' ? nb : en);
+  const switched = markup.replaceAll('href="/en#', 'href="/en/#').replaceAll('href="/en"', 'href="/en/"').replaceAll('href="/" lang="nb"', `href="${page.path}" lang="nb"`)
+    .replaceAll('href="/en/" lang="en"', `href="/en${page.path}" lang="en"`);
   const outputPath = outputPathFor(page.path, locale);
   const html = template
     .replace('<html lang="nb">', `<html lang="${locale}">`)
-    .replace(SEO_BLOCK_PATTERN, createSeoBlock(page, locale));
+    .replace(SEO_BLOCK_PATTERN, createSeoBlock(page, locale))
+    .replace('</head>', () => styles + '</head>')
+    .replace('<div id="root"></div>', () => `<div id="root">${switched}</div>`);
 
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html, 'utf8');
@@ -280,14 +220,15 @@ if (!SEO_BLOCK_PATTERN.test(template)) {
   throw new Error('Static SEO: metadata markers were not found in dist/index.html.');
 }
 
-let pageCount = 0;
-
-for (const locale of ['nb', 'en']) {
-  const pages = CORE_PAGES[locale];
-  for (const page of pages) {
-    await writePage(template, page, locale);
-    pageCount += 1;
+const vite = await createServer({ ssr: { noExternal: ['styled-components'] }, server: { middlewareMode: true, ws: false, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+try {
+  const { staticContent } = await vite.ssrLoadModule('/scripts/static-content.jsx');
+  for (const locale of ['nb', 'en']) {
+    for (const page of CORE_PAGES[locale]) await writePage(template, page, locale, staticContent);
   }
+  // The shared SPA template is only served directly for non-indexable routes.
+  await writeFile(resolve(DIST_ROOT, 'index.html'), template.replace(SEO_BLOCK_PATTERN,
+    '<!-- SEO_METADATA_START --><title>Lofoten Peaks</title><meta name="robots" content="noindex"><!-- SEO_METADATA_END -->'));
+} finally {
+  await vite.close();
 }
-
-console.log(`Static SEO: wrote ${pageCount} localized HTML shells.`);

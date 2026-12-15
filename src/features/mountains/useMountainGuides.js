@@ -24,7 +24,7 @@ export function useMountainGuides(slug) {
     if (initial) {
       setContent(initial);
       // Keep the server's 404/503 authoritative for this document.
-      if (initial.status !== 200) return undefined;
+      if (initial.status !== 200 || !slug || initial.hasDirectory) return undefined;
     }
     if (!isSupabaseConfigured) {
       if (initial) return undefined;

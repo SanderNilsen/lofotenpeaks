@@ -6,7 +6,7 @@ const siteName = 'Lofoten Peaks';
 const defaultImage = '/images/homebanner.jpg';
 
 function getAbsoluteUrl(path) {
-  return new URL(path, window.location.origin).href;
+  return new URL(path, 'https://lofotenpeaks.no').href;
 }
 
 function setMeta(selector, attributes) {
@@ -97,12 +97,15 @@ export function Seo({
     document.title = fullTitle;
     setCanonical(canonicalUrl);
     removeAlternates();
-    if (!sharedAcrossLocales) {
+    if (!sharedAcrossLocales && !noIndex) {
       setAlternate('nb', getAbsoluteUrl(getLocalizedPath(unprefixedCanonicalPath, 'nb')));
       setAlternate('en', getAbsoluteUrl(getLocalizedPath(unprefixedCanonicalPath, 'en')));
       setAlternate('x-default', getAbsoluteUrl(getLocalizedPath(unprefixedCanonicalPath, 'nb')));
     }
-    setStructuredData(serializedStructuredData);
+    setStructuredData(serializedStructuredData || (!noIndex ? JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'WebPage', name: fullTitle,
+      description: resolvedDescription, inLanguage: locale, url: canonicalUrl,
+    }) : ''));
     setMeta('meta[name="description"]', { name: 'description', content: resolvedDescription });
     setMeta('meta[name="robots"]', {
       name: 'robots',

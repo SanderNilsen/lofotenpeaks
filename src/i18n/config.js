@@ -1,3 +1,5 @@
+import { translatedCollection } from '../features/mountains/collections.js';
+
 export const DEFAULT_LOCALE = 'nb';
 const ENGLISH_LOCALE = 'en';
 
@@ -23,6 +25,8 @@ function stripLocalePrefix(pathname = '/') {
 }
 
 export function getLocalizedPath(pathname = '/', locale = DEFAULT_LOCALE) {
+  const collection = translatedCollection(pathname, locale);
+  if (collection) return collection;
   const unprefixedPath = stripLocalePrefix(pathname);
 
   if (locale === ENGLISH_LOCALE) {

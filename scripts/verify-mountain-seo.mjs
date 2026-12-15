@@ -138,7 +138,10 @@ const mock = createServer((request, response) => {
     const limit = Math.min(Number(url.searchParams.get('limit') || 1000), restRowCap);
     values = values.slice(offset, offset + limit);
     const selection = url.searchParams.get('select');
-    if (selection && selection !== '*') values = values.map((value) => Object.fromEntries(selection.split(',').map((field) => [field, value[field]])));
+    if (selection && selection !== '*') values = values.map((value) => Object.fromEntries(
+      selection.split(',').map((field) => field === 'editorial:guide->editorial'
+        ? ['editorial', value.guide?.editorial] : [field, value[field]]),
+    ));
     response.end(JSON.stringify(values));
   } catch (error) {
     response.writeHead(400).end(JSON.stringify({ message: error.message }));
@@ -189,25 +192,76 @@ try {
   assert.ok(ready, `PHP server did not start:\n${phpOutput}`);
   const get = (path, options = {}) => fetch(`${origin}${path}`, { redirect: 'manual', ...options });
 
+  rows[0].guide.editorial = { en: { modified: '2025-01-02' }, nb: { modified: '2025-02-30' } };
+  rows[0].reviewed_by = 'internal-fixture-reviewer';
+  rows[0].gpx_storage_path = 'internal-fixture-path';
+  const dated = await (await get('/sitemap.xml')).text();
+  assert.equal((dated.match(/<lastmod>/g) || []).length, 1);
+  assert.ok(dated.includes('/en/mountains/' + slug + '</loc><lastmod>2025-01-02</lastmod>'));
+  const robots = await get('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type'), /text\/plain/);
+  assert.match(await robots.text(), /Sitemap: https:\/\/lofotenpeaks\.no\/sitemap.xml/);
+  for (const path of ['/', '/en/', '/mountains', '/en/mountains', '/map', '/en/map']) {
+    const page = await get(path + '?utm_source=test');
+    assert.equal(page.status, 200);
+    const raw = await page.text();
+    assert.ok(raw.includes(`rel="canonical" href="https://lofotenpeaks.no${path}"`));
+    assert.ok(visibleMarkup(raw).includes(`/mountains/${slug}`));
+    assert.ok(!raw.includes('unpublished-test'));
+    assert.ok(!raw.includes('route_geojson'));
+  }
+  for (const path of ['/terms', '/en/terms', '/privacy', '/en/community/guidelines', '/leaderboard', '/en/community']) {
+    const raw = visibleMarkup(await (await get(path)).text());
+    assert.match(raw, /<h1/);
+    if (path.endsWith('terms')) assert.match(raw, /id="hiking-safety"/);
+  }
+  for (const path of ['/admin', '/account', '/en/account', '/community/new']) {
+    const page = await get(path);
+    assertNoIndex(page, await page.text());
+  }
+  const collection = '/en/guides/moderate-hikes-lofoten';
+  assert.equal((await get(collection)).status, 404);
+  rows.push(guide('second-peak'), guide('third-peak'));
+  const rawCollection = await (await get(collection)).text();
+  assert.match(visibleMarkup(rawCollection), /<table>/);
+  assert.match(rawCollection, /hreflang="nb" href="https:\/\/lofotenpeaks.no\/turer\/middels-krevende-fjellturer-lofoten"/);
+  assert.ok((await (await get('/turer/middels-krevende-fjellturer-lofoten')).text()).includes('hreflang="en" href="https://lofotenpeaks.no' + collection + '"'));
+  for (const feed of ['/llms.txt', '/sitemap.xml']) {
+    const text = await (await get(feed)).text();
+    assert.ok(text.includes(collection));
+    assert.doesNotMatch(text, /unpublished-test|\/admin|\/account|private/);
+  }
+  rows.pop();
+  rows.pop();
+  assert.equal((await get(collection)).status, 404);
+  assert.ok(!(await (await get('/sitemap.xml')).text()).includes(collection));
+
   let response = await get(`/en/mountains/${slug}`);
   let html = await response.text();
   assert.equal(response.status, 200, html);
   assert.match(response.headers.get('content-type'), /text\/html/);
   assert.match(html, /<html\b[^>]*lang="en"/);
-  assert.match(html, /<title>SEO Test Peak Hiking Guide \| Lofoten Peaks<\/title>/);
+  assert.match(html, /<title>SEO Test Peak Hike in Lofoten – Route, Map &amp; Difficulty \| Lofoten Peaks<\/title>/);
   assert.match(visibleMarkup(html), /<h1\b[^>]*>SEO Test Peak<\/h1>/);
+  const schema = JSON.parse(html.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema.mainEntity['@type'], 'Mountain');
+  assert.equal(schema.mainEntity.geo.elevation, 543);
+  assert.equal(schema.breadcrumb.itemListElement[2].item, 'https://lofotenpeaks.no/en/mountains/' + slug);
+  assert.match(visibleMarkup(html), /<details><summary>How long does the hike to SEO Test Peak take/);
   assert.ok(visibleMarkup(html).includes(rows[0].trail_description), 'Route description must be visible in the initial HTML');
   assert.ok(visibleMarkup(html).includes(rows[0].guide.parking), 'Planning details must be rendered');
   assert.ok(visibleMarkup(html).includes(rows[0].safety_notes[0]), 'Safety details must be rendered');
   assert.match(html, new RegExp(`<link\\b[^>]*rel="canonical"[^>]*href="https://lofotenpeaks\\.no/en/mountains/${slug}"`));
   assert.equal((html.match(/<title>/g) || []).length, 1, 'Only one title');
   assert.equal((html.match(/<meta\b[^>]*name="description"/g) || []).length, 1, 'Only one description');
-  assert.match(html, /<meta\b[^>]*name="description"[^>]*Follow a coastal ridge/);
+  assert.match(html, /<meta\b[^>]*name="description"[^>]*The SEO Test Peak route in Lofoten covers 5.2 km with 543 m of ascent/);
   assert.ok(!html.includes('route-' + slug + '" rel="canonical"'));
   assert.ok(requests.some(({ params }) => params.get('mountain_slug') === `eq.${slug}`), 'Mountain must be fetched by the requested slug');
   const bootstrapMatch = html.match(/<script\b[^>]*id="mountain-page-data"[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(bootstrapMatch, 'React must receive the data used for the initial HTML');
   const bootstrap = JSON.parse(bootstrapMatch[1]);
+  assert.doesNotMatch(html, /internal-fixture/);
   assert.equal(bootstrap.slug, slug);
   assert.equal(bootstrap.locale, 'en');
   assert.equal(bootstrap.status, 200);

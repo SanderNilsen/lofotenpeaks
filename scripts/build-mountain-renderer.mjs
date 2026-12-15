@@ -15,3 +15,4 @@ await writeFile(resolve(output, 'config.json'), JSON.stringify({
 }));
 await writeFile(resolve(output, 'dictionaries.json'), JSON.stringify({ nb, en }));
 console.log('Mountain renderer: packaged request-time PHP rendering and dictionaries.');
+await cp('src/features/mountains/collections.json', resolve(output, 'collections.json'));

@@ -124,6 +124,12 @@ function getGuideTranslationMaps(translations) {
   };
 }
 
+function localizedDuration(value, locale) {
+  if (locale !== 'nb' || typeof value !== 'string') return value;
+  return value.replace(/^([0-9. –-]+) hours( round trip)?$/i, (_, hours, round) =>
+    hours.replaceAll('.', ',') + ' timer' + (round ? ' tur-retur' : ''));
+}
+
 function applyGuideTranslations(rows, translations, locale) {
   const maps = getGuideTranslationMaps(translations);
 
@@ -148,9 +154,9 @@ function applyGuideTranslations(rows, translations, locale) {
       trail_description: hasLocalizedText(trailTranslation?.description)
         ? trailTranslation.description
         : row.trail_description,
-      estimated_duration: hasLocalizedText(trailTranslation?.estimated_duration)
+      estimated_duration: localizedDuration(hasLocalizedText(trailTranslation?.estimated_duration)
         ? trailTranslation.estimated_duration
-        : row.estimated_duration,
+        : row.estimated_duration, locale),
       route_note: hasLocalizedText(trailTranslation?.route_note) ? trailTranslation.route_note : row.route_note,
       safety_notes:
         Array.isArray(trailTranslation?.safety_notes) && trailTranslation.safety_notes.length > 0
@@ -219,7 +225,7 @@ function transformGuideRow(row) {
     checkInRadiusMeters: row.check_in_radius_meters ?? 200,
     checkInPoints: row.check_in_points ?? 10,
     coordinates:
-      row.summit_lat !== null && row.summit_lng !== null
+      row.summit_lat != null && row.summit_lng != null
         ? { lat: Number(row.summit_lat), lng: Number(row.summit_lng) }
         : null,
     difficulty: row.mountain_difficulty,
@@ -252,8 +258,8 @@ function transformGuideRow(row) {
         seoDescription: row.trail_seo_description ?? null,
         contentLocale: row.content_locale ?? 'en',
         translationAvailable: row.trail_translation_available ?? true,
-        lengthKm: Number(row.length_km ?? 0),
-        elevationGainMeters: row.elevation_gain_meters ?? 0,
+        lengthKm: row.length_km == null ? null : Number(row.length_km),
+        elevationGainMeters: row.elevation_gain_meters ?? null,
         estimatedDuration: row.estimated_duration,
         difficulty: row.trail_difficulty,
         startPoint,
@@ -264,6 +270,7 @@ function transformGuideRow(row) {
         gpxStoragePath: row.gpx_storage_path,
         safetyNotes,
         guide,
+        editorial: guide?.editorial?.[row.content_locale],
         lastReviewedAt: row.last_reviewed_at ?? null,
         reviewedBy: row.reviewed_by ?? null,
         reviewStatus: row.review_status ?? 'unreviewed',

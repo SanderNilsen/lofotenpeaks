@@ -242,6 +242,9 @@ export default function MapPage() {
             </Suspense>
           )}
 
+          <nav className="guide-links">{items.map(({ mountain }) => (
+            <Link key={mountain.id} to={`/mountains/${mountain.slug}`}>{mountain.name}</Link>
+          ))}</nav>
           <FooterRow>
             <p>{t('mapPage.planningNote')}</p>
             <BrowseLink to="/mountains">

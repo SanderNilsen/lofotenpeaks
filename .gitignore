@@ -12,3 +12,10 @@ yarn-error.log*
 supabase/.branches/
 supabase/.temp/
 supabase/backups/
+
+# Internal SEO documentation and drafts
+/AI_VISIBILITY_TRACKING.md
+/SEO_AUDIT.md
+/SEO_EDITORIAL_CHECKLIST.md
+/SEO_IMPLEMENTATION.md
+/docs/seo-drafts.json

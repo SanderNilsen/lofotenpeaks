@@ -17,6 +17,7 @@ import { MountainWeatherPanel } from '../../components/weather/MountainWeatherPa
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { DIFFICULTY_LEVELS, getLocalizedDifficultyDefinition } from '../../lib/difficulty.js';
 import { theme } from '../../styles/theme.js';
+import { CollectionLinks, itemList } from './CollectionPage.jsx';
 import { useMountainGuides } from './useMountainGuides.js';
 
 const MountainOverviewMap = lazy(
@@ -512,7 +513,7 @@ function matchesLengthFilter(lengthFilter, trail) {
   }
 
   if (lengthFilter === 'short') {
-    return trail.lengthKm <= 3.5;
+    return trail.lengthKm > 0 && trail.lengthKm <= 3.5;
   }
 
   if (lengthFilter === 'half-day') {
@@ -523,7 +524,7 @@ function matchesLengthFilter(lengthFilter, trail) {
 }
 
 export function MountainListPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const content = useMountainGuides();
   const [searchTerm, setSearchTerm] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
@@ -585,17 +586,20 @@ export function MountainListPage() {
       <Seo
         title={t('hikes.seoTitle')}
         description={t('hikes.seoDescription')}
-        image="/images/matmorapanorama.png"
+        image="/images/matmora-1512.webp"
         imageAlt={t('hikes.heroAlt')}
         canonicalPath="/mountains"
+        structuredData={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: t('hikes.title'),
+          inLanguage: locale, mainEntity: itemList(mountainItems, locale) }}
       />
 
       <Hero>
         <HeroImage
-          src="/images/matmorapanorama.png"
+          src="/images/matmora-1512.webp"
+          srcSet="/images/matmora-900.webp 900w, /images/matmora-1512.webp 1512w" sizes="100vw"
           alt={t('hikes.heroAlt')}
           width="1512"
-          height="507"
+          height="619"
           fetchpriority="high"
           decoding="async"
         />
@@ -765,6 +769,7 @@ export function MountainListPage() {
               </Suspense>
             )}
           </DirectoryView>
+          <CollectionLinks content={content} />
         </Directory>
       </DirectoryBand>
 

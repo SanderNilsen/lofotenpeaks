@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Public, readable guide content for the first response. React replaces this
  * document with the existing interactive page after loading the same data.
  */
-function renderMountainContent(?array $row, string $locale, array $dictionary, int $status): string
+function renderMountainContent(?array $row, string $locale, array $dictionary, int $status, ?array $page = null, string $related = ''): string
 {
     $escape = static fn ($value): string => htmlspecialchars(
         is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
@@ -72,14 +72,15 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
     $guidePath = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) && strlen($slug) <= 80
         ? '/mountains/' . $slug : '/mountains';
     $name = $row['trail_name'] ?? $row['mountain_name'] ?? '';
+    $textLanguage = $locale === 'nb' && empty($row['translated_description']) ? 'en' : $locale;
     $summary = $row['trail_summary'] ?? $row['mountain_summary'] ?? '';
     $description = $row['trail_description'] ?? $row['mountain_description'] ?? '';
     $heroImage = $safeUrl($row['hero_image_path'] ?? '') ?: '/images/homebanner-900.jpg';
-    $difficulty = strtolower((string) ($row['trail_difficulty'] ?? $row['mountain_difficulty'] ?? 'moderate'));
+    $difficulty = strtolower((string) ($row['trail_difficulty'] ?? $row['mountain_difficulty'] ?? ''));
     if (!in_array($difficulty, ['easy', 'moderate', 'hard', 'expert'], true)) {
-        $difficulty = 'moderate';
+        $difficulty = '';
     }
-    $highPoint = $number($row['height_meters'] ?? $row['elevation_gain_meters'] ?? null) . ' m';
+    $highPoint = $number($row['height_meters'] ?? null) . ' m';
     $guide = is_array($row['guide'] ?? null) ? $row['guide'] : [];
     $planning = [];
     foreach (['parking', 'trailhead', 'bestSeason', 'suitableFor', 'gearNotes', 'access'] as $key) {
@@ -89,6 +90,26 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
     }
     $beforeYouGo = array_values(array_filter(is_array($guide['beforeYouGo'] ?? null) ? $guide['beforeYouGo'] : [], 'is_string'));
     $safetyNotes = array_values(array_filter(is_array($row['safety_notes'] ?? null) ? $row['safety_notes'] : [], 'is_string'));
+    $facts = array_filter([
+        $difficulty && !empty($row['trail_id']) ? $t('difficulty.' . $difficulty . '.label') : '',
+        ($row['length_km'] ?? 0) > 0 ? $number($row['length_km'], 1) . ' km' : '',
+        isset($row['elevation_gain_meters']) ? $t('trail.ascentFact', ['gain' => $number($row['elevation_gain_meters']) . ' m']) : '',
+        $row['estimated_duration'] ?? '',
+    ]);
+    $faq = array_filter([
+        'timeQuestion' => $row['estimated_duration'] ?? '',
+        'heightQuestion' => isset($row['height_meters']) ? $highPoint : '',
+        'startQuestion' => $planning['trailhead'] ?? '',
+        'parkingQuestion' => $planning['parking'] ?? '',
+    ], 'nonblank');
+    $editorial = $guide['editorial'][$locale] ?? [];
+    $questions = [];
+    foreach (is_array($editorial['faq'] ?? null) ? $editorial['faq'] : [] as $pair) {
+        if (is_array($pair) && count($pair) === 2 && nonblank($pair[0] ?? '') && nonblank($pair[1] ?? '')) $questions[$pair[0]] = $pair[1];
+    }
+    if (!$questions) {
+        foreach ($faq as $key => $answer) $questions[$t('trail.' . $key, ['name' => $row['mountain_name']])] = $answer;
+    }
     $photos = [];
     foreach (is_array($row['images'] ?? null) ? $row['images'] : [] as $image) {
         if (!is_array($image)) {
@@ -112,18 +133,18 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
       </a>
       <nav class="md-navigation" aria-label="<?= $escape($t('navigation.main')) ?>">
         <?php foreach ($navigation as $url => $key): ?>
-          <a href="<?= $escape($path($url)) ?>"<?= $key === 'hikes' ? ' class="md-current"' : '' ?>><?= $escape($t('navigation.' . $key)) ?></a>
+          <a href="<?= $escape($path($url)) ?>"<?= $key === 'hikes' && (!$page || $page['kind'] === 'hikes') ? ' class="md-current"' : '' ?>><?= $escape($t('navigation.' . $key)) ?></a>
         <?php endforeach; ?>
         <a class="md-account" href="<?= $escape($path('/account')) ?>"><?= $escape($t('navigation.account')) ?></a>
         <span class="md-languages" role="group" aria-label="<?= $escape($t('language.label')) ?>">
-          <a href="<?= $escape($guidePath) ?>" lang="nb" hreflang="nb"<?= $locale === 'nb' ? ' aria-current="true"' : '' ?>><?= $escape($t('language.norwegian')) ?></a>
-          <a href="<?= $escape('/en' . $guidePath) ?>" lang="en" hreflang="en"<?= $locale === 'en' ? ' aria-current="true"' : '' ?>><?= $escape($t('language.english')) ?></a>
+          <a href="<?= $escape($page['paths']['nb'] ?? $guidePath) ?>" lang="nb" hreflang="nb"<?= $locale === 'nb' ? ' aria-current="true"' : '' ?>><?= $escape($t('language.norwegian')) ?></a>
+          <a href="<?= $escape($page['paths']['en'] ?? '/en' . $guidePath) ?>" lang="en" hreflang="en"<?= $locale === 'en' ? ' aria-current="true"' : '' ?>><?= $escape($t('language.english')) ?></a>
         </span>
       </nav>
     </div>
   </header>
   <main>
-  <?php if ($row === null || $status !== 200): ?>
+  <?php if ($page): require __DIR__ . '/directory-content.php'; elseif ($row === null || $status !== 200): ?>
     <div class="md-state"<?= $status >= 500 ? ' role="alert"' : '' ?>>
       <h1><?= $escape($t($status === 404 ? 'trail.notFoundTitle' : 'trail.unavailableTitle')) ?></h1>
       <p><?= $escape($t($status === 404 ? 'trail.notFoundText' : 'errors.guidesUnavailable')) ?></p>
@@ -144,12 +165,13 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
           </nav>
           <div></div>
           <div class="md-hero-content">
-            <span class="md-badge md-badge-<?= $escape($difficulty) ?>"><?= $escape($t('difficulty.' . $difficulty . '.label')) ?></span>
+            <?php if ($difficulty): ?><span class="md-badge md-badge-<?= $escape($difficulty) ?>"><?= $escape($t('difficulty.' . $difficulty . '.label')) ?></span><?php endif; ?>
             <h1><?= $escape($name) ?></h1>
             <div class="md-meta">
               <span><?= $icon('pin') ?> <?= $escape($row['region'] ?? 'Lofoten') ?></span>
-              <span><?= $icon('mountain') ?> <?= $escape($t('trail.highPointInline', ['height' => $highPoint])) ?></span>
+              <?php if (isset($row['height_meters'])): ?><span><?= $icon('mountain') ?> <?= $escape($t('trail.highPointInline', ['height' => $highPoint])) ?></span><?php endif; ?>
             </div>
+            <?php if (nonblank($editorial['summary'] ?? null)): ?><p><?= $escape($editorial['summary']) ?></p><?php elseif ($facts): ?><p><?= $escape($row['mountain_name'] . ' · ' . implode(' · ', $facts)) ?></p><?php endif; ?>
             <p><?= $escape($summary) ?></p>
             <?php if ($hasPlanning): ?>
               <div class="md-hero-actions"><a class="md-action" href="#planning"><?= $icon('list') ?> <?= $escape($t('trail.planThisHike')) ?></a></div>
@@ -164,7 +186,7 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
               ['rise', 'common.elevationGain', $number($row['elevation_gain_meters'] ?? null) . ' m'],
               ['clock', 'trail.estimatedTime', $row['estimated_duration'] ?? '—'],
               ['flag', 'trail.highPoint', $highPoint],
-          ] as [$symbol, $label, $value]): ?>
+          ] as [$symbol, $label, $value]): if (!$value || str_starts_with((string)$value, '—')) continue; ?>
             <div><?= $icon($symbol) ?><dt><?= $escape($t($label)) ?></dt><dd><?= $escape($value) ?></dd></div>
           <?php endforeach; ?>
         </dl>
@@ -187,7 +209,13 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
           <div class="md-guide-column">
             <section id="route-overview" class="md-section" aria-labelledby="route-overview-heading">
               <h2 id="route-overview-heading"><?= $icon('route') ?> <?= $escape($t('trail.routeOverview')) ?></h2>
-              <p class="md-lead"><?= $escape($description) ?></p>
+              <p class="md-lead" lang="<?= $textLanguage ?>"><?= $escape($description) ?></p>
+              <?php foreach (['author', 'source', 'modified'] as $field): ?>
+                <?php if (nonblank($editorial[$field] ?? null)): ?><p><?= $escape($t('trail.' . $field)) ?> · <?= $escape($editorial[$field]) ?></p><?php endif; ?>
+              <?php endforeach; ?>
+              <?php if (!empty($row['last_reviewed_at'])): ?>
+                <p><?= $escape($t('trail.reviewed', ['date' => substr($row['last_reviewed_at'], 0, 10)])) ?></p>
+              <?php endif; ?>
             </section>
             <?php if ($hasPlanning): ?>
               <section id="planning" class="md-section" aria-labelledby="planning-heading">
@@ -246,6 +274,17 @@ function renderMountainContent(?array $row, string $locale, array $dictionary, i
               <?php endforeach; ?>
             </div>
           </section>
+        <?php endif; ?>
+        <?php if ($questions): ?>
+          <section class="md-section guide-faq"><h2><?= $escape($t('trail.faq')) ?></h2>
+            <?php foreach ($questions as $question => $answer): ?>
+              <details><summary><?= $escape($question) ?></summary>
+              <p><?= $escape($answer) ?></p></details>
+            <?php endforeach; ?>
+          </section>
+        <?php endif; ?>
+        <?php if ($related): ?>
+          <section class="md-section"><h2><?= $escape($t('trail.relatedTitle')) ?></h2><?= $related ?></section>
         <?php endif; ?>
       </div>
     </article>

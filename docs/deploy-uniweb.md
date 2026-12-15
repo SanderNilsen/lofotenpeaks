@@ -56,7 +56,7 @@ Legacy `/trails/:slug` routes (including `/en/trails/:slug`) redirect to a publi
 `/sitemap.xml` reads published slugs from Supabase on every request and includes both languages. New guides are
 discoverable immediately after publication without a rebuild, a hardcoded slug list, or a daily deployment.
 
-Other React routes, including `/account` and `/admin`, continue through `index.html` for direct navigation and refreshes.
+Home, directory, map, collections and `/llms.txt` also use PHP. Terms, privacy, guidelines, community and leaderboard introductions use generated HTML. Account, admin and community posting/discussion routes use a noindex SPA shell. See [SEO implementation](../SEO_IMPLEMENTATION.md) for checks. Use `npm run preview:server` for local routing tests.
 
 The same file redirects HTTP and `www` requests to the canonical `https://lofotenpeaks.no` origin and sends HSTS,
 clickjacking, MIME-sniffing, referrer, feature-permission, and Content Security Policy headers. The CSP permits only the

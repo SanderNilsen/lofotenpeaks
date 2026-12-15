@@ -749,8 +749,6 @@ export function HomePage() {
         <SectionHeader>
           <div>
             <h2>{t('homepage.builtTitle')}</h2>
-            <p>{t('homepage.builtIntro')}</p>
-            <p>{t('homepage.method')} <a href="mailto:contact@lofotenpeaks.no">contact@lofotenpeaks.no</a></p>
           </div>
         </SectionHeader>
         <Benefits>

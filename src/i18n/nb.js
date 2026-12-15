@@ -115,7 +115,6 @@ export const nb = {
     },
   },
   homepage: {
-    method: 'Sammenligningene bygger på publiserte turguider. Tursammendragene lages automatisk fra tallene i hver guide. Kommentarer er skrevet av brukere. Send rettelser til',
     seoTitle: 'Turguide til Lofoten – Fjellturer og turkart',
     seoDescription:
       'Finn praktiske turguider for Lofoten med rutekart, bilder, fjellvær, tydelig vanskelighetsgrad og sikkerhetsinformasjon.',
@@ -145,7 +144,6 @@ export const nb = {
     mapLoading: 'Laster turkart...',
     allHikes: 'Se alle turer og filtre',
     builtTitle: 'Laget for fjellturer i Lofoten',
-    builtIntro: 'Fokusert informasjon for planlegging av turer på Lofotøyene.',
     practicalTitle: 'Praktisk ruteinformasjon',
     practicalText: 'Sammenlign distanse, varighet, høydemeter, vanskelighetsgrad, adkomst og startpunkt.',
     mapsTitle: 'Kart og ruteveiledning',

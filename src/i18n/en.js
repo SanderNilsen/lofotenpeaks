@@ -115,7 +115,6 @@ export const en = {
     },
   },
   homepage: {
-    method: 'The comparisons use published guide data. Route summaries are generated from the figures in each guide. Comments are contributed by hikers. Send corrections to',
     seoTitle: 'Hiking in Lofoten, Norway – Trail Guides & Maps',
     seoDescription:
       'Find practical Lofoten hiking guides with route maps, photos, mountain weather, clear difficulty information, and safety notes.',
@@ -145,7 +144,6 @@ export const en = {
     mapLoading: 'Loading hike map...',
     allHikes: 'View all hikes and filters',
     builtTitle: 'Built specifically for hiking in Lofoten',
-    builtIntro: 'Focused information for planning mountain days across the Lofoten islands.',
     practicalTitle: 'Practical route details',
     practicalText: 'Compare distance, duration, elevation gain, difficulty, access notes, and trailhead details.',
     mapsTitle: 'Maps and route guidance',

@@ -333,6 +333,14 @@ export async function signUpWithEmail({ email, password, displayName }) {
   return data;
 }
 
+export async function resendConfirmationEmail(email) {
+  const client = requireSupabaseClient();
+  const { error } = await client.auth.resend({ type: 'signup', email });
+  if (error) {
+    throw error;
+  }
+}
+
 export async function signInWithEmail({ email, password }) {
   const client = requireSupabaseClient();
   const { data, error } = await client.auth.signInWithPassword({ email, password });

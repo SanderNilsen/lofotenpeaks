@@ -1,10 +1,10 @@
-import { CheckCircle2, Eye, EyeOff, Map, Medal, UserCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { CheckCircle2, Eye, EyeOff, Mail, Map, Medal, UserCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { Seo } from '../../components/common/Seo.jsx';
 import { isEmailLike } from '../../lib/profile.js';
-import { signInWithEmail, signUpWithEmail } from '../../lib/supabase/api.js';
+import { resendConfirmationEmail, signInWithEmail, signUpWithEmail } from '../../lib/supabase/api.js';
 import { theme } from '../../styles/theme.js';
 import { useAuth } from './AuthProvider.jsx';
 import { ProfileDashboard } from './ProfileDashboard.jsx';
@@ -133,6 +133,7 @@ const FormHeading = styled.div`
   }
 
   p {
+    overflow-wrap: anywhere;
     color: ${theme.colors.muted};
     font-size: 0.92rem;
     line-height: 1.55;
@@ -311,6 +312,39 @@ const Message = styled.p`
   padding: 12px;
 `;
 
+const ConfirmationPanel = styled(Panel)`
+  margin: 0 auto;
+  max-width: 500px;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  > svg {
+    justify-self: center;
+    color: ${theme.colors.forest};
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    margin: 0;
+  }
+
+  strong {
+    color: ${theme.colors.ink};
+    display: block;
+  }
+`;
+
+const EditEmailButton = styled.button`
+  background: transparent;
+  border: 0;
+  color: ${theme.colors.fjord};
+  cursor: pointer;
+  justify-self: center;
+  padding: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+`;
+
 function getFriendlyAuthError(error, t) {
   const message = String(error?.message || '').toLowerCase();
 
@@ -318,8 +352,8 @@ function getFriendlyAuthError(error, t) {
     return t('auth.errors.invalidCredentials');
   }
 
-  if (message.includes('email not confirmed')) {
-    return t('auth.errors.emailNotConfirmed');
+  if (error?.status === 429 || error?.code === 'over_email_send_rate_limit') {
+    return t('auth.errors.rateLimit');
   }
 
   if (message.includes('password')) {
@@ -339,24 +373,44 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const confirmationTitle = useRef(null);
+  const [pendingEmail, setPendingEmail] = useState('');
   const [status, setStatus] = useState({ type: 'idle', message: '' });
 
   useEffect(() => {
     if (!user) {
       setMode(requestedMode);
+      setPendingEmail('');
     }
   }, [requestedMode, user]);
+
+  useEffect(() => {
+    if (pendingEmail) {
+      confirmationTitle.current?.focus();
+    }
+  }, [pendingEmail]);
 
   function switchMode(nextMode) {
     if (status.type === 'loading') {
       return;
     }
 
+    setPendingEmail('');
     setMode(nextMode);
     setPassword('');
     setPasswordVisible(false);
     setAcceptedTerms(false);
     setStatus({ type: 'idle', message: '' });
+  }
+
+  async function handleResend() {
+    setStatus({ type: 'loading', message: '' });
+    try {
+      await resendConfirmationEmail(pendingEmail);
+      setStatus({ type: 'success', message: t('auth.resent') });
+    } catch (error) {
+      setStatus({ type: 'error', message: getFriendlyAuthError(error, t) });
+    }
   }
 
   async function handleSubmit(event) {
@@ -381,14 +435,14 @@ export function AuthPage() {
           return;
         }
 
-        await signUpWithEmail({ displayName: cleanDisplayName, email: email.trim(), password });
+        const { session } = await signUpWithEmail({ displayName: cleanDisplayName, email: email.trim(), password });
         setPassword('');
         setPasswordVisible(false);
         setAcceptedTerms(false);
-        setStatus({
-          type: 'success',
-          message: t('auth.created'),
-        });
+        if (!session) {
+          setPendingEmail(email.trim());
+        }
+        setStatus({ type: 'idle', message: '' });
       } else {
         await signInWithEmail({ email: email.trim(), password });
         setPassword('');
@@ -396,7 +450,12 @@ export function AuthPage() {
         setStatus({ type: 'success', message: t('auth.signedIn') });
       }
     } catch (error) {
-      if (error?.message === 'terms required') {
+      if (error?.code === 'email_not_confirmed' || /email not confirmed/i.test(error?.message)) {
+        setPassword('');
+        setPasswordVisible(false);
+        setPendingEmail(email.trim());
+        setStatus({ type: 'idle', message: '' });
+      } else if (error?.message === 'terms required') {
         setStatus({ type: 'error', message: t('auth.errors.termsRequired') });
       } else {
         setStatus({ type: 'error', message: getFriendlyAuthError(error, t) });
@@ -408,6 +467,12 @@ export function AuthPage() {
     return <ProfileDashboard />;
   }
 
+  const feedback = status.message && (
+    <Message $error={status.type === 'error'} role={status.type === 'error' ? 'alert' : 'status'}>
+      {status.message}
+    </Message>
+  );
+
   return (
     <Page>
       <Seo
@@ -416,10 +481,28 @@ export function AuthPage() {
         canonicalPath="/account"
         noIndex
       />
-      <PageIntro>
-        <h1>{t('auth.pageTitle')}</h1>
-        <p>{t('auth.pageIntro')}</p>
-      </PageIntro>
+      {pendingEmail ? (
+        <ConfirmationPanel>
+          <Mail size={40} aria-hidden="true" />
+          <FormHeading>
+            <h1 ref={confirmationTitle} tabIndex={-1}>{t('auth.checkInbox')}</h1>
+            <p>{t('auth.confirmEmail')} <strong>{pendingEmail}</strong></p>
+            <p>{t('auth.confirmHint')}</p>
+          </FormHeading>
+          {feedback || <Message>{t('auth.checkSpam')}</Message>}
+          <PrimaryButton type="button" disabled={status.type === 'loading'} onClick={handleResend}>
+            {status.type === 'loading' ? t('auth.resending') : t('auth.resend')}
+          </PrimaryButton>
+          <EditEmailButton type="button" disabled={status.type === 'loading'} onClick={() => switchMode(mode)}>
+            {t('auth.editEmail')}
+          </EditEmailButton>
+        </ConfirmationPanel>
+      ) : (
+        <PageIntro>
+          <h1>{t('auth.pageTitle')}</h1>
+          <p>{t('auth.pageIntro')}</p>
+        </PageIntro>
+      )}
 
       {!isConfigured && (
         <Panel>
@@ -433,7 +516,7 @@ export function AuthPage() {
         </Panel>
       )}
 
-      {isConfigured && !isLoading && !user && (
+      {isConfigured && !isLoading && !user && !pendingEmail && (
         <AuthLayout>
           <BenefitsPanel>
             <BenefitsHeading>
@@ -468,11 +551,7 @@ export function AuthPage() {
           <Panel>
             <FormHeading>
               <h2>{mode === 'register' ? t('auth.createHeading') : t('auth.welcomeHeading')}</h2>
-              <p>
-                {mode === 'register'
-                  ? t('auth.createIntro')
-                  : t('auth.welcomeIntro')}
-              </p>
+              <p>{mode === 'register' ? t('auth.createIntro') : t('auth.welcomeIntro')}</p>
             </FormHeading>
             <ModeTabs role="group" aria-label={t('auth.formMode')}>
               <ModeButton
@@ -494,7 +573,7 @@ export function AuthPage() {
                 {t('auth.register')}
               </ModeButton>
             </ModeTabs>
-            <Form onSubmit={handleSubmit} noValidate={false}>
+            <Form onSubmit={handleSubmit}>
               {mode === 'register' && (
                 <Field>
                   <span>{t('auth.displayName')}</span>
@@ -578,15 +657,7 @@ export function AuthPage() {
                     : t('auth.signIn')}
               </PrimaryButton>
             </Form>
-            {status.message && (
-              <Message
-                $error={status.type === 'error'}
-                role={status.type === 'error' ? 'alert' : 'status'}
-                aria-live="polite"
-              >
-                {status.message}
-              </Message>
-            )}
+            {feedback}
           </Panel>
         </AuthLayout>
       )}

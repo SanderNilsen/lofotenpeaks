@@ -32,7 +32,7 @@ select
   jsonb_build_object(
     'display_name', test_user.display_name,
     'terms_accepted', true,
-    'terms_version', '2026-08-09',
+    'terms_version', '2026-12-17',
     'privacy_acknowledged', true,
     'privacy_version', '2026-12-17'
   ),
@@ -106,7 +106,7 @@ begin
     raise exception 'A published mountain and trail are required for behaviour tests';
   end if;
 
-  perform public.accept_current_legal_documents('2026-08-09', '2026-12-17', 'database-test');
+  perform public.accept_current_legal_documents('2026-12-17', '2026-12-17', 'database-test');
 
   if (
     select count(*) from public.legal_acceptances

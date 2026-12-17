@@ -166,7 +166,7 @@ begin
     select 1
     from public.legal_document_versions
     where document_type = 'terms'
-      and current_version = '2026-08-09'
+      and current_version = '2026-12-17'
       and requires_acceptance = true
   ) then
     raise exception 'Current Terms version is not configured for acceptance';

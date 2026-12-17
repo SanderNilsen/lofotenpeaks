@@ -173,6 +173,16 @@ begin
   end if;
 
   if not exists (
+    select 1
+    from public.legal_document_versions
+    where document_type = 'privacy'
+      and current_version = '2026-12-17'
+      and requires_acceptance = false
+  ) then
+    raise exception 'Current Privacy Policy version is not configured for acknowledgement';
+  end if;
+
+  if not exists (
     select 1 from pg_views
     where schemaname = 'public' and viewname = 'admin_comment_report_queue'
   ) or not exists (

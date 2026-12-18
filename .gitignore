@@ -12,6 +12,7 @@ yarn-error.log*
 supabase/.branches/
 supabase/.temp/
 supabase/backups/
+/supabase/templates/confirm-signup.html
 
 # Internal SEO documentation and drafts
 /AI_VISIBILITY_TRACKING.md

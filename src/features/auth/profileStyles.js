@@ -161,6 +161,25 @@ const SecondaryButton = styled(ButtonBase)`
   }
 `;
 
+const SignOutButton = styled(SecondaryButton)`
+  --sign-out-red: #b42332;
+  background-image: linear-gradient(var(--sign-out-red), var(--sign-out-red));
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background-size: 100% 100%;
+    border-color: var(--sign-out-red);
+    color: ${theme.colors.surface};
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-size 320ms ease-in-out, border-color 180ms ease, color 120ms ease 100ms;
+  }
+`;
+
 const TextAction = styled(Link)`
   align-items: center;
   color: ${theme.colors.forest};
@@ -934,4 +953,4 @@ const SubmissionMeta = styled.div`
   justify-content: space-between;
 `;
 
-export { Page, PageIntro, Dashboard, ProfileHeader, ProfileIdentity, IdentityCopy, IdentityMeta, HeaderActions, ButtonBase, PrimaryButton, SecondaryButton, TextAction, AccountNav, AccountNavButton, TabPanel, Section, SectionHeader, Stats, SummitGrid, TwoColumnLayout, ActivityPanel, ActivityList, ActivityItem, ActivityIcon, ActivityCopy, ContributionGrid, ContributionCard, StatusBadge, ExploreGrid, EmptyState, LoadingGrid, LoadingBlock, Message, LoadError, ToolGrid, ToolCard, ToolIntro, Form, FormFields, Field, FullField, FieldError, ButtonRow, AccountDetails, DangerCard, ProfileSettingsGrid, ProfileColumn, ProfileEditCard, ProfileAccountCard, ProfileStravaCard, ProfileLegalCard, ProfileCommentsCard, ProfileDangerCard, StravaConnectButton, StravaIdentity, SuggestionList, SuggestionActions, DangerButton, ManagementList, ConfirmationField, SubmissionList, SubmissionMeta };
+export { Page, PageIntro, Dashboard, ProfileHeader, ProfileIdentity, IdentityCopy, IdentityMeta, HeaderActions, ButtonBase, PrimaryButton, SecondaryButton, SignOutButton, TextAction, AccountNav, AccountNavButton, TabPanel, Section, SectionHeader, Stats, SummitGrid, TwoColumnLayout, ActivityPanel, ActivityList, ActivityItem, ActivityIcon, ActivityCopy, ContributionGrid, ContributionCard, StatusBadge, ExploreGrid, EmptyState, LoadingGrid, LoadingBlock, Message, LoadError, ToolGrid, ToolCard, ToolIntro, Form, FormFields, Field, FullField, FieldError, ButtonRow, AccountDetails, DangerCard, ProfileSettingsGrid, ProfileColumn, ProfileEditCard, ProfileAccountCard, ProfileStravaCard, ProfileLegalCard, ProfileCommentsCard, ProfileDangerCard, StravaConnectButton, StravaIdentity, SuggestionList, SuggestionActions, DangerButton, ManagementList, ConfirmationField, SubmissionList, SubmissionMeta };

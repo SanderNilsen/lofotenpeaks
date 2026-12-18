@@ -145,6 +145,7 @@ const Nav = styled.nav`
   }
 
   > a[data-variant='account'] {
+    --ring-shadow: ${theme.colors.background};
     margin-left: 5px;
     padding-right: 13px;
     padding-left: 13px;
@@ -153,6 +154,7 @@ const Nav = styled.nav`
 
   > a[data-variant='account']:hover,
   > a[data-variant='account'].active {
+    --ring-shadow: ${theme.colors.ink};
     border-color: ${theme.colors.ink};
     background: ${theme.colors.ink};
     color: ${theme.colors.surface};
@@ -239,12 +241,23 @@ const revealCompanion = keyframes`
   to { opacity: 1; transform: translateX(0); }
 `;
 
-// A short gap makes the rotation visible on the otherwise uniform ring (r = 10).
-const spinAccountRing = keyframes`
-  0%, 100% { stroke-dasharray: 63 0; stroke-dashoffset: 0; }
-  20%, 80% { stroke-dasharray: 54 9; stroke-dashoffset: -4.5; }
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+// Project a half-turn around the vertical axis, keeping the stroke visible edge-on.
+const flipAccountRing = keyframes`
+  from { transform: scaleX(1); animation-timing-function: ease-in; }
+  /* Skip zero scale so the browser still paints the ring at the midpoint. */
+  49% { transform: scaleX(0.04); animation-timing-function: step-end; }
+  51% { transform: scaleX(-0.04); animation-timing-function: ease-out; }
+  to { transform: scaleX(-1); }
+`;
+
+const ringDepth = keyframes`
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 1; }
+`;
+
+const recedeRing = keyframes`
+  0%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0.4; }
 `;
 
 const animateIcon = css`
@@ -273,9 +286,18 @@ const animateIcon = css`
     stroke: ${theme.colors.surface};
   }
 
-  .lucide-circle-user circle:first-of-type {
+  .lucide-circle-user circle:first-of-type,
+  .ring-front {
     transform-origin: center;
-    animation: ${spinAccountRing} 600ms ease-in-out;
+    animation: ${flipAccountRing} 680ms ease-in-out;
+  }
+
+  .ring-front {
+    animation-name: ${flipAccountRing}, ${ringDepth};
+  }
+
+  .lucide-circle-user circle:first-of-type {
+    animation-name: ${flipAccountRing}, ${recedeRing};
   }
 `;
 
@@ -289,6 +311,21 @@ const NavIcon = styled.span`
     width: 17px;
     height: 17px;
     stroke-width: 1.9;
+  }
+
+  .lucide-circle-user circle:first-of-type,
+  .ring-front path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.35px;
+  }
+
+  .ring-front {
+    opacity: 0;
+  }
+
+  .ring-front path:first-child {
+    stroke: var(--ring-shadow);
+    stroke-width: 3px;
   }
 
   .trail {
@@ -592,13 +629,6 @@ export function Header() {
     };
   }, [isConfigured, user]);
 
-  const handleBrandClick = (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    setMenuOpen(false);
-    window.scrollTo(0, 0);
-  };
-
   const closeMenuAndRestoreFocus = () => {
     setMenuOpen(false);
     window.requestAnimationFrame(() => menuButtonRef.current?.focus());
@@ -607,7 +637,7 @@ export function Header() {
   return (
     <HeaderFrame $scrolled={isScrolled}>
       <HeaderInner>
-        <Brand to="/" onClick={handleBrandClick}>
+        <Brand to="/" onClick={() => setMenuOpen(false)}>
           <Logo src="/images/lofoten-peaks-logo.svg" alt={t('navigation.logoAlt')} width="76" height="44" />
           <BrandText>Lofoten Peaks</BrandText>
         </Brand>
@@ -637,7 +667,14 @@ export function Header() {
             {t('navigation.safety')}
           </NavLink>
           <NavLink to="/account" data-variant="account" onClick={() => setMenuOpen(false)}>
-            <NavIcon aria-hidden="true"><UserCircle /></NavIcon>
+            <NavIcon aria-hidden="true">
+              <UserCircle>
+                <g className="ring-front">
+                  <path d="M12 2a10 10 0 0 1 0 20" />
+                  <path d="M12 2a10 10 0 0 1 0 20" />
+                </g>
+              </UserCircle>
+            </NavIcon>
             {user ? t('navigation.profile') : t('navigation.account')}
           </NavLink>
           {isAdmin && (

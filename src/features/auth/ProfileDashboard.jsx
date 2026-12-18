@@ -16,6 +16,7 @@ import {
   Dashboard,
   PrimaryButton,
   SecondaryButton,
+  SignOutButton,
   TextAction,
   AccountNav,
   AccountNavButton,
@@ -1240,14 +1241,14 @@ export function ProfileDashboard() {
                   <Message>
                     <ShieldCheck size={18} aria-hidden="true" /> {t('profile.settings.emailPrivate')}
                   </Message>
-                  <SecondaryButton
+                  <SignOutButton
                     type="button"
                     disabled={sessionStatus.type === 'loading'}
                     onClick={handleSignOut}
                   >
                     <LogOut size={18} aria-hidden="true" />
                     {sessionStatus.type === 'loading' ? t('profile.settings.signingOut') : t('profile.settings.signOut')}
-                  </SecondaryButton>
+                  </SignOutButton>
                 </ProfileAccountCard>
 
                 <ProfileStravaCard aria-labelledby="strava-settings-heading">

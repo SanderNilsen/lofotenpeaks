@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { CollectionPage } from './features/mountains/CollectionPage.jsx';
 import { HomePage } from './features/home/HomePage.jsx';
@@ -32,6 +32,22 @@ function RouteFallback() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const previousLocation = useRef(location);
+
+  useLayoutEffect(() => {
+    const previous = previousLocation.current;
+    previousLocation.current = location;
+
+    // Leave history restoration to the browser and section links to their pages.
+    if (navigationType === 'POP' || location.hash) return;
+    // Keep the current position when changing filters or account tabs.
+    if (previous.pathname === location.pathname && previous.search !== location.search) return;
+
+    window.scrollTo(0, 0);
+  }, [location, navigationType]);
+
   return (
     <AppShell>
       <Routes>

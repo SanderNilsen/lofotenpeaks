@@ -221,7 +221,6 @@ const nb = {
     'Du kan utforske turer og kart uten konto.',
     'Sjekk forholdene selv. Kart, GPS-spor og turbeskrivelser kan inneholde feil.',
     'Snu hvis du er usikker, selv om du er nær toppen. Ingen innsjekking er verdt å ta en risiko for.',
-    'Andre kan se hvilke topper du har besøkt og når du sjekket inn.',
     'Del erfaringer med omtanke og registrer bare turer du selv har gjennomført.',
   ],
   sections: [
@@ -328,7 +327,6 @@ const en = {
     'You can explore hikes and maps without an account.',
     'Check conditions for yourself. Maps, GPS tracks and route descriptions can contain errors.',
     'Turn back if you’re unsure, even if you’re close to the summit. No check-in is worth taking a risk for.',
-    'Others can see which summits you’ve visited and when you checked in.',
     'Share your experiences thoughtfully and only log hikes you’ve completed yourself.',
   ],
   sections: [

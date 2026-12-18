@@ -1,7 +1,7 @@
 import { Globe2, Map, Menu, ShieldCheck, UserCircle, UsersRound, X } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 import { getLanguageSwitchHref } from '../../i18n/config.js';
 import { useI18n } from '../../i18n/I18nProvider.jsx';
 import { getIsAdmin } from '../../lib/supabase/api.js';
@@ -218,19 +218,123 @@ const Nav = styled.nav`
   }
 `;
 
-const NavIcon = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+const drawTrail = keyframes`
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+`;
 
-  svg,
-  img {
-    width: 17px;
-    height: 17px;
+const unfoldMap = keyframes`
+  from { transform: scaleX(0.12) skewY(24deg); }
+  to { transform: none; }
+`;
+
+const popPerson = keyframes`
+  from { transform: scale(0.55); }
+  65% { transform: scale(1.12); }
+  to { transform: scale(1); }
+`;
+
+const revealCompanion = keyframes`
+  from { opacity: 0; transform: translateX(-5px); }
+  to { opacity: 1; transform: translateX(0); }
+`;
+
+// A short gap makes the rotation visible on the otherwise uniform ring (r = 10).
+const spinAccountRing = keyframes`
+  0%, 100% { stroke-dasharray: 63 0; stroke-dashoffset: 0; }
+  20%, 80% { stroke-dasharray: 54 9; stroke-dashoffset: -4.5; }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`;
+
+const animateIcon = css`
+  .trail {
+    animation: ${drawTrail} 550ms ease-out;
   }
 
+  .map-wing {
+    animation: ${unfoldMap} 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .lucide-users-round {
+    animation: ${popPerson} 380ms ease-out;
+  }
+
+  .lucide-users-round path:last-child {
+    animation: ${revealCompanion} 280ms 140ms ease-out backwards;
+  }
+
+  .lucide-shield-check {
+    fill: ${theme.colors.forest};
+    stroke: ${theme.colors.forest};
+  }
+
+  .lucide-shield-check path:last-child {
+    stroke: ${theme.colors.surface};
+  }
+
+  .lucide-circle-user circle:first-of-type {
+    transform-origin: center;
+    animation: ${spinAccountRing} 600ms ease-in-out;
+  }
+`;
+
+const NavIcon = styled.span`
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+
   svg {
+    grid-area: 1 / 1;
+    width: 17px;
+    height: 17px;
     stroke-width: 1.9;
+  }
+
+  .trail {
+    stroke-dasharray: 1;
+    stroke-width: 1.75;
+  }
+
+  /* The folds in Lucide's 24-unit map sit at x=9 and x=15. */
+  .map-left {
+    clip-path: inset(0 62.5% 0 0);
+    transform-origin: 37.5% center;
+  }
+
+  .map-center {
+    clip-path: inset(0 34%);
+  }
+
+  .map-right {
+    clip-path: inset(0 0 0 62.5%);
+    transform-origin: 62.5% center;
+  }
+
+  .lucide-shield-check {
+    fill: transparent;
+    stroke: ${theme.colors.ink};
+  }
+
+  .lucide-shield-check path:last-child {
+    fill: none;
+    stroke: ${theme.colors.ink};
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg, .lucide-shield-check path {
+      transition: fill 240ms ease, stroke 240ms ease, transform 220ms ease;
+    }
+
+    a:focus-visible > & {
+      ${animateIcon}
+    }
+
+    @media (hover: hover) {
+      a:hover > & {
+        ${animateIcon}
+      }
+    }
   }
 `;
 
@@ -248,6 +352,22 @@ const LanguageSwitcher = styled.div`
     margin-right: 2px;
     color: ${theme.colors.muted};
     stroke-width: 1.9;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > svg {
+      transition: transform 240ms ease-out;
+    }
+
+    &:has(a:focus-visible) > svg {
+      transform: rotate(20deg);
+    }
+
+    @media (hover: hover) {
+      &:has(a:hover) > svg {
+        transform: rotate(20deg);
+      }
+    }
   }
 
   @media (max-width: ${MOBILE_NAV_BREAKPOINT}px) {
@@ -494,12 +614,18 @@ export function Header() {
         <Nav id="main-navigation" ref={navRef} $open={menuOpen} aria-label={t('navigation.main')}>
           <NavLink to="/mountains" onClick={() => setMenuOpen(false)}>
             <NavIcon aria-hidden="true">
-              <img src="/images/lofoten-peaks-mountain-icon.svg" alt="" width="17" height="17" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1A" strokeLinecap="round" strokeLinejoin="round">
+                <polyline className="trail" pathLength="1" points="3,19 8,11 10.5,14 14,8 17,12.5 21,19" />
+              </svg>
             </NavIcon>
             {t('navigation.hikes')}
           </NavLink>
           <NavLink to="/map" onClick={() => setMenuOpen(false)}>
-            <NavIcon aria-hidden="true"><Map /></NavIcon>
+            <NavIcon aria-hidden="true">
+              <Map className="map-wing map-left" />
+              <Map className="map-center" />
+              <Map className="map-wing map-right" />
+            </NavIcon>
             {t('navigation.map')}
           </NavLink>
           <NavLink to="/community" onClick={() => setMenuOpen(false)}>

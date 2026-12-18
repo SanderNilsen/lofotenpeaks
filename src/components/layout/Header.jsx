@@ -472,6 +472,13 @@ export function Header() {
     };
   }, [isConfigured, user]);
 
+  const handleBrandClick = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
+
   const closeMenuAndRestoreFocus = () => {
     setMenuOpen(false);
     window.requestAnimationFrame(() => menuButtonRef.current?.focus());
@@ -480,7 +487,7 @@ export function Header() {
   return (
     <HeaderFrame $scrolled={isScrolled}>
       <HeaderInner>
-        <Brand to="/" onClick={() => setMenuOpen(false)}>
+        <Brand to="/" onClick={handleBrandClick}>
           <Logo src="/images/lofoten-peaks-logo.svg" alt={t('navigation.logoAlt')} width="76" height="44" />
           <BrandText>Lofoten Peaks</BrandText>
         </Brand>
